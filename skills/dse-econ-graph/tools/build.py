@@ -63,21 +63,21 @@ def download_url(name: str, version: str) -> str:
 
 # Teacher downloads: published name -> (title en, title zh, what it is en, zh)
 FILES = {
-    "dse-econ-graph.zip": ("dse-econ-graph (everything, .zip)", "dse-econ-graph（全部檔案，.zip）",
+    "dse-econ-graph.zip": ("dse-econ-graph (everything, .zip)", "dse-econ-graph（完整版，.zip）",
                            "The file to download for Grok or Claude (ChatGPT has its own version below). Do not unzip it.",
-                           "Grok 或 Claude 用的下載檔案（ChatGPT 另有專用版本）。不用解壓。"),
+                           "Grok 及 Claude 用這個檔案（ChatGPT 另有專用版本，見下）。毋須解壓。"),
     "dse-econ-graph-chatgpt.zip": ("dse-econ-graph for ChatGPT (.zip)", "dse-econ-graph（ChatGPT 版，.zip）",
                                    "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
-                                   "ChatGPT 專用版本：在 Plugins ▸ Upload plugin 上載，不用解壓。"),
+                                   "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。"),
     "SKILL.md": ("Diagram guide", "畫圖指南",
                  "Only if your AI cannot open the .zip: the guide on its own (also inside the zip).",
-                 "只在 AI 打不開 .zip 時使用：單獨的指南（.zip 內已包含）。"),
-    "instructions.txt": ("Instructions", "指示",
+                 "AI 打不開 .zip 時才需要：單獨的畫圖指南（.zip 內已附）。"),
+    "instructions.txt": ("Instructions", "指示文字",
                          "The text to paste into your Grok or ChatGPT project's Instructions (also inside the zip).",
-                         "貼到 Grok 或 ChatGPT 專案 Instructions（指示）的文字（.zip 內已包含）。"),
+                         "貼到 Grok 或 ChatGPT 專案 Instructions（指示）一欄的文字（.zip 內已附）。"),
     "SKILL.txt": ("Diagram guide (.txt)", "畫圖指南（.txt）",
                   "The same guide as a .txt file, for chats that do not accept .md.",
-                  "同一份指南的 .txt 版本，供不接受 .md 的對話使用。"),
+                  "同一份畫圖指南的 .txt 版本，供不接受 .md 檔案的 AI 對話使用。"),
 }
 
 
@@ -301,7 +301,7 @@ def downloads(skill: str) -> dict[str, bytes]:
     manifest = {
         "name": "dse-econ-graph",
         "about": {"en": "Paste a DSE Economics question and its marking scheme into Grok, Claude or ChatGPT and get the diagram in the HKEAA marking-scheme style, in English or Chinese.",
-                  "zh": "把 DSE 經濟題目和評卷參考貼到 Grok、Claude 或 ChatGPT，即可得到 HKEAA 評卷參考風格的圖，中英文皆可。"},
+                  "zh": "把 DSE 經濟科題目連同評卷參考貼到 Grok、Claude 或 ChatGPT，就能得到考評局評卷參考風格的經濟圖，中英文均可。"},
         **changelog(),
         "files": [{
             "name": name,

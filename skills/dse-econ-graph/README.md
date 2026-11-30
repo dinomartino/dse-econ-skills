@@ -1,11 +1,11 @@
-# DSE Economics diagrams · DSE 經濟圖
+# DSE Economics diagrams · DSE 經濟圖繪製
 
 **Paste a DSE Economics question and its marking scheme into an AI chat, and
 get the diagram back, drawn like the HKEAA marking schemes.** English or
 Traditional Chinese, black and white, ready for your worksheet. No coding.
 
-**把 DSE 經濟題目和評卷參考貼到 AI 對話，就會得到 HKEAA 評卷參考風格的圖。**
-中英文皆可，黑白印刷，直接放進工作紙，不用識寫程式。
+**把 DSE 經濟科題目連同評卷參考貼到 AI 對話，就能得到考評局評卷參考風格的經濟圖。**
+中英文均可，黑白印刷，可直接放進工作紙，毋須編程。
 
 | English | 中文 |
 |---|---|

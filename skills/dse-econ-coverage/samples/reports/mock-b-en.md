@@ -213,4 +213,4 @@ _What the AI matched each part to, main key point first, with its reason._
 
 _Key points and points count each item once. Hours spread each topic’s suggested lesson time (guide p. 23) over its key points by their points. A part tagged with more than one point splits its marks, main 2 : also 1. A whole set adds the papers’ marks as printed._
 
-_dsecov 0.3.1 · hkdse-econ-2025_
+_dsecov 0.3.2 · hkdse-econ-2025_

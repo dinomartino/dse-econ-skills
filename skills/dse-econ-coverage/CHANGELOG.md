@@ -2,6 +2,11 @@
 
 Top entry = current version. `- en:` / `- zh:` lines are shown to teachers.
 
+## 0.3.2 — 2026-11-30
+
+- en: Chinese wording only: the Chinese file notes now read more naturally, and the skill's Chinese name is now 試卷課題分佈分析. The reports are the same; no need to download it again.
+- zh: 只更新中文字眼：中文檔案說明改寫得更通順，中文名稱改為「試卷課題分佈分析」。報告內容不變，毋須重新下載。
+
 ## 0.3.1 — 2026-11-30
 
 - en: New home: the skill now lives with the other DSE Economics skills in one place. Download it again from the same website; the reports are the same.

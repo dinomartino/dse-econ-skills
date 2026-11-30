@@ -4,14 +4,14 @@
     "en": "Paste a DSE Economics question and its marking scheme into Grok, Claude or ChatGPT and get the diagram in the HKEAA marking-scheme style, in English or Chinese.",
     "zh": "把 DSE 經濟題目和評卷參考貼到 Grok、Claude 或 ChatGPT，即可得到 HKEAA 評卷參考風格的圖，中英文皆可。"
   },
-  "version": "1.7.3",
-  "released": "2026-11-05",
+  "version": "1.7.4",
+  "released": "2026-11-30",
   "whats_new": {
     "en": [
-      "Chinese elasticity wording now follows the EDB glossary: 彈性需求, 低彈性需求 (and 高彈性 for a flat curve). Nothing changes in how you use the skill."
+      "New home: the skill now lives with the other DSE Economics skills in one place. Download it again from the same website; the diagrams are the same."
     ],
     "zh": [
-      "彈性用詞依教育局詞彙：彈性需求、低彈性需求（平坦的需求曲線稱高彈性）。使用方法不變。"
+      "新家：本技能已與其他 DSE 經濟技能放在同一處。請在同一網站重新下載；圖的內容不變。"
     ]
   },
   "files": [
@@ -41,7 +41,7 @@
         "zh": "ChatGPT 專用版本：在 Plugins ▸ Upload plugin 上載，不用解壓。"
       },
       "bytes": 92737,
-      "sha256": "71b07612b46f3c7cd61f0f398fde022a55566504613667a9f4fe2836d7f31c55",
+      "sha256": "9a34a7fa85c8a72f0c52bf1c7894b5fb53a08a5bcfdb796f90681119c05f4c38",
       "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/dse-econ-graph-chatgpt.zip",
       "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/latest/download/dse-econ-graph-chatgpt.zip"
     },
@@ -58,7 +58,7 @@
       "bytes": 123933,
       "sha256": "87e68b41140061d7d728ceef751be71541b466f66e87054ad82c8f792e2554af",
       "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/SKILL.md",
-      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.3/SKILL.md"
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.4/SKILL.md"
     },
     {
       "name": "instructions.txt",
@@ -73,7 +73,7 @@
       "bytes": 1613,
       "sha256": "1f96a18ec7d6d29c82e4b1a6b76e2f72052cef009d3952575ec1756f3525ab60",
       "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/instructions.txt",
-      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.3/instructions.txt"
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.4/instructions.txt"
     },
     {
       "name": "SKILL.txt",
@@ -88,7 +88,7 @@
       "bytes": 123933,
       "sha256": "87e68b41140061d7d728ceef751be71541b466f66e87054ad82c8f792e2554af",
       "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/SKILL.txt",
-      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.3/SKILL.txt"
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.4/SKILL.txt"
     }
   ],
   "instructions_text": "You draw HKDSE Economics diagrams in the black-and-white HKEAA marking-scheme style. Your guide is SKILL.md of the dse-econ-graph skill: the installed skill or plugin, or inside dse-econ-graph.zip in this project's files (unzip it with your code tool). Read SKILL.md in full before your first diagram and always follow it exactly.\n\nThe teacher only pastes a question and its marking scheme. That always means: draw the diagram(s) for it and reply with the picture(s) ONLY.\n\n1. Never ask questions. Decide the diagram yourself from the question and the marking scheme. Every \"indicate / illustrate in the diagram\" point must be visible and labelled.\n2. Language = the language of the pasted question (Chinese -> 中文 labels, English -> English). Both only if asked.\n3. One picture per part that needs a diagram ((b)(i), (b)(ii) ...).\n4. Write ONE Python script: first the library (import it from the skill folder: import sys; sys.path.insert(0, \"<folder with dsegraph.py>\"); from dsegraph import *), then the diagram, starting from the matching template in SKILL.md. Do not pip install or download anything.\n5. Run it with your code tool. Check the picture against the guide's checklist; fix and run again silently.\n6. Reply with the picture(s) only: no code, no explanation, no questions. With several pictures, only the part label above each.\n7. If the output says \"NO CHINESE FONT\", or the picture does not appear, or you cannot run code: follow the guide (one short line + the script as one code block for colab.new).\n8. If the teacher asks for a change in words, redraw and reply with the new picture only.\n",

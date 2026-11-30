@@ -1,15 +1,13 @@
 {
   "name": "dse-econ-coverage",
-  "version": "0.3.0",
-  "date": "2026-11-23",
+  "version": "0.3.1",
+  "date": "2026-11-30",
   "whats_new": {
     "en": [
-      "A new report design, the same as the Econ Worksheet editor's: a summary page first (key figures, the paper at a glance, the skills tested, every section as a bar), then the gaps with what to add next, each topic's key points, and every question in an appendix.",
-      "Choose the report's language: English or Chinese (the paper's language unless you ask for the other); topic names stay in the paper's language."
+      "New home: the skill now lives with the other DSE Economics skills in one place. Download it again from the same website; the reports are the same."
     ],
     "zh": [
-      "全新報告設計，與 Econ Worksheet 編輯器相同：首頁為摘要（重要數據、總覽、考核的能力、各課題的覆蓋橫條），之後是缺口及出題建議、各課題的學習要點，以及逐題分析的附錄。",
-      "可選擇報告語言：英文或中文（預設跟隨試卷）；課題名稱仍跟隨試卷的語言。"
+      "新家：本技能已與其他 DSE 經濟技能放在同一處。請在同一網站重新下載；報告內容不變。"
     ]
   },
   "syllabus": "hkdse-econ-2025",
@@ -22,7 +20,7 @@
       "description": "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
       "description_zh": "Grok、Claude 或編程 AI 用的檔案，不用解壓。",
       "size": 60834,
-      "sha256": "ab11b59aa68eb916b260330747667735aa5504cc3bb91ca7f7c3ac25ed1ef5a0"
+      "sha256": "052631104961c1d93c5a1c252a64c71f2157d0f089036a68a579c6c49d35ee83"
     },
     {
       "name": "dse-econ-coverage-chatgpt.zip",
@@ -31,7 +29,7 @@
       "description": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
       "description_zh": "ChatGPT 版：用 Plugins ▸ Upload plugin 上載，不用解壓。",
       "size": 61317,
-      "sha256": "19699bbb41434549dd3e979fc04d26093335c7d283bf95904a946aa695bded79"
+      "sha256": "b144cd6f8fb33f7002721ffb4a75420308e6aefa5c649e815561eeb6ace6ae6f"
     },
     {
       "name": "SKILL.md",

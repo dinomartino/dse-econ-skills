@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.7.3",
+  "version": "1.7.4",
   "recipes": {
     "schema": "recipes/schema.json",
     "glossary": "recipes/glossary.json",

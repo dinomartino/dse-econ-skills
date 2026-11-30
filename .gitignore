@@ -6,3 +6,4 @@ AGENTS.local.md
 .env
 .env.*
 .claude/settings.local.json
+.claude/worktrees/

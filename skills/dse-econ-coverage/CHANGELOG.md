@@ -2,6 +2,11 @@
 
 Top entry = current version. `- en:` / `- zh:` lines are shown to teachers.
 
+## 0.3.1 — 2026-11-30
+
+- en: New home: the skill now lives with the other DSE Economics skills in one place. Download it again from the same website; the reports are the same.
+- zh: 新家：本技能已與其他 DSE 經濟技能放在同一處。請在同一網站重新下載；報告內容不變。
+
 ## 0.3.0 — 2026-11-23
 
 - en: A new report design, the same as the Econ Worksheet editor's: a summary page first (key figures, the paper at a glance, the skills tested, every section as a bar), then the gaps with what to add next, each topic's key points, and every question in an appendix.

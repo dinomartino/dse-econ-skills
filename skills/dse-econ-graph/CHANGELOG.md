@@ -5,6 +5,10 @@ its number, date and `en:` / `zh:` lines into `download/manifest.json`, and
 the website shows them as "What's new". Write them for teachers, in plain
 words.
 
+## 1.7.4 — 2026-11-30
+- en: New home: the skill now lives with the other DSE Economics skills in one place. Download it again from the same website; the diagrams are the same.
+- zh: 新家：本技能已與其他 DSE 經濟技能放在同一處。請在同一網站重新下載；圖的內容不變。
+
 ## 1.7.3 — 2026-11-05
 - en: Chinese elasticity wording now follows the EDB glossary: 彈性需求, 低彈性需求 (and 高彈性 for a flat curve). Nothing changes in how you use the skill.
 - zh: 彈性用詞依教育局詞彙：彈性需求、低彈性需求（平坦的需求曲線稱高彈性）。使用方法不變。

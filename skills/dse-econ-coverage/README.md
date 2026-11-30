@@ -7,8 +7,8 @@ English or Traditional Chinese. No coding.
 **把 DSE 經濟試卷（或整套模擬試卷）交給 AI，就會知道它覆蓋了多少課程、
 遺漏了甚麼，並得到一份 PDF 報告。** 中英文皆可，不用識寫程式。
 
-> Version 0.3.0. Teachers download it from the DSE Econ Mentor website. Free to use (MIT; the syllabus data is © HKSAR Government).
-> 版本 0.3.0。老師可在 DSE Econ Mentor 網站下載。可免費使用（MIT；課程資料版權屬香港特區政府）。
+> Version 0.3.1. Teachers download it from the DSE Econ Mentor website. Free to use (MIT; the syllabus data is © HKSAR Government).
+> 版本 0.3.1。老師可在 DSE Econ Mentor 網站下載。可免費使用（MIT；課程資料版權屬香港特區政府）。
 
 What you get · 你會得到：
 

@@ -1,0 +1,400 @@
+{
+ "set": "Sample Mock A",
+ "lang": "en",
+ "papers": [
+  {
+   "name": "Paper 1",
+   "file": "mock-a-paper1.txt",
+   "lang": "en",
+   "questions": [
+    {
+     "q": "1",
+     "marks": 1,
+     "type": "mc",
+     "text": "Which of the following best describes the opportunity cost of attending an evening class?\nA. The tuition fee only\nB. The highest-valued option forgone by attending the class\nC. All the options forgone by attending the class\nD. The travelling expenses only",
+     "picks": [
+      {
+       "code": "A.scarcity#choice-cost",
+       "weight": "main",
+       "band": "know",
+       "conf": "high",
+       "why": "Identify the opportunity cost as the highest-valued option forgone."
+      }
+     ]
+    },
+    {
+     "q": "2",
+     "marks": 1,
+     "type": "mc",
+     "text": "Seawater on a public beach is a free good because\nA. nobody owns the beach\nB. no cost is needed to collect it\nC. at zero price, the quantity available exceeds the quantity desired\nD. the government provides it",
+     "picks": [
+      {
+       "code": "A.scarcity#scarcity",
+       "weight": "main",
+       "band": "know",
+       "conf": "medium",
+       "why": "Know a free good has quantity available exceeding quantity desired at zero price."
+      }
+     ]
+    },
+    {
+     "q": "3",
+     "marks": 1,
+     "type": "mc",
+     "text": "Ken owns a bakery as a sole proprietorship. Which statement is correct?\nA. He enjoys limited liability.\nB. He bears unlimited liability for the debts of the bakery.\nC. He must publish annual accounts.\nD. Ownership can be transferred by selling shares.",
+     "picks": [
+      {
+       "code": "B.ownership#liability",
+       "weight": "main",
+       "band": "know",
+       "conf": "high",
+       "why": "State that a sole proprietor bears unlimited liability."
+      },
+      {
+       "code": "B.ownership#forms",
+       "weight": "also",
+       "band": "know",
+       "conf": "medium",
+       "why": "Recognise the features of a sole proprietorship."
+      }
+     ]
+    },
+    {
+     "q": "4",
+     "marks": 1,
+     "type": "mc",
+     "text": "When a firm employs more workers with a fixed number of ovens, the marginal product of labour eventually falls. This illustrates\nA. diseconomies of scale\nB. the law of diminishing marginal returns\nC. division of labour\nD. a fall in fixed cost",
+     "picks": [
+      {
+       "code": "B.costs#diminishing-returns",
+       "weight": "main",
+       "band": "know",
+       "conf": "high",
+       "why": "Identify the law of diminishing marginal returns from a falling marginal product."
+      }
+     ]
+    },
+    {
+     "q": "5",
+     "marks": 1,
+     "type": "mc",
+     "text": "A fall in the price of coffee leads to a rise in the demand for sugar. Coffee and sugar are\nA. substitutes\nB. complements\nC. in joint supply\nD. inferior goods",
+     "picks": [
+      {
+       "code": "C.individual-demand#related-goods",
+       "weight": "main",
+       "band": "know",
+       "conf": "high",
+       "why": "Classify two goods as complements from the cross effect of a price fall on demand."
+      }
+     ]
+    },
+    {
+     "q": "6",
+     "marks": 1,
+     "type": "mc",
+     "text": "If the demand for bus rides is price inelastic, a rise in fares will\nA. raise the total revenue of the bus company\nB. lower the total revenue of the bus company\nC. leave total revenue unchanged\nD. lower the quantity transacted to zero",
+     "picks": [
+      {
+       "code": "C.ped#revenue",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Work out the effect of a fare rise on total revenue when demand is inelastic."
+      }
+     ]
+    },
+    {
+     "q": "7",
+     "marks": 1,
+     "type": "mc",
+     "text": "The government sets a price ceiling below the equilibrium price of rice. Which of the following will result?\nA. A surplus\nB. A shortage\nC. A higher quantity transacted\nD. A rise in producer surplus",
+     "picks": [
+      {
+       "code": "C.intervention#price",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Predict a shortage from a price ceiling below the equilibrium price."
+      }
+     ]
+    },
+    {
+     "q": "8",
+     "marks": 1,
+     "type": "mc",
+     "text": "A unit tax is imposed on cigarettes. The demand is less elastic than the supply. The consumers' burden of the tax is\nA. smaller than the producers' burden\nB. larger than the producers' burden\nC. equal to the producers' burden\nD. zero",
+     "picks": [
+      {
+       "code": "C.intervention#tax-subsidy",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Compare consumers and producers burdens of a unit tax using elasticities."
+      },
+      {
+       "code": "C.ped#factors",
+       "weight": "also",
+       "band": "apply",
+       "conf": "low",
+       "why": "Link less elastic demand to a larger consumer burden."
+      }
+     ]
+    },
+    {
+     "q": "9",
+     "marks": 1,
+     "type": "mc",
+     "text": "Which of the following is a characteristic of a perfectly competitive market?\nA. Differentiated products\nB. Barriers to entry\nC. Firms are price takers\nD. A few large sellers",
+     "picks": [
+      {
+       "code": "D.structure#features",
+       "weight": "main",
+       "band": "know",
+       "conf": "high",
+       "why": "Identify price-taking firms as a feature of perfect competition."
+      }
+     ]
+    },
+    {
+     "q": "10",
+     "marks": 1,
+     "type": "mc",
+     "text": "A factory pollutes a river. Without government intervention, the output of the factory is\nA. at the efficient level because marginal social cost equals marginal private cost\nB. above the efficient level because there is an external cost\nC. below the efficient level because there is an external benefit\nD. zero",
+     "picks": [
+      {
+       "code": "E.efficiency#externalities",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Explain overproduction when external cost makes social cost exceed private cost."
+      }
+     ]
+    },
+    {
+     "q": "11",
+     "marks": 1,
+     "type": "mc",
+     "text": "Which of the following is included in Hong Kong's GDP by the expenditure approach?\nA. A transfer payment to the elderly\nB. Government expenditure on new roads\nC. The purchase of second-hand flats\nD. Housework done by family members",
+     "picks": [
+      {
+       "code": "F.national-income#gdp",
+       "weight": "main",
+       "band": "know",
+       "conf": "high",
+       "why": "Identify which items count in GDP by the expenditure approach."
+      }
+     ]
+    },
+    {
+     "q": "12",
+     "marks": 1,
+     "type": "mc",
+     "text": "According to the quantity theory of money (MV = PY), if V and Y are constant, a 10% rise in the money supply will lead to\nA. a 10% rise in the price level\nB. a 10% fall in the price level\nC. no change in the price level\nD. a 10% rise in real output",
+     "picks": [
+      {
+       "code": "I.inflation#quantity-theory",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Use MV = PY to find the effect of a money supply rise on the price level."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Paper 2",
+   "file": "mock-a-paper2.txt",
+   "lang": "en",
+   "questions": [
+    {
+     "q": "1(a)",
+     "marks": 4,
+     "text": "With the aid of a diagram, explain the effect of the minimum wage on the number of workers employed. (4 marks)",
+     "stem": "In 2025, the government of Country X introduced a minimum wage above the equilibrium wage rate in the labour market for security guards.",
+     "picks": [
+      {
+       "code": "C.intervention#price",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Use a diagram to show a price floor on wages reducing employment."
+      }
+     ]
+    },
+    {
+     "q": "1(b)",
+     "marks": 3,
+     "text": "Explain whether the minimum wage would cause a deadweight loss. (3 marks)",
+     "stem": "In 2025, the government of Country X introduced a minimum wage above the equilibrium wage rate in the labour market for security guards.",
+     "picks": [
+      {
+       "code": "E.efficiency#deviations",
+       "weight": "main",
+       "band": "evaluate",
+       "conf": "medium",
+       "why": "Judge whether the minimum wage creates a deadweight loss."
+      },
+      {
+       "code": "C.intervention#price",
+       "weight": "also",
+       "band": "apply",
+       "conf": "medium",
+       "why": "Analyse the price floor effect behind the loss."
+      }
+     ]
+    },
+    {
+     "q": "2(a)",
+     "marks": 2,
+     "text": "What type of merger is this? Explain. (2 marks)",
+     "stem": "A mobile phone company produces phones in its own factory and recently bought the shop chain that sells its phones.",
+     "picks": [
+      {
+       "code": "B.costs#integration",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Identify and explain a vertical merger between producer and retailer."
+      }
+     ]
+    },
+    {
+     "q": "2(b)",
+     "marks": 2,
+     "text": "Explain one possible source of economies of scale for the company. (2 marks)",
+     "stem": "A mobile phone company produces phones in its own factory and recently bought the shop chain that sells its phones.",
+     "picks": [
+      {
+       "code": "B.costs#scale",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Explain one source of economies of scale."
+      }
+     ]
+    },
+    {
+     "q": "3(a)",
+     "marks": 2,
+     "text": "Explain how the rationing function of price works in the market for second-hand textbooks. (2 marks)",
+     "stem": "Many students in Hong Kong buy second-hand textbooks online.",
+     "picks": [
+      {
+       "code": "C.price-functions#rationing",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Explain how price rationing gives supply to those willing to pay most."
+      }
+     ]
+    },
+    {
+     "q": "3(b)",
+     "marks": 1,
+     "text": "Some schools distribute textbooks by first come first served. State one non-price method of allocation other than first come first served. (1 mark)\nSection B",
+     "stem": "Many students in Hong Kong buy second-hand textbooks online.",
+     "picks": [
+      {
+       "code": "C.price-functions#rationing",
+       "weight": "main",
+       "band": "know",
+       "conf": "medium",
+       "why": "State a non-price method of allocation."
+      }
+     ]
+    },
+    {
+     "q": "4(a)",
+     "marks": 3,
+     "text": "Calculate the growth rate of real GDP in 2025. (3 marks)",
+     "stem": "The table below shows the data of an economy.\nYear Nominal GDP ($bn) GDP deflator\n2024 2 800 100\n2025 2 940 103",
+     "picks": [
+      {
+       "code": "F.national-income#gdp",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Calculate real GDP growth from nominal GDP and the deflator."
+      },
+      {
+       "code": "F.price-level#whole",
+       "weight": "also",
+       "band": "apply",
+       "conf": "high",
+       "why": "Use the GDP deflator to convert nominal to real GDP."
+      }
+     ]
+    },
+    {
+     "q": "4(b)",
+     "marks": 2,
+     "text": "Explain one limitation of using real GDP per capita to compare the standard of living between two economies. (2 marks)",
+     "stem": "The table below shows the data of an economy.\nYear Nominal GDP ($bn) GDP deflator\n2024 2 800 100\n2025 2 940 103",
+     "picks": [
+      {
+       "code": "F.national-income#uses-limits",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Explain a limitation of real GDP per capita as a welfare comparison."
+      }
+     ]
+    },
+    {
+     "q": "5(a)",
+     "marks": 4,
+     "text": "Using an AD-AS diagram, explain how a fall in investment affects the price level and real output. (4 marks)",
+     "stem": "The economy of Country Y is in a recession and the unemployment rate has risen sharply.",
+     "picks": [
+      {
+       "code": "G.equilibrium#changes",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Use an AD-AS diagram to show a fall in AD lowering price level and output."
+      },
+      {
+       "code": "G.ad#determinants",
+       "weight": "also",
+       "band": "apply",
+       "conf": "medium",
+       "why": "Treat a fall in investment as a fall in AD."
+      }
+     ]
+    },
+    {
+     "q": "5(b)",
+     "marks": 2,
+     "text": "Explain one type of unemployment that is likely to rise in a recession. (2 marks)",
+     "stem": "The economy of Country Y is in a recession and the unemployment rate has risen sharply.",
+     "picks": [
+      {
+       "code": "I.unemployment#meaning",
+       "weight": "main",
+       "band": "apply",
+       "conf": "medium",
+       "why": "Explain cyclical unemployment rising in a recession."
+      }
+     ]
+    },
+    {
+     "q": "5(c)",
+     "marks": 3,
+     "text": "Suggest one fiscal policy the government could adopt and explain how it helps. (3 marks)",
+     "stem": "The economy of Country Y is in a recession and the unemployment rate has risen sharply.",
+     "picks": [
+      {
+       "code": "I.fiscal#effects",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "Suggest an expansionary fiscal measure and explain its effect on output."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,725 @@
+{
+ "note": "Inputs for tools/editor-golden/run.sh: editor-shaped per-question results (src/coverage/types.ts QuestionResult).",
+ "cases": [
+  {
+   "name": "one-paper",
+   "results": [
+    {
+     "questionId": "a",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1",
+       "label": "",
+       "marks": 1,
+       "picks": [
+        {
+         "code": "A.scarcity#choice-cost",
+         "w": 2,
+         "band": "know",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "b",
+     "number": "2",
+     "ok": true,
+     "units": [
+      {
+       "key": "q2",
+       "label": "",
+       "marks": 1,
+       "picks": [
+        {
+         "code": "C.ped#arc",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "C.ped#revenue",
+         "w": 1,
+         "band": "apply",
+         "conf": "medium",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "c",
+     "number": "3",
+     "ok": true,
+     "units": [
+      {
+       "key": "q3.(a)",
+       "label": "(a)",
+       "marks": 3,
+       "picks": [
+        {
+         "code": "C.equilibrium#shifts",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "C.surplus",
+         "w": 1,
+         "band": "evaluate",
+         "conf": "low",
+         "why": "x"
+        },
+        {
+         "code": "C.price-functions#rationing",
+         "w": 1,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      },
+      {
+       "key": "q3.(b)(i)",
+       "label": "(b)(i)",
+       "marks": 2,
+       "picks": [
+        {
+         "code": "E.efficiency#externalities",
+         "w": 2,
+         "band": "evaluate",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      },
+      {
+       "key": "q3.(b)(ii)",
+       "label": "(b) (ii)",
+       "marks": 2,
+       "picks": [
+        {
+         "code": "NOT.a-code",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "d",
+     "number": "4",
+     "ok": true,
+     "units": [
+      {
+       "key": "q4",
+       "label": "",
+       "marks": 4,
+       "picks": [
+        {
+         "code": "D.structure",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "D.structure#market",
+         "w": 1,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "e",
+     "number": "5",
+     "ok": false,
+     "units": [
+      {
+       "key": "q5",
+       "label": "",
+       "marks": 2,
+       "picks": [
+        {
+         "code": "C.ped#arc",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "f",
+     "number": "6",
+     "ok": true,
+     "units": [
+      {
+       "key": "q6",
+       "label": "",
+       "marks": 0,
+       "picks": [
+        {
+         "code": "F.national-income#gdp",
+         "w": 2,
+         "band": "know",
+         "conf": "medium",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    }
+   ],
+   "sent": 7
+  },
+  {
+   "name": "electives-auto",
+   "results": [
+    {
+     "questionId": "a",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1",
+       "label": "",
+       "marks": 4,
+       "picks": [
+        {
+         "code": "EL1.pricing#price-discrimination",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "b",
+     "number": "2",
+     "ok": true,
+     "units": [
+      {
+       "key": "q2",
+       "label": "",
+       "marks": 6,
+       "picks": [
+        {
+         "code": "EL2.growth#measurement",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "J.trade#advantage",
+         "w": 1,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "c",
+     "number": "3",
+     "ok": true,
+     "units": [
+      {
+       "key": "q3",
+       "label": "",
+       "marks": 8,
+       "picks": [
+        {
+         "code": "I.fiscal#effects",
+         "w": 2,
+         "band": "evaluate",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "G.ad#determinants",
+         "w": 1,
+         "band": "apply",
+         "conf": "medium",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    }
+   ],
+   "sent": 3
+  },
+  {
+   "name": "electives-tie",
+   "results": [
+    {
+     "questionId": "a",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1",
+       "label": "",
+       "marks": 3,
+       "picks": [
+        {
+         "code": "EL2.trade-theory#ppf",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "b",
+     "number": "2",
+     "ok": true,
+     "units": [
+      {
+       "key": "q2",
+       "label": "",
+       "marks": 3,
+       "picks": [
+        {
+         "code": "EL1.competition-policy#ordinance",
+         "w": 2,
+         "band": "know",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    }
+   ],
+   "sent": 2
+  },
+  {
+   "name": "electives-choose-EL2",
+   "results": [
+    {
+     "questionId": "a",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1",
+       "label": "",
+       "marks": 4,
+       "picks": [
+        {
+         "code": "EL1.pricing#price-discrimination",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "b",
+     "number": "2",
+     "ok": true,
+     "units": [
+      {
+       "key": "q2",
+       "label": "",
+       "marks": 6,
+       "picks": [
+        {
+         "code": "EL2.growth#measurement",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "J.trade#advantage",
+         "w": 1,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "c",
+     "number": "3",
+     "ok": true,
+     "units": [
+      {
+       "key": "q3",
+       "label": "",
+       "marks": 8,
+       "picks": [
+        {
+         "code": "I.fiscal#effects",
+         "w": 2,
+         "band": "evaluate",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "G.ad#determinants",
+         "w": 1,
+         "band": "apply",
+         "conf": "medium",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    }
+   ],
+   "sent": 3,
+   "choice": "EL2"
+  },
+  {
+   "name": "electives-choose-missing",
+   "results": [
+    {
+     "questionId": "a",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1",
+       "label": "",
+       "marks": 3,
+       "picks": [
+        {
+         "code": "EL2.trade-theory#ppf",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    }
+   ],
+   "sent": 1,
+   "choice": "EL1"
+  },
+  {
+   "name": "elective-key-point-code",
+   "results": [
+    {
+     "questionId": "a",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1",
+       "label": "",
+       "marks": 5,
+       "picks": [
+        {
+         "code": "EL2.growth",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    }
+   ],
+   "sent": 1
+  },
+  {
+   "name": "set-combined",
+   "results": [
+    {
+     "questionId": "a",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1",
+       "label": "",
+       "marks": 1,
+       "picks": [
+        {
+         "code": "H.money#functions",
+         "w": 2,
+         "band": "know",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ],
+     "paper": 1
+    },
+    {
+     "questionId": "b",
+     "number": "2",
+     "ok": true,
+     "units": [
+      {
+       "key": "q2",
+       "label": "",
+       "marks": 1,
+       "picks": [
+        {
+         "code": "H.money-supply#credit-creation",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ],
+     "paper": 1
+    },
+    {
+     "questionId": "c",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1.(a)",
+       "label": "(a)",
+       "marks": 4,
+       "picks": [
+        {
+         "code": "H.money-supply#credit-creation",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "H.interest",
+         "w": 1,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      },
+      {
+       "key": "q1.(b)",
+       "label": "(b)",
+       "marks": 6,
+       "picks": [
+        {
+         "code": "I.monetary#effects",
+         "w": 2,
+         "band": "evaluate",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "J.exchange-rate#linked-rate",
+         "w": 1,
+         "band": "evaluate",
+         "conf": "medium",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ],
+     "paper": 2
+    }
+   ],
+   "sent": 3
+  },
+  {
+   "name": "set-paper-1",
+   "results": [
+    {
+     "questionId": "a",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1",
+       "label": "",
+       "marks": 1,
+       "picks": [
+        {
+         "code": "H.money#functions",
+         "w": 2,
+         "band": "know",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    },
+    {
+     "questionId": "b",
+     "number": "2",
+     "ok": true,
+     "units": [
+      {
+       "key": "q2",
+       "label": "",
+       "marks": 1,
+       "picks": [
+        {
+         "code": "H.money-supply#credit-creation",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    }
+   ],
+   "sent": 2
+  },
+  {
+   "name": "set-paper-2",
+   "results": [
+    {
+     "questionId": "c",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1.(a)",
+       "label": "(a)",
+       "marks": 4,
+       "picks": [
+        {
+         "code": "H.money-supply#credit-creation",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "H.interest",
+         "w": 1,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      },
+      {
+       "key": "q1.(b)",
+       "label": "(b)",
+       "marks": 6,
+       "picks": [
+        {
+         "code": "I.monetary#effects",
+         "w": 2,
+         "band": "evaluate",
+         "conf": "high",
+         "why": "x"
+        },
+        {
+         "code": "J.exchange-rate#linked-rate",
+         "w": 1,
+         "band": "evaluate",
+         "conf": "medium",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    }
+   ],
+   "sent": 1
+  },
+  {
+   "name": "no-marks",
+   "results": [
+    {
+     "questionId": "a",
+     "number": "1",
+     "ok": true,
+     "units": [
+      {
+       "key": "q1",
+       "label": "",
+       "marks": 0,
+       "picks": [
+        {
+         "code": "B.costs#scale",
+         "w": 2,
+         "band": "apply",
+         "conf": "high",
+         "why": "x"
+        }
+       ],
+       "outside": ""
+      }
+     ]
+    }
+   ],
+   "sent": 1
+  },
+  {
+   "name": "empty",
+   "results": [],
+   "sent": 0
+  }
+ ]
+}

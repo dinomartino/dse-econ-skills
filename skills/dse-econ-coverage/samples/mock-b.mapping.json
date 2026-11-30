@@ -1,0 +1,154 @@
+{
+ "set": "樣本模擬試卷 B",
+ "lang": "zh",
+ "papers": [
+  {
+   "name": "試卷二",
+   "file": "mock-b-paper2-zh.txt",
+   "lang": "zh",
+   "questions": [
+    {
+     "q": "1(a)",
+     "marks": 4,
+     "text": "試以圖解釋該稅項如何影響香煙的交易量。(4分)",
+     "stem": "某國政府對每包香煙徵收從量稅。",
+     "picks": [
+      {
+       "code": "C.intervention#tax-subsidy",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "以圖解釋從量稅如何令交易量下降。"
+      }
+     ]
+    },
+    {
+     "q": "1(b)",
+     "marks": 3,
+     "text": "若香煙的需求缺乏價格彈性，消費者負擔與生產者負擔哪一方較大？試加以解釋。(3分)",
+     "stem": "某國政府對每包香煙徵收從量稅。",
+     "picks": [
+      {
+       "code": "C.intervention#tax-subsidy",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "比較從量稅下消費者與生產者的負擔。"
+      },
+      {
+       "code": "C.ped#factors",
+       "weight": "also",
+       "band": "apply",
+       "conf": "medium",
+       "why": "需求缺乏彈性令消費者負擔較大。"
+      }
+     ]
+    },
+    {
+     "q": "2(a)",
+     "marks": 4,
+     "text": "試以邊際社會成本和邊際私人成本解釋為何市場產量並非有效率的產量。(4分)",
+     "stem": "一間工廠在生產過程中污染附近的河流。",
+     "picks": [
+      {
+       "code": "E.efficiency#externalities",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "以邊際社會成本和邊際私人成本解釋產量偏離有效率水平。"
+      }
+     ]
+    },
+    {
+     "q": "2(b)",
+     "marks": 2,
+     "text": "政府可以採取甚麼措施糾正這個市場失效？試解釋。(2分)",
+     "stem": "一間工廠在生產過程中污染附近的河流。",
+     "picks": [
+      {
+       "code": "E.efficiency#externalities",
+       "weight": "main",
+       "band": "apply",
+       "conf": "medium",
+       "why": "說明政府糾正市場失效的措施。"
+      }
+     ]
+    },
+    {
+     "q": "3(a)",
+     "marks": 3,
+     "text": "試解釋在貨幣發行局制度下，資金流入如何影響香港的貨幣基礎。(3分)",
+     "stem": "香港實行聯繫匯率制度。",
+     "picks": [
+      {
+       "code": "J.exchange-rate#linked-rate",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "解釋聯繫匯率下資金流入如何改變貨幣基礎。"
+      },
+      {
+       "code": "H.banks#hk-central-banking",
+       "weight": "also",
+       "band": "apply",
+       "conf": "medium",
+       "why": "說明金管局在貨幣發行局制度下的運作。"
+      }
+     ]
+    },
+    {
+     "q": "3(b)",
+     "marks": 2,
+     "text": "為何香港難以運用貨幣政策穩定經濟？(2分)",
+     "stem": "香港實行聯繫匯率制度。",
+     "picks": [
+      {
+       "code": "I.monetary#effects",
+       "weight": "main",
+       "band": "evaluate",
+       "conf": "medium",
+       "why": "說明聯繫匯率下貨幣政策的限制。"
+      },
+      {
+       "code": "J.exchange-rate#linked-rate",
+       "weight": "also",
+       "band": "apply",
+       "conf": "high",
+       "why": "聯繫匯率令利率政策受制。"
+      }
+     ]
+    },
+    {
+     "q": "4(a)",
+     "marks": 3,
+     "text": "試解釋兩國如何從專門化和貿易中獲得貿易得益。(3分)",
+     "stem": "甲國和乙國生產稻米和布匹。甲國在生產布匹方面具比較優勢。",
+     "picks": [
+      {
+       "code": "J.trade#advantage",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "解釋比較優勢與專門化如何帶來貿易得益。"
+      }
+     ]
+    },
+    {
+     "q": "4(b)",
+     "marks": 3,
+     "text": "若乙國對進口布匹徵收關稅，試解釋對乙國消費者的影響。(3分)",
+     "stem": "甲國和乙國生產稻米和布匹。甲國在生產布匹方面具比較優勢。",
+     "picks": [
+      {
+       "code": "J.trade#barriers",
+       "weight": "main",
+       "band": "apply",
+       "conf": "high",
+       "why": "解釋關稅對進口國消費者的影響。"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

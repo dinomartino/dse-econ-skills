@@ -1,0 +1,30 @@
+SAMPLE MOCK A (written for testing dse-econ-coverage; not a real examination paper)
+ECONOMICS PAPER 2
+
+Section A
+
+1. In 2025, the government of Country X introduced a minimum wage above the equilibrium wage rate in the labour market for security guards.
+(a) With the aid of a diagram, explain the effect of the minimum wage on the number of workers employed. (4 marks)
+(b) Explain whether the minimum wage would cause a deadweight loss. (3 marks)
+
+2. A mobile phone company produces phones in its own factory and recently bought the shop chain that sells its phones.
+(a) What type of merger is this? Explain. (2 marks)
+(b) Explain one possible source of economies of scale for the company. (2 marks)
+
+3. Many students in Hong Kong buy second-hand textbooks online.
+(a) Explain how the rationing function of price works in the market for second-hand textbooks. (2 marks)
+(b) Some schools distribute textbooks by first come first served. State one non-price method of allocation other than first come first served. (1 mark)
+
+Section B
+
+4. The table below shows the data of an economy.
+Year  Nominal GDP ($bn)  GDP deflator
+2024  2 800  100
+2025  2 940  103
+(a) Calculate the growth rate of real GDP in 2025. (3 marks)
+(b) Explain one limitation of using real GDP per capita to compare the standard of living between two economies. (2 marks)
+
+5. The economy of Country Y is in a recession and the unemployment rate has risen sharply.
+(a) Using an AD-AS diagram, explain how a fall in investment affects the price level and real output. (4 marks)
+(b) Explain one type of unemployment that is likely to rise in a recession. (2 marks)
+(c) Suggest one fiscal policy the government could adopt and explain how it helps. (3 marks)

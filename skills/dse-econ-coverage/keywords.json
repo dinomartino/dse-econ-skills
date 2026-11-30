@@ -1,0 +1,1250 @@
+{
+ "note": "Keyword hints for `dsecov.py suggest` only (this project's own, not EDB data). Keyed by key-point code.",
+ "keywords": {
+  "A.social-science": {
+   "en": [
+    "economics",
+    "social science",
+    "economic reasoning",
+    "assumption"
+   ],
+   "zh": [
+    "經濟學",
+    "社會科學",
+    "經濟推理",
+    "假設"
+   ]
+  },
+  "A.scarcity": {
+   "en": [
+    "scarcity",
+    "scarce",
+    "opportunity cost",
+    "choice",
+    "trade-off",
+    "highest-valued option forgone",
+    "free good",
+    "economic good",
+    "free goods",
+    "economic goods",
+    "zero price"
+   ],
+   "zh": [
+    "稀少",
+    "機會成本",
+    "選擇",
+    "放棄",
+    "免費物品",
+    "經濟物品"
+   ]
+  },
+  "A.basic-problems": {
+   "en": [
+    "what to produce",
+    "how to produce",
+    "for whom",
+    "basic economic problem",
+    "basic economic question",
+    "market economy",
+    "command",
+    "planned economy",
+    "tradition",
+    "private property",
+    "property right",
+    "public ownership",
+    "economic system",
+    "production possibilities",
+    "ppc",
+    "ppf",
+    "capital goods",
+    "consumer goods"
+   ],
+   "zh": [
+    "生產甚麼",
+    "如何生產",
+    "為誰生產",
+    "基本經濟問題",
+    "市場經濟",
+    "計劃經濟",
+    "中央計劃",
+    "傳統",
+    "私有產權",
+    "產權",
+    "經濟體系",
+    "生產可能曲線",
+    "資本物品",
+    "消費品"
+   ]
+  },
+  "A.specialization": {
+   "en": [
+    "specialization",
+    "specialisation",
+    "exchange",
+    "trade",
+    "gains from exchange"
+   ],
+   "zh": [
+    "專門化",
+    "交易",
+    "交換",
+    "貿易得益"
+   ]
+  },
+  "A.circular-flow": {
+   "en": [
+    "circular flow",
+    "injection",
+    "leakage",
+    "withdrawal",
+    "households and firms",
+    "income",
+    "expenditure"
+   ],
+   "zh": [
+    "循環流程",
+    "注入",
+    "漏出",
+    "住戶與廠商",
+    "生產、收入和支出"
+   ]
+  },
+  "A.positive-normative": {
+   "en": [
+    "positive statement",
+    "normative statement",
+    "value judgement",
+    "value judgment"
+   ],
+   "zh": [
+    "實證陳述",
+    "規範陳述",
+    "價值判斷"
+   ]
+  },
+  "B.ownership": {
+   "en": [
+    "sole proprietorship",
+    "partnership",
+    "limited company",
+    "private limited",
+    "public limited",
+    "unlimited liability",
+    "limited liability",
+    "shareholder",
+    "shares",
+    "bonds",
+    "debenture",
+    "capital source"
+   ],
+   "zh": [
+    "獨資",
+    "合夥",
+    "有限公司",
+    "無限責任",
+    "有限責任",
+    "股東",
+    "股票",
+    "債券",
+    "資本來源"
+   ]
+  },
+  "B.production-types": {
+   "en": [
+    "primary production",
+    "secondary production",
+    "tertiary production",
+    "primary sector",
+    "tertiary sector",
+    "stages of production"
+   ],
+   "zh": [
+    "第一級生產",
+    "第二級生產",
+    "第三級生產",
+    "生產階段"
+   ]
+  },
+  "B.goods": {
+   "en": [
+    "producer goods",
+    "consumer goods",
+    "private good",
+    "public good",
+    "non-rival",
+    "non-excludable"
+   ],
+   "zh": [
+    "生產者物品",
+    "消費品",
+    "私用品",
+    "共用品",
+    "公共物品",
+    "非排他性"
+   ]
+  },
+  "B.division-of-labour": {
+   "en": [
+    "division of labour",
+    "specialisation",
+    "specialization",
+    "specialise",
+    "regional specialisation",
+    "regional specialization"
+   ],
+   "zh": [
+    "分工",
+    "專門化",
+    "區域分工"
+   ]
+  },
+  "B.factors": {
+   "en": [
+    "factor of production",
+    "factors of production",
+    "land",
+    "labour",
+    "capital",
+    "entrepreneurship",
+    "rent",
+    "wage",
+    "interest",
+    "profit",
+    "human resources",
+    "natural resources",
+    "man-made resources"
+   ],
+   "zh": [
+    "生產要素",
+    "土地",
+    "勞力",
+    "資本",
+    "企業家才能",
+    "租金",
+    "工資",
+    "利息",
+    "利潤",
+    "人力資源",
+    "天然資源",
+    "人造資源"
+   ]
+  },
+  "B.costs": {
+   "en": [
+    "diminishing marginal returns",
+    "marginal product",
+    "average product",
+    "total product",
+    "variable input",
+    "fixed input",
+    "short run",
+    "fixed cost",
+    "variable cost",
+    "total cost",
+    "average cost",
+    "marginal cost",
+    "cost of production",
+    "economies of scale",
+    "diseconomies of scale",
+    "internal economies",
+    "external economies",
+    "long run average cost",
+    "merger",
+    "horizontal",
+    "vertical",
+    "conglomerate",
+    "internal growth",
+    "takeover",
+    "acquisition"
+   ],
+   "zh": [
+    "邊際報酬遞減",
+    "邊際產量",
+    "平均產量",
+    "總產量",
+    "可變投入",
+    "固定投入",
+    "短期",
+    "固定成本",
+    "可變成本",
+    "總成本",
+    "平均成本",
+    "邊際成本",
+    "生產成本",
+    "規模經濟",
+    "規模不經濟",
+    "內部規模經濟",
+    "外部規模經濟",
+    "合併",
+    "橫向",
+    "縱向",
+    "多元化合併",
+    "內部擴展",
+    "收購"
+   ]
+  },
+  "B.objectives": {
+   "en": [
+    "primary production",
+    "secondary production",
+    "tertiary production",
+    "primary sector",
+    "tertiary sector",
+    "objective of firms",
+    "social responsibility",
+    "profit maximisation",
+    "profit maximization",
+    "market share",
+    "non-profit"
+   ],
+   "zh": [
+    "第一級生產",
+    "第二級生產",
+    "第三級生產",
+    "廠商的目標",
+    "社會責任",
+    "利潤極大化",
+    "市場佔有率",
+    "非牟利",
+    "企業社會責任"
+   ]
+  },
+  "C.law-of-demand": {
+   "en": [
+    "law of demand",
+    "demand curve",
+    "downward-sloping demand",
+    "inverse relationship between price and quantity demanded"
+   ],
+   "zh": [
+    "需求定律",
+    "需求曲線",
+    "需求量",
+    "價格與需求量"
+   ]
+  },
+  "C.individual-demand": {
+   "en": [
+    "law of demand",
+    "demand curve",
+    "quantity demanded",
+    "change in demand",
+    "normal good",
+    "inferior good",
+    "income",
+    "preference",
+    "substitute",
+    "complement",
+    "joint supply",
+    "derived demand",
+    "jointly supplied",
+    "ceteris paribus",
+    "demand schedule",
+    "related goods"
+   ],
+   "zh": [
+    "需求定律",
+    "需求曲線",
+    "需求量",
+    "需求的改變",
+    "正常物品",
+    "劣等物品",
+    "收入",
+    "喜好",
+    "替代品",
+    "互補品",
+    "聯合供應",
+    "引申需求",
+    "其他因素不變",
+    "需求表",
+    "需求量改變",
+    "輔助品",
+    "代替品"
+   ]
+  },
+  "C.market-demand": {
+   "en": [
+    "market demand",
+    "horizontal summation",
+    "sum of individual demand",
+    "number of buyers"
+   ],
+   "zh": [
+    "市場需求",
+    "橫向總和",
+    "個別需求",
+    "買家數目"
+   ]
+  },
+  "C.individual-supply": {
+   "en": [
+    "law of supply",
+    "supply curve",
+    "quantity supplied",
+    "change in supply",
+    "cost of production rises",
+    "technology",
+    "supply schedule",
+    "ceteris paribus"
+   ],
+   "zh": [
+    "供應定律",
+    "供應曲線",
+    "供應量",
+    "供應的改變",
+    "技術",
+    "供應表",
+    "其他因素不變"
+   ]
+  },
+  "C.market-supply": {
+   "en": [
+    "market supply",
+    "horizontal summation",
+    "sum of individual supply",
+    "number of sellers"
+   ],
+   "zh": [
+    "市場供應",
+    "橫向總和",
+    "個別供應",
+    "賣家數目"
+   ]
+  },
+  "C.equilibrium": {
+   "en": [
+    "equilibrium price",
+    "equilibrium quantity",
+    "market equilibrium",
+    "quantity transacted",
+    "shortage",
+    "surplus",
+    "excess demand",
+    "excess supply"
+   ],
+   "zh": [
+    "均衡價格",
+    "均衡數量",
+    "市場均衡",
+    "交易量",
+    "短缺",
+    "盈餘",
+    "超額需求",
+    "超額供應"
+   ]
+  },
+  "C.surplus": {
+   "en": [
+    "consumer surplus",
+    "producer surplus",
+    "total social surplus",
+    "efficient",
+    "efficiency",
+    "marginal benefit",
+    "marginal cost",
+    "willingness to pay",
+    "minimum supply price"
+   ],
+   "zh": [
+    "消費者盈餘",
+    "生產者盈餘",
+    "總社會盈餘",
+    "效率",
+    "邊際利益",
+    "願意付出的代價",
+    "最低供應價格"
+   ]
+  },
+  "C.price-functions": {
+   "en": [
+    "rationing function",
+    "allocative function",
+    "first come first served",
+    "queuing",
+    "non-price competition",
+    "lucky draw",
+    "non-price"
+   ],
+   "zh": [
+    "配給功能",
+    "分配功能",
+    "先到先得",
+    "排隊",
+    "非價格",
+    "抽籤"
+   ]
+  },
+  "C.ped": {
+   "en": [
+    "price elasticity of demand",
+    "elastic",
+    "inelastic",
+    "total revenue",
+    "total expenditure",
+    "elasticity of demand",
+    "arc elasticity",
+    "price elasticity"
+   ],
+   "zh": [
+    "需求的價格彈性",
+    "富彈性",
+    "缺乏彈性",
+    "總收入",
+    "總開支",
+    "弧彈性",
+    "價格彈性"
+   ]
+  },
+  "C.pes": {
+   "en": [
+    "price elasticity of supply",
+    "elasticity of supply",
+    "perfectly inelastic supply",
+    "arc elasticity",
+    "price elasticity"
+   ],
+   "zh": [
+    "供應的價格彈性",
+    "供應彈性",
+    "弧彈性",
+    "價格彈性"
+   ]
+  },
+  "C.intervention": {
+   "en": [
+    "price ceiling",
+    "price floor",
+    "maximum price",
+    "minimum price",
+    "minimum wage",
+    "quota",
+    "rent control",
+    "unit tax",
+    "per-unit tax",
+    "tax incidence",
+    "consumers' burden",
+    "producers' burden",
+    "subsidy",
+    "per-unit subsidy",
+    "tax revenue"
+   ],
+   "zh": [
+    "價格上限",
+    "價格下限",
+    "最高價格",
+    "最低價格",
+    "最低工資",
+    "配額",
+    "租金管制",
+    "從量稅",
+    "稅負",
+    "消費者負擔",
+    "生產者負擔",
+    "津貼",
+    "從量津貼",
+    "政府稅收"
+   ]
+  },
+  "D.structure": {
+   "en": [
+    "perfect competition",
+    "monopolistic competition",
+    "oligopoly",
+    "monopoly",
+    "market structure",
+    "homogeneous",
+    "differentiated product",
+    "barrier to entry",
+    "barriers to entry",
+    "price taker",
+    "price searcher",
+    "market power",
+    "franchise",
+    "patent"
+   ],
+   "zh": [
+    "完全競爭",
+    "壟斷競爭",
+    "寡頭壟斷",
+    "壟斷",
+    "市場結構",
+    "同質",
+    "產品差異",
+    "入市限制",
+    "價格接受者",
+    "價格搜尋者",
+    "市場力量",
+    "專營權",
+    "專利"
+   ]
+  },
+  "E.efficiency": {
+   "en": [
+    "deadweight loss",
+    "inefficient",
+    "efficiency loss",
+    "underproduction",
+    "overproduction",
+    "externality",
+    "externalities",
+    "external cost",
+    "external benefit",
+    "marginal social cost",
+    "marginal social benefit",
+    "marginal private cost",
+    "pollution",
+    "public good",
+    "public goods",
+    "non-rival",
+    "non-excludable",
+    "free rider",
+    "free-rider",
+    "market failure",
+    "corrective tax",
+    "regulation",
+    "government provision",
+    "pollution charge",
+    "levy",
+    "efficiency",
+    "efficient",
+    "allocative efficiency",
+    "social surplus"
+   ],
+   "zh": [
+    "效率損失",
+    "淨損失",
+    "無效率",
+    "生產不足",
+    "生產過多",
+    "界外效應",
+    "界外成本",
+    "界外效益",
+    "邊際社會成本",
+    "邊際社會利益",
+    "邊際私人成本",
+    "污染",
+    "公共物品",
+    "非競爭性",
+    "非排他性",
+    "搭便車",
+    "市場失效",
+    "矯正稅",
+    "規管",
+    "政府提供",
+    "收費",
+    "徵費",
+    "效率",
+    "總社會盈餘"
+   ]
+  },
+  "E.equity": {
+   "en": [
+    "equity",
+    "income inequality",
+    "lorenz curve",
+    "gini coefficient",
+    "equal opportunity",
+    "equal outcome",
+    "fairness",
+    "income distribution"
+   ],
+   "zh": [
+    "公平",
+    "收入不均",
+    "羅倫茲曲線",
+    "堅尼系數",
+    "機會均等",
+    "結果均等",
+    "收入分配"
+   ]
+  },
+  "E.policy": {
+   "en": [
+    "progressive tax",
+    "transfer payment",
+    "social security",
+    "cssa",
+    "free education",
+    "redistribution",
+    "equality of opportunity",
+    "trade-off between equity and efficiency",
+    "disincentive"
+   ],
+   "zh": [
+    "累進稅",
+    "轉移支付",
+    "社會保障",
+    "綜援",
+    "免費教育",
+    "再分配",
+    "機會均等",
+    "公平與效率",
+    "抑制作用"
+   ]
+  },
+  "F.national-income": {
+   "en": [
+    "gdp",
+    "gross domestic product",
+    "gni",
+    "gross national income",
+    "expenditure approach",
+    "income approach",
+    "production approach",
+    "value added",
+    "factor income from abroad",
+    "real gdp",
+    "nominal gdp",
+    "per capita",
+    "standard of living",
+    "limitation",
+    "underground economy",
+    "non-market",
+    "national income"
+   ],
+   "zh": [
+    "本地生產總值",
+    "本地居民總收入",
+    "開支法",
+    "收入法",
+    "生產法",
+    "增加價值",
+    "外地要素收入",
+    "實質本地生產總值",
+    "名義本地生產總值",
+    "人均",
+    "生活水平",
+    "局限",
+    "地下經濟",
+    "非市場",
+    "國民收入"
+   ]
+  },
+  "F.price-level": {
+   "en": [
+    "consumer price index",
+    "cpi",
+    "gdp deflator",
+    "price index",
+    "inflation rate",
+    "base year"
+   ],
+   "zh": [
+    "消費物價指數",
+    "平減物價指數",
+    "物價指數",
+    "通脹率",
+    "基期"
+   ]
+  },
+  "F.unemployment": {
+   "en": [
+    "unemployment rate",
+    "underemployment",
+    "labour force",
+    "labour force participation",
+    "underemployment rate"
+   ],
+   "zh": [
+    "失業率",
+    "就業不足",
+    "勞動人口",
+    "勞動人口參與率",
+    "就業不足率"
+   ]
+  },
+  "F.hk-trends": {
+   "en": [
+    "economic growth",
+    "growth rate",
+    "productivity",
+    "potential output",
+    "hong kong",
+    "trend",
+    "recent trends"
+   ],
+   "zh": [
+    "經濟增長",
+    "增長率",
+    "生產力",
+    "潛在產出",
+    "香港",
+    "趨勢",
+    "近期"
+   ]
+  },
+  "G.ad": {
+   "en": [
+    "aggregate demand",
+    "consumption",
+    "investment",
+    "government expenditure",
+    "net exports",
+    "ad curve",
+    "c + i + g"
+   ],
+   "zh": [
+    "總需求",
+    "消費",
+    "投資",
+    "政府開支",
+    "淨出口"
+   ]
+  },
+  "G.as": {
+   "en": [
+    "aggregate supply",
+    "sras",
+    "lras",
+    "short-run aggregate supply",
+    "long-run aggregate supply",
+    "full employment output"
+   ],
+   "zh": [
+    "總供應",
+    "短期總供應",
+    "長期總供應",
+    "充分就業產出"
+   ]
+  },
+  "G.equilibrium": {
+   "en": [
+    "price level",
+    "real output",
+    "real national income",
+    "ad-as",
+    "equilibrium output",
+    "inflationary gap",
+    "deflationary gap",
+    "output gap"
+   ],
+   "zh": [
+    "價格水平",
+    "物價水平",
+    "實質產出",
+    "實質國民收入",
+    "均衡產出",
+    "通脹差距",
+    "通縮差距",
+    "產出差距"
+   ]
+  },
+  "H.money": {
+   "en": [
+    "medium of exchange",
+    "store of value",
+    "unit of account",
+    "standard of deferred payment",
+    "barter",
+    "functions of money"
+   ],
+   "zh": [
+    "交換媒介",
+    "價值儲藏",
+    "記帳單位",
+    "延期支付標準",
+    "物物交換",
+    "貨幣的功能"
+   ]
+  },
+  "H.banks": {
+   "en": [
+    "deposit creation",
+    "banking multiplier",
+    "reserve ratio",
+    "required reserve",
+    "excess reserves",
+    "commercial bank",
+    "loans",
+    "hkma",
+    "monetary authority",
+    "linked exchange rate",
+    "currency board",
+    "convertibility undertaking",
+    "monetary base",
+    "aggregate balance",
+    "central bank",
+    "licensed bank",
+    "deposit-taking company",
+    "banking"
+   ],
+   "zh": [
+    "存款創造",
+    "銀行乘數",
+    "儲備比率",
+    "法定儲備",
+    "超額儲備",
+    "商業銀行",
+    "貸款",
+    "金融管理局",
+    "金管局",
+    "聯繫匯率",
+    "貨幣發行局",
+    "兌換保證",
+    "貨幣基礎",
+    "總結餘",
+    "中央銀行",
+    "持牌銀行",
+    "接受存款公司",
+    "銀行"
+   ]
+  },
+  "H.money-supply": {
+   "en": [
+    "money supply",
+    "m1",
+    "m2",
+    "m3",
+    "demand deposits",
+    "time deposits",
+    "currency held by the public"
+   ],
+   "zh": [
+    "貨幣供應",
+    "活期存款",
+    "定期存款",
+    "公眾持有的貨幣"
+   ]
+  },
+  "H.money-demand": {
+   "en": [
+    "money demand",
+    "transactions demand",
+    "asset demand",
+    "speculative demand",
+    "liquidity preference"
+   ],
+   "zh": [
+    "貨幣需求",
+    "交易性貨幣需求",
+    "資產性貨幣需求",
+    "流動性偏好"
+   ]
+  },
+  "H.interest": {
+   "en": [
+    "nominal interest rate",
+    "real interest rate",
+    "interest rate",
+    "money market",
+    "interest rate determination",
+    "equilibrium interest rate"
+   ],
+   "zh": [
+    "名義利率",
+    "實質利率",
+    "利率",
+    "貨幣市場",
+    "利率的決定",
+    "均衡利率"
+   ]
+  },
+  "H.financial-centre": {
+   "en": [
+    "stock market",
+    "bond",
+    "financial market",
+    "share price",
+    "hang seng index",
+    "financial centre",
+    "financial center",
+    "hong kong financial"
+   ],
+   "zh": [
+    "股票市場",
+    "債券",
+    "金融市場",
+    "股價",
+    "恒生指數",
+    "金融中心",
+    "香港金融"
+   ]
+  },
+  "I.cycles": {
+   "en": [
+    "business cycle",
+    "recession",
+    "boom",
+    "trough",
+    "peak",
+    "expansion"
+   ],
+   "zh": [
+    "經濟周期",
+    "衰退",
+    "繁榮",
+    "谷底",
+    "高峰",
+    "擴張"
+   ]
+  },
+  "I.inflation": {
+   "en": [
+    "inflation",
+    "deflation",
+    "demand-pull",
+    "cost-push",
+    "anticipated",
+    "unanticipated",
+    "borrowers",
+    "lenders",
+    "quantity theory",
+    "equation of exchange",
+    "mv = py",
+    "mv=py",
+    "velocity of circulation"
+   ],
+   "zh": [
+    "通脹",
+    "通縮",
+    "需求拉動",
+    "成本推動",
+    "預期",
+    "借款人",
+    "貸款人",
+    "貨幣數量論",
+    "交易方程式",
+    "流通速度"
+   ]
+  },
+  "I.unemployment": {
+   "en": [
+    "unemployment",
+    "frictional",
+    "structural",
+    "cyclical",
+    "seasonal unemployment"
+   ],
+   "zh": [
+    "失業",
+    "摩擦性",
+    "結構性",
+    "周期性",
+    "季節性失業"
+   ]
+  },
+  "I.fiscal": {
+   "en": [
+    "fiscal policy",
+    "budget deficit",
+    "budget surplus",
+    "government budget",
+    "expansionary fiscal",
+    "contractionary fiscal",
+    "automatic stabiliser",
+    "public finance",
+    "direct tax",
+    "indirect tax",
+    "progressive tax",
+    "proportional tax",
+    "regressive tax",
+    "salaries tax",
+    "profits tax",
+    "canons of taxation",
+    "principle of taxation"
+   ],
+   "zh": [
+    "財政政策",
+    "財政赤字",
+    "財政盈餘",
+    "政府預算",
+    "擴張性財政",
+    "收縮性財政",
+    "自動穩定",
+    "公共財政",
+    "直接稅",
+    "間接稅",
+    "累進稅",
+    "比例稅",
+    "累退稅",
+    "薪俸稅",
+    "利得稅",
+    "稅收原則"
+   ]
+  },
+  "I.monetary": {
+   "en": [
+    "monetary policy",
+    "open market operation",
+    "discount rate",
+    "base rate",
+    "quantitative easing",
+    "expansionary monetary"
+   ],
+   "zh": [
+    "貨幣政策",
+    "公開市場操作",
+    "貼現率",
+    "基本利率",
+    "量化寬鬆",
+    "擴張性貨幣"
+   ]
+  },
+  "J.trade": {
+   "en": [
+    "comparative advantage",
+    "absolute advantage",
+    "gains from trade",
+    "specialise according",
+    "terms of trade",
+    "range of exchange ratio",
+    "exchange ratio",
+    "tariff",
+    "import quota",
+    "trade barrier",
+    "protectionism",
+    "embargo",
+    "export subsidy",
+    "free trade"
+   ],
+   "zh": [
+    "比較優勢",
+    "絕對優勢",
+    "貿易得益",
+    "貿易條件",
+    "交換比率",
+    "關稅",
+    "進口配額",
+    "貿易障礙",
+    "保護主義",
+    "禁運",
+    "出口津貼",
+    "自由貿易"
+   ]
+  },
+  "J.bop": {
+   "en": [
+    "balance of payments",
+    "current account",
+    "capital account",
+    "financial account",
+    "reserve assets",
+    "goods and services",
+    "balance of payments account"
+   ],
+   "zh": [
+    "國際收支",
+    "經常帳",
+    "資本帳",
+    "金融帳",
+    "儲備資產",
+    "國際收支平衡表"
+   ]
+  },
+  "J.exchange-rate": {
+   "en": [
+    "exchange rate",
+    "appreciation",
+    "depreciation",
+    "appreciate",
+    "depreciate",
+    "devaluation",
+    "foreign exchange",
+    "linked exchange rate system",
+    "peg"
+   ],
+   "zh": [
+    "匯率",
+    "升值",
+    "貶值",
+    "外匯",
+    "聯繫匯率制度",
+    "掛鈎"
+   ]
+  },
+  "EL1.pricing": {
+   "en": [
+    "price discrimination",
+    "discriminate",
+    "different prices to different",
+    "monopoly pricing",
+    "marginal revenue",
+    "monopoly price"
+   ],
+   "zh": [
+    "價格歧視",
+    "差別定價",
+    "壟斷定價",
+    "邊際收益",
+    "價格分歧"
+   ]
+  },
+  "EL1.competition-policy": {
+   "en": [
+    "antitrust",
+    "abuse of market power",
+    "predatory pricing",
+    "monopoly profit",
+    "competition ordinance",
+    "competition commission",
+    "anti-competitive",
+    "cartel",
+    "price fixing",
+    "competition policy"
+   ],
+   "zh": [
+    "反壟斷",
+    "濫用市場力量",
+    "掠奪性定價",
+    "壟斷利潤",
+    "競爭條例",
+    "競爭事務委員會",
+    "反競爭",
+    "合謀",
+    "操縱價格",
+    "競爭政策"
+   ]
+  },
+  "EL2.trade-theory": {
+   "en": [
+    "trade creation",
+    "trade diversion",
+    "free trade area",
+    "customs union",
+    "regional trade",
+    "globalisation",
+    "globalization",
+    "multinational",
+    "outsourcing",
+    "capital flow",
+    "production possibility frontier",
+    "opportunity cost of production",
+    "comparative cost"
+   ],
+   "zh": [
+    "貿易創造",
+    "貿易轉移",
+    "自由貿易區",
+    "關稅同盟",
+    "區域貿易",
+    "全球化",
+    "跨國公司",
+    "外判",
+    "資本流動",
+    "生產可能曲線",
+    "比較成本"
+   ]
+  },
+  "EL2.growth": {
+   "en": [
+    "economic growth",
+    "growth rate",
+    "productivity",
+    "potential output",
+    "economic development",
+    "human development",
+    "gdp per capita",
+    "growth factors"
+   ],
+   "zh": [
+    "經濟增長",
+    "增長率",
+    "生產力",
+    "潛在產出",
+    "經濟發展",
+    "人均本地生產總值",
+    "增長因素"
+   ]
+  }
+ }
+}

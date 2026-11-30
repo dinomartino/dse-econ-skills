@@ -1,0 +1,75 @@
+SAMPLE MOCK A (written for testing dse-econ-coverage; not a real examination paper)
+ECONOMICS PAPER 1 - Multiple-choice questions
+Answer ALL questions. Each question carries 1 mark.
+
+1. Which of the following best describes the opportunity cost of attending an evening class?
+A. The tuition fee only
+B. The highest-valued option forgone by attending the class
+C. All the options forgone by attending the class
+D. The travelling expenses only
+
+2. Seawater on a public beach is a free good because
+A. nobody owns the beach
+B. no cost is needed to collect it
+C. at zero price, the quantity available exceeds the quantity desired
+D. the government provides it
+
+3. Ken owns a bakery as a sole proprietorship. Which statement is correct?
+A. He enjoys limited liability.
+B. He bears unlimited liability for the debts of the bakery.
+C. He must publish annual accounts.
+D. Ownership can be transferred by selling shares.
+
+4. When a firm employs more workers with a fixed number of ovens, the marginal product of labour eventually falls. This illustrates
+A. diseconomies of scale
+B. the law of diminishing marginal returns
+C. division of labour
+D. a fall in fixed cost
+
+5. A fall in the price of coffee leads to a rise in the demand for sugar. Coffee and sugar are
+A. substitutes
+B. complements
+C. in joint supply
+D. inferior goods
+
+6. If the demand for bus rides is price inelastic, a rise in fares will
+A. raise the total revenue of the bus company
+B. lower the total revenue of the bus company
+C. leave total revenue unchanged
+D. lower the quantity transacted to zero
+
+7. The government sets a price ceiling below the equilibrium price of rice. Which of the following will result?
+A. A surplus
+B. A shortage
+C. A higher quantity transacted
+D. A rise in producer surplus
+
+8. A unit tax is imposed on cigarettes. The demand is less elastic than the supply. The consumers' burden of the tax is
+A. smaller than the producers' burden
+B. larger than the producers' burden
+C. equal to the producers' burden
+D. zero
+
+9. Which of the following is a characteristic of a perfectly competitive market?
+A. Differentiated products
+B. Barriers to entry
+C. Firms are price takers
+D. A few large sellers
+
+10. A factory pollutes a river. Without government intervention, the output of the factory is
+A. at the efficient level because marginal social cost equals marginal private cost
+B. above the efficient level because there is an external cost
+C. below the efficient level because there is an external benefit
+D. zero
+
+11. Which of the following is included in Hong Kong's GDP by the expenditure approach?
+A. A transfer payment to the elderly
+B. Government expenditure on new roads
+C. The purchase of second-hand flats
+D. Housework done by family members
+
+12. According to the quantity theory of money (MV = PY), if V and Y are constant, a 10% rise in the money supply will lead to
+A. a 10% rise in the price level
+B. a 10% fall in the price level
+C. no change in the price level
+D. a 10% rise in real output

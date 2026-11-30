@@ -1,0 +1,20 @@
+# Changelog
+
+Top entry = current version. `- en:` / `- zh:` lines are shown to teachers.
+
+## 0.3.0 — 2026-11-23
+
+- en: A new report design, the same as the Econ Worksheet editor's: a summary page first (key figures, the paper at a glance, the skills tested, every section as a bar), then the gaps with what to add next, each topic's key points, and every question in an appendix.
+- en: Choose the report's language: English or Chinese (the paper's language unless you ask for the other); topic names stay in the paper's language.
+- zh: 全新報告設計，與 Econ Worksheet 編輯器相同：首頁為摘要（重要數據、總覽、考核的能力、各課題的覆蓋橫條），之後是缺口及出題建議、各課題的學習要點，以及逐題分析的附錄。
+- zh: 可選擇報告語言：英文或中文（預設跟隨試卷）；課題名稱仍跟隨試卷的語言。
+
+## 0.2.0 — 2026-11-22
+
+- en: Same results as the Econ Worksheet editor's coverage check: the EDB 2025 syllabus key points and points, lesson hours covered, marks by Know / Apply / Evaluate, and the editor's report sections.
+- zh: 結果與 Econ Worksheet 編輯器的課程覆蓋檢查一致：採用教育局 2025 年課程的學習要點及細項，列出涉及的課時、按知識／應用／評鑑劃分的分數，報告章節亦與編輯器相同。
+
+## 0.1.0 — 2026-11-22
+
+- en: First version: share a DSE Economics paper or a whole mock set and get the syllabus coverage, the gaps and a PDF report, in English or Chinese.
+- zh: 第一版：把 DSE 經濟試卷或整套模擬試卷交給 AI，即可得到課程覆蓋率、未考核的課題和 PDF 報告，中英文皆可。

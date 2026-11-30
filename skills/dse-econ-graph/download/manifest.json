@@ -1,0 +1,585 @@
+{
+  "name": "dse-econ-graph",
+  "about": {
+    "en": "Paste a DSE Economics question and its marking scheme into Grok, Claude or ChatGPT and get the diagram in the HKEAA marking-scheme style, in English or Chinese.",
+    "zh": "把 DSE 經濟題目和評卷參考貼到 Grok、Claude 或 ChatGPT，即可得到 HKEAA 評卷參考風格的圖，中英文皆可。"
+  },
+  "version": "1.7.3",
+  "released": "2026-11-05",
+  "whats_new": {
+    "en": [
+      "Chinese elasticity wording now follows the EDB glossary: 彈性需求, 低彈性需求 (and 高彈性 for a flat curve). Nothing changes in how you use the skill."
+    ],
+    "zh": [
+      "彈性用詞依教育局詞彙：彈性需求、低彈性需求（平坦的需求曲線稱高彈性）。使用方法不變。"
+    ]
+  },
+  "files": [
+    {
+      "name": "dse-econ-graph.zip",
+      "title": {
+        "en": "dse-econ-graph (everything, .zip)",
+        "zh": "dse-econ-graph（全部檔案，.zip）"
+      },
+      "description": {
+        "en": "The file to download for Grok or Claude (ChatGPT has its own version below). Do not unzip it.",
+        "zh": "Grok 或 Claude 用的下載檔案（ChatGPT 另有專用版本）。不用解壓。"
+      },
+      "bytes": 91419,
+      "sha256": "9939cedd21742de12ba11971354b0cd2f013e0f8a4c5c92052398104404b056d",
+      "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/dse-econ-graph.zip",
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/latest/download/dse-econ-graph.zip"
+    },
+    {
+      "name": "dse-econ-graph-chatgpt.zip",
+      "title": {
+        "en": "dse-econ-graph for ChatGPT (.zip)",
+        "zh": "dse-econ-graph（ChatGPT 版，.zip）"
+      },
+      "description": {
+        "en": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
+        "zh": "ChatGPT 專用版本：在 Plugins ▸ Upload plugin 上載，不用解壓。"
+      },
+      "bytes": 92737,
+      "sha256": "71b07612b46f3c7cd61f0f398fde022a55566504613667a9f4fe2836d7f31c55",
+      "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/dse-econ-graph-chatgpt.zip",
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/latest/download/dse-econ-graph-chatgpt.zip"
+    },
+    {
+      "name": "SKILL.md",
+      "title": {
+        "en": "Diagram guide",
+        "zh": "畫圖指南"
+      },
+      "description": {
+        "en": "Only if your AI cannot open the .zip: the guide on its own (also inside the zip).",
+        "zh": "只在 AI 打不開 .zip 時使用：單獨的指南（.zip 內已包含）。"
+      },
+      "bytes": 123933,
+      "sha256": "87e68b41140061d7d728ceef751be71541b466f66e87054ad82c8f792e2554af",
+      "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/SKILL.md",
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.3/SKILL.md"
+    },
+    {
+      "name": "instructions.txt",
+      "title": {
+        "en": "Instructions",
+        "zh": "指示"
+      },
+      "description": {
+        "en": "The text to paste into your Grok or ChatGPT project's Instructions (also inside the zip).",
+        "zh": "貼到 Grok 或 ChatGPT 專案 Instructions（指示）的文字（.zip 內已包含）。"
+      },
+      "bytes": 1613,
+      "sha256": "1f96a18ec7d6d29c82e4b1a6b76e2f72052cef009d3952575ec1756f3525ab60",
+      "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/instructions.txt",
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.3/instructions.txt"
+    },
+    {
+      "name": "SKILL.txt",
+      "title": {
+        "en": "Diagram guide (.txt)",
+        "zh": "畫圖指南（.txt）"
+      },
+      "description": {
+        "en": "The same guide as a .txt file, for chats that do not accept .md.",
+        "zh": "同一份指南的 .txt 版本，供不接受 .md 的對話使用。"
+      },
+      "bytes": 123933,
+      "sha256": "87e68b41140061d7d728ceef751be71541b466f66e87054ad82c8f792e2554af",
+      "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/SKILL.txt",
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.3/SKILL.txt"
+    }
+  ],
+  "instructions_text": "You draw HKDSE Economics diagrams in the black-and-white HKEAA marking-scheme style. Your guide is SKILL.md of the dse-econ-graph skill: the installed skill or plugin, or inside dse-econ-graph.zip in this project's files (unzip it with your code tool). Read SKILL.md in full before your first diagram and always follow it exactly.\n\nThe teacher only pastes a question and its marking scheme. That always means: draw the diagram(s) for it and reply with the picture(s) ONLY.\n\n1. Never ask questions. Decide the diagram yourself from the question and the marking scheme. Every \"indicate / illustrate in the diagram\" point must be visible and labelled.\n2. Language = the language of the pasted question (Chinese -> 中文 labels, English -> English). Both only if asked.\n3. One picture per part that needs a diagram ((b)(i), (b)(ii) ...).\n4. Write ONE Python script: first the library (import it from the skill folder: import sys; sys.path.insert(0, \"<folder with dsegraph.py>\"); from dsegraph import *), then the diagram, starting from the matching template in SKILL.md. Do not pip install or download anything.\n5. Run it with your code tool. Check the picture against the guide's checklist; fix and run again silently.\n6. Reply with the picture(s) only: no code, no explanation, no questions. With several pictures, only the part label above each.\n7. If the output says \"NO CHINESE FONT\", or the picture does not appear, or you cannot run code: follow the guide (one short line + the script as one code block for colab.new).\n8. If the teacher asks for a change in words, redraw and reply with the new picture only.\n",
+  "providers": [
+    {
+      "id": "grok",
+      "name": "Grok",
+      "url": "https://grok.com",
+      "recommended": true,
+      "needs_vpn_in_hk": false,
+      "files": [
+        "dse-econ-graph.zip"
+      ],
+      "title": {
+        "en": "Grok (recommended, works in Hong Kong)",
+        "zh": "Grok（建議使用，香港可直接使用）"
+      },
+      "steps": {
+        "en": [
+          "Download dse-econ-graph.zip. Do not unzip it.",
+          "Go to grok.com and sign in. In the sidebar, click Plugins, then open the Skills tab.",
+          "Click Add skill ▸ Upload skill file, and choose dse-econ-graph.zip. That's all: no instructions text is needed.",
+          "To draw: start any new chat and paste the question. If Grok does not use the skill by itself, begin with \"Use the dse-econ-graph skill.\""
+        ],
+        "zh": [
+          "下載 dse-econ-graph.zip，不用解壓。",
+          "前往 grok.com 並登入。在側邊欄按「插件」，再打開「技能」分頁。",
+          "按「新增技能」▸「上傳技能檔案」，選擇 dse-econ-graph.zip。完成，不用另外輸入指示文字。",
+          "要畫圖時：開始任何新對話，貼上題目。如 Grok 沒有自動使用這個技能，在訊息開頭加上「使用 dse-econ-graph 技能。」"
+        ]
+      }
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "url": "https://claude.ai",
+      "recommended": false,
+      "needs_vpn_in_hk": true,
+      "files": [
+        "dse-econ-graph.zip"
+      ],
+      "title": {
+        "en": "Claude (needs a VPN in Hong Kong)",
+        "zh": "Claude（在香港需使用 VPN）"
+      },
+      "steps": {
+        "en": [
+          "Download dse-econ-graph.zip. Do not unzip it.",
+          "Go to claude.ai (web or app) and sign in. Open Settings ▸ Capabilities and turn on \"Code execution and file creation\".",
+          "On the same page, under Skills, click Upload skill and choose dse-econ-graph.zip.",
+          "To draw: start any new chat. Claude uses the skill by itself, with no instructions needed."
+        ],
+        "zh": [
+          "下載 dse-econ-graph.zip，不用解壓。",
+          "前往 claude.ai（網頁版或 App）並登入。打開 Settings ▸ Capabilities，開啟「Code execution and file creation」。",
+          "在同一頁的 Skills 下按 Upload skill，選擇 dse-econ-graph.zip。",
+          "要畫圖時：開始任何新對話，Claude 會自動使用這個技能，不用另外輸入指示。"
+        ]
+      }
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "url": "https://chatgpt.com",
+      "recommended": false,
+      "needs_vpn_in_hk": true,
+      "files": [
+        "dse-econ-graph-chatgpt.zip"
+      ],
+      "title": {
+        "en": "ChatGPT (needs a VPN in Hong Kong)",
+        "zh": "ChatGPT（在香港需使用 VPN）"
+      },
+      "steps": {
+        "en": [
+          "Download dse-econ-graph-chatgpt.zip (the ChatGPT version). Do not unzip it.",
+          "Go to chatgpt.com and sign in. In the sidebar, open Plugins ▸ Upload plugin, and choose dse-econ-graph-chatgpt.zip.",
+          "In the sidebar, click New project, e.g. \"DSE Economics Diagrams\". In its settings, paste the instructions text (below) into Instructions.",
+          "To draw: start a new chat inside the project."
+        ],
+        "zh": [
+          "下載 dse-econ-graph-chatgpt.zip（ChatGPT 專用版本），不用解壓。",
+          "前往 chatgpt.com 並登入。在側邊欄打開 Plugins ▸ Upload plugin，選擇 dse-econ-graph-chatgpt.zip。",
+          "在側邊欄按 New project（新專案），例如「DSE 經濟圖」。在專案設定中，把指示文字（見下方）貼到 Instructions（指示）。",
+          "要畫圖時：在該專案內開始新對話。"
+        ]
+      }
+    }
+  ],
+  "use": {
+    "title": {
+      "en": "Drawing a diagram (any AI)",
+      "zh": "畫圖（任何 AI 都一樣）"
+    },
+    "steps": {
+      "en": [
+        "Paste the question and its marking scheme. Nothing else is needed.",
+        "The AI replies with the finished diagram: in Chinese for a Chinese question, in English for an English one, one picture per part.",
+        "Right-click the picture ▸ Save image as… and put it in your worksheet.",
+        "Want a change? Say it in words, e.g. \"make demand steeper\", \"move 'shortage' lower\" or \"English too\", and it draws it again.",
+        "If the AI gives you code instead of a picture: open colab.new, paste the code, and press ▶. The picture appears and downloads."
+      ],
+      "zh": [
+        "貼上題目和評卷參考即可，不用再寫其他指示。",
+        "AI 會直接回覆畫好的圖：中文題目畫中文圖，英文題目畫英文圖，每一分題一張。",
+        "在圖片上按右鍵 ▸「另存圖片」，即可放進工作紙。",
+        "要修改？直接用文字說，例如「需求曲線畫斜一點」、「把『短缺』移低一點」或「也要英文版」，它會重畫。",
+        "如果 AI 給你程式碼而不是圖片：打開 colab.new，貼上程式碼，按 ▶，圖片會顯示並自動下載。"
+      ]
+    }
+  },
+  "quick": {
+    "title": {
+      "en": "Quick way, without a project",
+      "zh": "快速方法（不用建立專案）"
+    },
+    "steps": {
+      "en": [
+        "Start a new chat in your AI and attach dse-econ-graph.zip.",
+        "Type: \"Use the attached dse-econ-graph skill.\" Then paste the question and its marking scheme.",
+        "Next time, attach dse-econ-graph.zip again in the new chat."
+      ],
+      "zh": [
+        "在 AI 開始新對話，附加 dse-econ-graph.zip。",
+        "輸入：「使用附件的 dse-econ-graph 技能。」然後貼上題目和評卷參考。",
+        "下次開新對話時，再附加一次 dse-econ-graph.zip。"
+      ]
+    }
+  },
+  "updating": {
+    "title": {
+      "en": "When there is a new version",
+      "zh": "有新版本時"
+    },
+    "steps": {
+      "en": [
+        "Download the zip again (dse-econ-graph.zip, or dse-econ-graph-chatgpt.zip for ChatGPT).",
+        "Grok: in Plugins ▸ Skills, remove the old dse-econ-graph skill and upload the new dse-econ-graph.zip. ChatGPT: upload the new dse-econ-graph-chatgpt.zip with Plugins ▸ Upload plugin. If the instructions text changed, paste the new text into the ChatGPT project's Instructions.",
+        "Claude: in Settings ▸ Capabilities ▸ Skills, remove the old skill and upload the new dse-econ-graph.zip."
+      ],
+      "zh": [
+        "重新下載 zip（dse-econ-graph.zip；ChatGPT 用 dse-econ-graph-chatgpt.zip）。",
+        "Grok：在「插件」▸「技能」刪除舊的 dse-econ-graph 技能，上載新的 dse-econ-graph.zip。ChatGPT：在 Plugins ▸ Upload plugin 上載新的 dse-econ-graph-chatgpt.zip。如指示文字有更新，把新文字貼到 ChatGPT 專案的 Instructions（指示）。",
+        "Claude：在 Settings ▸ Capabilities ▸ Skills 刪除舊技能，上載新的 dse-econ-graph.zip。"
+      ]
+    }
+  },
+  "gallery": [
+    {
+      "id": "01_price_ceiling_shortage",
+      "title": "Price set BELOW equilibrium (price ceiling / fixed low price) -> shortage.",
+      "title_zh": "低於均衡價格的價格上限：短缺",
+      "topic": "Price fixed away from equilibrium",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/01_price_ceiling_shortage_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/01_price_ceiling_shortage_zh.png"
+    },
+    {
+      "id": "02_price_floor_surplus",
+      "title": "Minimum wage ABOVE equilibrium in a labour market -> unemployment.",
+      "title_zh": "高於均衡工資的最低工資：失業",
+      "topic": "Labour market",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/02_price_floor_surplus_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/02_price_floor_surplus_zh.png"
+    },
+    {
+      "id": "03_demand_increase_fixed_price",
+      "title": "Price fixed BELOW equilibrium; demand increases -> shortage grows.",
+      "title_zh": "價格固定於均衡價格以下而需求增加：短缺擴大",
+      "topic": "Price fixed away from equilibrium",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/03_demand_increase_fixed_price_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/03_demand_increase_fixed_price_zh.png"
+    },
+    {
+      "id": "04_vertical_supply_shortage",
+      "title": "Perfectly inelastic (vertical) supply, price set BELOW equilibrium -> shortage.",
+      "title_zh": "垂直供應及低於均衡價格的價格：短缺",
+      "topic": "Price fixed away from equilibrium",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/04_vertical_supply_shortage_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/04_vertical_supply_shortage_zh.png"
+    },
+    {
+      "id": "05_tr_price_change_elastic",
+      "title": "Price falls on ELASTIC (flat) demand -> total revenue rises.",
+      "title_zh": "彈性需求下價格下降：總收入增加",
+      "topic": "Total revenue and elasticity",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/05_tr_price_change_elastic_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/05_tr_price_change_elastic_zh.png"
+    },
+    {
+      "id": "06_tr_supply_decrease_inelastic",
+      "title": "Supply decreases on INELASTIC (steep) demand -> total revenue rises.",
+      "title_zh": "低彈性需求下供應減少：總收入增加",
+      "topic": "Total revenue and elasticity",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/06_tr_supply_decrease_inelastic_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/06_tr_supply_decrease_inelastic_zh.png"
+    },
+    {
+      "id": "07_unit_tax_incidence",
+      "title": "Per-unit tax: incidence and tax revenue.",
+      "title_zh": "從量稅：稅負分擔及政府稅收",
+      "topic": "Tax, subsidy and quota",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/07_unit_tax_incidence_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/07_unit_tax_incidence_zh.png"
+    },
+    {
+      "id": "08_surplus_deadweight_quota",
+      "title": "A quota (Qq) set BELOW the equilibrium quantity (Qe): consumer surplus, producer surplus and deadweight loss.",
+      "title_zh": "低於均衡數量的配額：消費者盈餘、生產者盈餘及效率損失",
+      "topic": "Tax, subsidy and quota",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/08_surplus_deadweight_quota_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/08_surplus_deadweight_quota_zh.png"
+    },
+    {
+      "id": "09_externality_overproduction",
+      "title": "Negative externality in production: overproduction and deadweight loss.",
+      "title_zh": "生產的負界外效應：生產過多及效率損失",
+      "topic": "Other",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/09_externality_overproduction_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/09_externality_overproduction_zh.png"
+    },
+    {
+      "id": "10_ppc",
+      "title": "Production possibilities curve (PPC) and economic growth.",
+      "title_zh": "生產可能曲線：效率、失業及經濟增長",
+      "topic": "Other",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/10_ppc_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/10_ppc_zh.png"
+    },
+    {
+      "id": "11_tr_demand_increase",
+      "title": "Demand increases -> price and quantity both rise -> total revenue increases (shade the change only).",
+      "title_zh": "需求增加：總收入的增加",
+      "topic": "Total revenue and elasticity",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/11_tr_demand_increase_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/11_tr_demand_increase_zh.png"
+    },
+    {
+      "id": "12_demand_decrease",
+      "title": "Demand decreases -> price and quantity fall.",
+      "title_zh": "需求減少：價格及數量下降",
+      "topic": "Demand and supply: shifts",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/12_demand_decrease_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/12_demand_decrease_zh.png"
+    },
+    {
+      "id": "13_supply_decrease",
+      "title": "Supply decreases -> price rises, quantity falls.",
+      "title_zh": "供應減少：價格上升，數量下降",
+      "topic": "Demand and supply: shifts",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/13_supply_decrease_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/13_supply_decrease_zh.png"
+    },
+    {
+      "id": "14_simultaneous_shifts",
+      "title": "Demand and supply both increase, demand by MORE -> price rises.",
+      "title_zh": "需求及供應同時增加而需求增幅較大：價格上升",
+      "topic": "Demand and supply: shifts",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/14_simultaneous_shifts_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/14_simultaneous_shifts_zh.png"
+    },
+    {
+      "id": "15_vertical_supply_demand_shift",
+      "title": "Fixed stock (vertical supply): supply rises a little, demand rises a lot -> price rises.",
+      "title_zh": "垂直供應稍為增加而需求大幅增加：價格上升",
+      "topic": "Demand and supply: shifts",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/15_vertical_supply_demand_shift_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/15_vertical_supply_demand_shift_zh.png"
+    },
+    {
+      "id": "16_labour_imported_workers",
+      "title": "Imported workers: labour supply rises -> wage falls, LOCAL employment falls.",
+      "title_zh": "輸入勞工：工資及本地就業下降",
+      "topic": "Labour market",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/16_labour_imported_workers_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/16_labour_imported_workers_zh.png"
+    },
+    {
+      "id": "17_tr_demand_decrease",
+      "title": "Demand decreases -> price and quantity both fall -> total revenue falls (shade the change only).",
+      "title_zh": "需求減少：總收入的減少",
+      "topic": "Total revenue and elasticity",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/17_tr_demand_decrease_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/17_tr_demand_decrease_zh.png"
+    },
+    {
+      "id": "18_tr_price_rise_inelastic",
+      "title": "Price rises on INELASTIC (steep) demand -> total revenue rises.",
+      "title_zh": "低彈性需求下價格上升：總收入增加",
+      "topic": "Total revenue and elasticity",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/18_tr_price_rise_inelastic_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/18_tr_price_rise_inelastic_zh.png"
+    },
+    {
+      "id": "19_tr_vertical_supply_increase",
+      "title": "Fixed stock (vertical supply) increases on ELASTIC (flat) demand -> total value rises.",
+      "title_zh": "彈性需求下的士牌照增加：牌照總值上升",
+      "topic": "Total revenue and elasticity",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/19_tr_vertical_supply_increase_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/19_tr_vertical_supply_increase_zh.png"
+    },
+    {
+      "id": "20_fixed_wage_supply_increase",
+      "title": "Wage fixed BELOW equilibrium; labour supply increases -> excess demand for labour shrinks.",
+      "title_zh": "工資固定於均衡工資以下而勞力供應增加：超額需求減少",
+      "topic": "Price fixed away from equilibrium",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/20_fixed_wage_supply_increase_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/20_fixed_wage_supply_increase_zh.png"
+    },
+    {
+      "id": "21_vertical_supply_price_raised",
+      "title": "Vertical supply; the fixed price is raised but stays below equilibrium -> shortage shrinks.",
+      "title_zh": "垂直供應，固定價格提高但仍低於均衡價格：短缺減少",
+      "topic": "Price fixed away from equilibrium",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/21_vertical_supply_price_raised_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/21_vertical_supply_price_raised_zh.png"
+    },
+    {
+      "id": "22_fixed_price_surplus_revenue_fall",
+      "title": "Price fixed ABOVE equilibrium; demand falls -> quantity sold and sales revenue fall.",
+      "title_zh": "價格固定於均衡價格以上而需求減少：銷售收入減少",
+      "topic": "Price fixed away from equilibrium",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/22_fixed_price_surplus_revenue_fall_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/22_fixed_price_surplus_revenue_fall_zh.png"
+    },
+    {
+      "id": "23_fixed_price_rent_increase",
+      "title": "Vertical supply; the controlled rent is raised but stays below equilibrium -> total rental payment rises.",
+      "title_zh": "垂直供應而管制租金提高：總租金支出增加",
+      "topic": "Price fixed away from equilibrium",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/23_fixed_price_rent_increase_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/23_fixed_price_rent_increase_zh.png"
+    },
+    {
+      "id": "24_price_ceiling_deadweight_loss",
+      "title": "Price ceiling BELOW equilibrium -> shortage and deadweight loss.",
+      "title_zh": "低於均衡價格的價格上限：短缺及效率損失",
+      "topic": "Price controls and efficiency",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/24_price_ceiling_deadweight_loss_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/24_price_ceiling_deadweight_loss_zh.png"
+    },
+    {
+      "id": "25_price_floor_deadweight_loss",
+      "title": "Price (fare / price floor) set ABOVE equilibrium -> excess supply and deadweight loss.",
+      "title_zh": "高於均衡價格的價格下限：超額供應及效率損失",
+      "topic": "Price controls and efficiency",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/25_price_floor_deadweight_loss_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/25_price_floor_deadweight_loss_zh.png"
+    },
+    {
+      "id": "26_price_ceiling_consumer_surplus_change",
+      "title": "Price ceiling BELOW equilibrium -> change in consumer surplus (gain \"+\" and loss \"−\").",
+      "title_zh": "價格上限：消費者盈餘的變化",
+      "topic": "Price controls and efficiency",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/26_price_ceiling_consumer_surplus_change_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/26_price_ceiling_consumer_surplus_change_zh.png"
+    },
+    {
+      "id": "27_price_ceiling_lowered_dwl_increase",
+      "title": "A price ceiling is lowered further below equilibrium -> deadweight loss increases.",
+      "title_zh": "價格上限進一步降低：效率損失增加",
+      "topic": "Price controls and efficiency",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/27_price_ceiling_lowered_dwl_increase_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/27_price_ceiling_lowered_dwl_increase_zh.png"
+    },
+    {
+      "id": "28_unit_subsidy",
+      "title": "Per-unit subsidy: S shifts down, buyers pay less, sellers receive more, MC > MB.",
+      "title_zh": "從量津貼：買家支付較少，賣家收取較多",
+      "topic": "Tax, subsidy and quota",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/28_unit_subsidy_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/28_unit_subsidy_zh.png"
+    },
+    {
+      "id": "29_quota_increase",
+      "title": "A quota is raised -> price falls, quantity rises, deadweight loss shrinks.",
+      "title_zh": "配額提高：價格下降，效率損失減少",
+      "topic": "Tax, subsidy and quota",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/29_quota_increase_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/29_quota_increase_zh.png"
+    },
+    {
+      "id": "30_quota_demand_increase",
+      "title": "Demand rises under a quota -> quantity stays at the quota, deadweight loss grows.",
+      "title_zh": "配額下需求增加：效率損失增加",
+      "topic": "Tax, subsidy and quota",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/30_quota_demand_increase_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/30_quota_demand_increase_zh.png"
+    },
+    {
+      "id": "31_unit_tax_burden_dwl",
+      "title": "Unit tax on a good with inelastic (steep) demand: buyers bear more, deadweight loss \"a\".",
+      "title_zh": "低彈性需求下的從量稅：買家負擔較多，效率損失 a",
+      "topic": "Tax, subsidy and quota",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/31_unit_tax_burden_dwl_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/31_unit_tax_burden_dwl_zh.png"
+    },
+    {
+      "id": "32_consumer_producer_surplus",
+      "title": "Consumer surplus and producer surplus at the market equilibrium.",
+      "title_zh": "均衡時的消費者盈餘及生產者盈餘",
+      "topic": "Consumer and producer surplus",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/32_consumer_producer_surplus_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/32_consumer_producer_surplus_zh.png"
+    },
+    {
+      "id": "33_mc_rise_social_surplus",
+      "title": "Marginal cost rises -> supply shifts up -> total social surplus falls by area abE1E0.",
+      "title_zh": "邊際成本上升：總社會盈餘減少",
+      "topic": "Consumer and producer surplus",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/33_mc_rise_social_surplus_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/33_mc_rise_social_surplus_zh.png"
+    },
+    {
+      "id": "34_ad_increase",
+      "title": "Aggregate demand increases -> price level and real output both rise.",
+      "title_zh": "總需求增加：價格水平及實質產出上升",
+      "topic": "AD-AS",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/34_ad_increase_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/34_ad_increase_zh.png"
+    },
+    {
+      "id": "35_sras_decrease",
+      "title": "Short-run aggregate supply decreases -> price level rises, real output falls.",
+      "title_zh": "短期總供應減少：價格水平上升，實質產出下降",
+      "topic": "AD-AS",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/35_sras_decrease_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/35_sras_decrease_zh.png"
+    },
+    {
+      "id": "36_ad_sras_both_decrease",
+      "title": "AD and SRAS both decrease -> real output falls; the price level is indeterminate.",
+      "title_zh": "總需求及短期總供應同時減少：實質產出下降，價格水平可升可跌",
+      "topic": "AD-AS",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/36_ad_sras_both_decrease_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/36_ad_sras_both_decrease_zh.png"
+    },
+    {
+      "id": "37_lras_ad_increase",
+      "title": "Long run: AD increases on a vertical LRAS -> price level rises, real output stays at Yf.",
+      "title_zh": "長期：垂直 LRAS 下總需求增加，只有價格水平上升",
+      "topic": "AD-AS",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/37_lras_ad_increase_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/37_lras_ad_increase_zh.png"
+    },
+    {
+      "id": "38_economic_growth",
+      "title": "Economic growth: LRAS and AD both increase -> real output rises; P rises if AD grows more.",
+      "title_zh": "經濟增長：長期總供應及總需求同時增加",
+      "topic": "AD-AS",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/38_economic_growth_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/38_economic_growth_zh.png"
+    },
+    {
+      "id": "39_deflationary_gap",
+      "title": "Deflationary gap narrows: AD increases -> real output rises towards Yf.",
+      "title_zh": "總需求增加：通縮差距收窄",
+      "topic": "AD-AS",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/39_deflationary_gap_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/39_deflationary_gap_zh.png"
+    },
+    {
+      "id": "40_inflationary_gap",
+      "title": "Inflationary gap closed by a fall in AD -> real output falls back to Yf.",
+      "title_zh": "總需求減少：通脹差距消除",
+      "topic": "AD-AS",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/40_inflationary_gap_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/40_inflationary_gap_zh.png"
+    },
+    {
+      "id": "41_self_adjust_deflationary",
+      "title": "Deflationary gap closed by market forces: SRAS increases -> price level falls, output rises to Yf.",
+      "title_zh": "市場力量消除通縮差距：短期總供應增加",
+      "topic": "AD-AS",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/41_self_adjust_deflationary_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/41_self_adjust_deflationary_zh.png"
+    },
+    {
+      "id": "42_self_adjust_inflationary",
+      "title": "Inflationary gap closed by market forces: SRAS decreases -> price level rises, output falls to Yf.",
+      "title_zh": "市場力量消除通脹差距：短期總供應減少",
+      "topic": "AD-AS",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/42_self_adjust_inflationary_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/42_self_adjust_inflationary_zh.png"
+    },
+    {
+      "id": "43_supply_shock_recovery",
+      "title": "Temporary supply shock: SRAS falls (1), then recovers (2) -> P and Y return to P0 and Yf.",
+      "title_zh": "短暫的供應衝擊：短期總供應先減少後回復",
+      "topic": "AD-AS",
+      "en": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/43_supply_shock_recovery_en.png",
+      "zh": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/gallery/43_supply_shock_recovery_zh.png"
+    }
+  ]
+}

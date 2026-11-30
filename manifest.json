@@ -1,0 +1,41 @@
+{
+  "repo": "dinomartino/dse-econ-skills",
+  "skills": [
+    {
+      "name": "dse-econ-coverage",
+      "short": "coverage",
+      "version": "0.3.0",
+      "tag": "coverage-v0.3.0",
+      "folder": "skills/dse-econ-coverage",
+      "manifest": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-coverage/download/manifest.json",
+      "zips": [
+        "dse-econ-coverage-chatgpt.zip",
+        "dse-econ-coverage.zip"
+      ]
+    },
+    {
+      "name": "dse-econ-graph",
+      "short": "graph",
+      "version": "1.7.3",
+      "tag": "graph-v1.7.3",
+      "folder": "skills/dse-econ-graph",
+      "manifest": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/manifest.json",
+      "zips": [
+        "dse-econ-graph-chatgpt.zip",
+        "dse-econ-graph.zip"
+      ]
+    },
+    {
+      "name": "dse-econ-wording",
+      "short": "wording",
+      "version": "0.1.0",
+      "tag": "wording-v0.1.0",
+      "folder": "skills/dse-econ-wording",
+      "manifest": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-wording/download/manifest.json",
+      "zips": [
+        "dse-econ-wording-chatgpt.zip",
+        "dse-econ-wording.zip"
+      ]
+    }
+  ]
+}

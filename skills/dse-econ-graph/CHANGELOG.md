@@ -5,6 +5,10 @@ its number, date and `en:` / `zh:` lines into `download/manifest.json`, and
 the website shows them as "What's new". Write them for teachers, in plain
 words.
 
+## 1.7.5 — 2026-11-30
+- en: Chinese wording only: the Chinese setup steps and file notes now read more naturally and use the skill's new Chinese name, DSE 經濟圖繪製. The diagrams are the same; no need to download it again.
+- zh: 只更新中文字眼：中文設定步驟及檔案說明改寫得更通順，並採用新中文名稱「DSE 經濟圖繪製」。圖的內容不變，毋須重新下載。
+
 ## 1.7.4 — 2026-11-30
 - en: New home: the skill now lives with the other DSE Economics skills in one place. Download it again from the same website; the diagrams are the same.
 - zh: 新家：本技能已與其他 DSE 經濟技能放在同一處。請在同一網站重新下載；圖的內容不變。

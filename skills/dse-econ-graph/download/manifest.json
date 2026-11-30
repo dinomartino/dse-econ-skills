@@ -2,16 +2,16 @@
   "name": "dse-econ-graph",
   "about": {
     "en": "Paste a DSE Economics question and its marking scheme into Grok, Claude or ChatGPT and get the diagram in the HKEAA marking-scheme style, in English or Chinese.",
-    "zh": "把 DSE 經濟題目和評卷參考貼到 Grok、Claude 或 ChatGPT，即可得到 HKEAA 評卷參考風格的圖，中英文皆可。"
+    "zh": "把 DSE 經濟科題目連同評卷參考貼到 Grok、Claude 或 ChatGPT，就能得到考評局評卷參考風格的經濟圖，中英文均可。"
   },
-  "version": "1.7.4",
+  "version": "1.7.5",
   "released": "2026-11-30",
   "whats_new": {
     "en": [
-      "New home: the skill now lives with the other DSE Economics skills in one place. Download it again from the same website; the diagrams are the same."
+      "Chinese wording only: the Chinese setup steps and file notes now read more naturally and use the skill's new Chinese name, DSE 經濟圖繪製. The diagrams are the same; no need to download it again."
     ],
     "zh": [
-      "新家：本技能已與其他 DSE 經濟技能放在同一處。請在同一網站重新下載；圖的內容不變。"
+      "只更新中文字眼：中文設定步驟及檔案說明改寫得更通順，並採用新中文名稱「DSE 經濟圖繪製」。圖的內容不變，毋須重新下載。"
     ]
   },
   "files": [
@@ -19,11 +19,11 @@
       "name": "dse-econ-graph.zip",
       "title": {
         "en": "dse-econ-graph (everything, .zip)",
-        "zh": "dse-econ-graph（全部檔案，.zip）"
+        "zh": "dse-econ-graph（完整版，.zip）"
       },
       "description": {
         "en": "The file to download for Grok or Claude (ChatGPT has its own version below). Do not unzip it.",
-        "zh": "Grok 或 Claude 用的下載檔案（ChatGPT 另有專用版本）。不用解壓。"
+        "zh": "Grok 及 Claude 用這個檔案（ChatGPT 另有專用版本，見下）。毋須解壓。"
       },
       "bytes": 91419,
       "sha256": "9939cedd21742de12ba11971354b0cd2f013e0f8a4c5c92052398104404b056d",
@@ -38,10 +38,10 @@
       },
       "description": {
         "en": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
-        "zh": "ChatGPT 專用版本：在 Plugins ▸ Upload plugin 上載，不用解壓。"
+        "zh": "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。"
       },
       "bytes": 92737,
-      "sha256": "9a34a7fa85c8a72f0c52bf1c7894b5fb53a08a5bcfdb796f90681119c05f4c38",
+      "sha256": "303d8f04452d271af5e87b9506fc121d28c7813814d4a7c99f579baf7dc15bb1",
       "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/dse-econ-graph-chatgpt.zip",
       "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/latest/download/dse-econ-graph-chatgpt.zip"
     },
@@ -53,27 +53,27 @@
       },
       "description": {
         "en": "Only if your AI cannot open the .zip: the guide on its own (also inside the zip).",
-        "zh": "只在 AI 打不開 .zip 時使用：單獨的指南（.zip 內已包含）。"
+        "zh": "AI 打不開 .zip 時才需要：單獨的畫圖指南（.zip 內已附）。"
       },
       "bytes": 123933,
       "sha256": "87e68b41140061d7d728ceef751be71541b466f66e87054ad82c8f792e2554af",
       "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/SKILL.md",
-      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.4/SKILL.md"
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.5/SKILL.md"
     },
     {
       "name": "instructions.txt",
       "title": {
         "en": "Instructions",
-        "zh": "指示"
+        "zh": "指示文字"
       },
       "description": {
         "en": "The text to paste into your Grok or ChatGPT project's Instructions (also inside the zip).",
-        "zh": "貼到 Grok 或 ChatGPT 專案 Instructions（指示）的文字（.zip 內已包含）。"
+        "zh": "貼到 Grok 或 ChatGPT 專案 Instructions（指示）一欄的文字（.zip 內已附）。"
       },
       "bytes": 1613,
       "sha256": "1f96a18ec7d6d29c82e4b1a6b76e2f72052cef009d3952575ec1756f3525ab60",
       "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/instructions.txt",
-      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.4/instructions.txt"
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.5/instructions.txt"
     },
     {
       "name": "SKILL.txt",
@@ -83,12 +83,12 @@
       },
       "description": {
         "en": "The same guide as a .txt file, for chats that do not accept .md.",
-        "zh": "同一份指南的 .txt 版本，供不接受 .md 的對話使用。"
+        "zh": "同一份畫圖指南的 .txt 版本，供不接受 .md 檔案的 AI 對話使用。"
       },
       "bytes": 123933,
       "sha256": "87e68b41140061d7d728ceef751be71541b466f66e87054ad82c8f792e2554af",
       "url": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-graph/download/SKILL.txt",
-      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.4/SKILL.txt"
+      "download_url": "https://github.com/dinomartino/dse-econ-skills/releases/download/graph-v1.7.5/SKILL.txt"
     }
   ],
   "instructions_text": "You draw HKDSE Economics diagrams in the black-and-white HKEAA marking-scheme style. Your guide is SKILL.md of the dse-econ-graph skill: the installed skill or plugin, or inside dse-econ-graph.zip in this project's files (unzip it with your code tool). Read SKILL.md in full before your first diagram and always follow it exactly.\n\nThe teacher only pastes a question and its marking scheme. That always means: draw the diagram(s) for it and reply with the picture(s) ONLY.\n\n1. Never ask questions. Decide the diagram yourself from the question and the marking scheme. Every \"indicate / illustrate in the diagram\" point must be visible and labelled.\n2. Language = the language of the pasted question (Chinese -> 中文 labels, English -> English). Both only if asked.\n3. One picture per part that needs a diagram ((b)(i), (b)(ii) ...).\n4. Write ONE Python script: first the library (import it from the skill folder: import sys; sys.path.insert(0, \"<folder with dsegraph.py>\"); from dsegraph import *), then the diagram, starting from the matching template in SKILL.md. Do not pip install or download anything.\n5. Run it with your code tool. Check the picture against the guide's checklist; fix and run again silently.\n6. Reply with the picture(s) only: no code, no explanation, no questions. With several pictures, only the part label above each.\n7. If the output says \"NO CHINESE FONT\", or the picture does not appear, or you cannot run code: follow the guide (one short line + the script as one code block for colab.new).\n8. If the teacher asks for a change in words, redraw and reply with the new picture only.\n",
@@ -114,10 +114,10 @@
           "To draw: start any new chat and paste the question. If Grok does not use the skill by itself, begin with \"Use the dse-econ-graph skill.\""
         ],
         "zh": [
-          "下載 dse-econ-graph.zip，不用解壓。",
+          "下載 dse-econ-graph.zip，毋須解壓。",
           "前往 grok.com 並登入。在側邊欄按「插件」，再打開「技能」分頁。",
-          "按「新增技能」▸「上傳技能檔案」，選擇 dse-econ-graph.zip。完成，不用另外輸入指示文字。",
-          "要畫圖時：開始任何新對話，貼上題目。如 Grok 沒有自動使用這個技能，在訊息開頭加上「使用 dse-econ-graph 技能。」"
+          "按「新增技能」▸「上傳技能檔案」，選擇 dse-econ-graph.zip。完成，毋須另外輸入指示文字。",
+          "畫圖時，開始新對話並貼上題目。如 Grok 沒有自動使用這個技能，可在訊息開頭加上「使用 dse-econ-graph 技能。」"
         ]
       }
     },
@@ -142,10 +142,10 @@
           "To draw: start any new chat. Claude uses the skill by itself, with no instructions needed."
         ],
         "zh": [
-          "下載 dse-econ-graph.zip，不用解壓。",
+          "下載 dse-econ-graph.zip，毋須解壓。",
           "前往 claude.ai（網頁版或 App）並登入。打開 Settings ▸ Capabilities，開啟「Code execution and file creation」。",
           "在同一頁的 Skills 下按 Upload skill，選擇 dse-econ-graph.zip。",
-          "要畫圖時：開始任何新對話，Claude 會自動使用這個技能，不用另外輸入指示。"
+          "畫圖時，開始新對話即可，Claude 會自動使用這個技能，毋須另外輸入指示。"
         ]
       }
     },
@@ -170,10 +170,10 @@
           "To draw: start a new chat inside the project."
         ],
         "zh": [
-          "下載 dse-econ-graph-chatgpt.zip（ChatGPT 專用版本），不用解壓。",
+          "下載 dse-econ-graph-chatgpt.zip（ChatGPT 專用版本），毋須解壓。",
           "前往 chatgpt.com 並登入。在側邊欄打開 Plugins ▸ Upload plugin，選擇 dse-econ-graph-chatgpt.zip。",
-          "在側邊欄按 New project（新專案），例如「DSE 經濟圖」。在專案設定中，把指示文字（見下方）貼到 Instructions（指示）。",
-          "要畫圖時：在該專案內開始新對話。"
+          "在側邊欄按 New project（新專案），例如「DSE 經濟圖繪製」。在專案設定中，把指示文字（見下方）貼到 Instructions（指示）。",
+          "畫圖時，在該專案內開始新對話。"
         ]
       }
     }
@@ -181,7 +181,7 @@
   "use": {
     "title": {
       "en": "Drawing a diagram (any AI)",
-      "zh": "畫圖（任何 AI 都一樣）"
+      "zh": "畫圖（各個 AI 做法相同）"
     },
     "steps": {
       "en": [
@@ -192,18 +192,18 @@
         "If the AI gives you code instead of a picture: open colab.new, paste the code, and press ▶. The picture appears and downloads."
       ],
       "zh": [
-        "貼上題目和評卷參考即可，不用再寫其他指示。",
-        "AI 會直接回覆畫好的圖：中文題目畫中文圖，英文題目畫英文圖，每一分題一張。",
-        "在圖片上按右鍵 ▸「另存圖片」，即可放進工作紙。",
-        "要修改？直接用文字說，例如「需求曲線畫斜一點」、「把『短缺』移低一點」或「也要英文版」，它會重畫。",
-        "如果 AI 給你程式碼而不是圖片：打開 colab.new，貼上程式碼，按 ▶，圖片會顯示並自動下載。"
+        "貼上題目和評卷參考即可，毋須另加指示。",
+        "AI 會直接回覆畫好的圖：中文題目配中文圖，英文題目配英文圖，每個分題一幅。",
+        "在圖上按右鍵 ▸「另存圖片」，即可放進工作紙。",
+        "如需修改，直接用文字說明即可，例如「需求曲線畫斜一點」、「把『短缺』移低一點」或「也要英文版」，AI 便會重畫。",
+        "如 AI 回覆的是程式碼而不是圖片：打開 colab.new，貼上程式碼再按 ▶，圖片便會顯示並自動下載。"
       ]
     }
   },
   "quick": {
     "title": {
       "en": "Quick way, without a project",
-      "zh": "快速方法（不用建立專案）"
+      "zh": "快速方法（毋須建立專案）"
     },
     "steps": {
       "en": [
@@ -212,16 +212,16 @@
         "Next time, attach dse-econ-graph.zip again in the new chat."
       ],
       "zh": [
-        "在 AI 開始新對話，附加 dse-econ-graph.zip。",
+        "在 AI 開始新對話，附上 dse-econ-graph.zip。",
         "輸入：「使用附件的 dse-econ-graph 技能。」然後貼上題目和評卷參考。",
-        "下次開新對話時，再附加一次 dse-econ-graph.zip。"
+        "下次開新對話時，須再次附上 dse-econ-graph.zip。"
       ]
     }
   },
   "updating": {
     "title": {
       "en": "When there is a new version",
-      "zh": "有新版本時"
+      "zh": "推出新版本後"
     },
     "steps": {
       "en": [
@@ -231,8 +231,8 @@
       ],
       "zh": [
         "重新下載 zip（dse-econ-graph.zip；ChatGPT 用 dse-econ-graph-chatgpt.zip）。",
-        "Grok：在「插件」▸「技能」刪除舊的 dse-econ-graph 技能，上載新的 dse-econ-graph.zip。ChatGPT：在 Plugins ▸ Upload plugin 上載新的 dse-econ-graph-chatgpt.zip。如指示文字有更新，把新文字貼到 ChatGPT 專案的 Instructions（指示）。",
-        "Claude：在 Settings ▸ Capabilities ▸ Skills 刪除舊技能，上載新的 dse-econ-graph.zip。"
+        "Grok：在「插件」▸「技能」刪除舊的 dse-econ-graph 技能，再上載新的 dse-econ-graph.zip。ChatGPT：在 Plugins ▸ Upload plugin 上載新的 dse-econ-graph-chatgpt.zip；如指示文字有更新，把新文字貼到 ChatGPT 專案的 Instructions（指示）。",
+        "Claude：在 Settings ▸ Capabilities ▸ Skills 刪除舊技能，再上載新的 dse-econ-graph.zip。"
       ]
     }
   },

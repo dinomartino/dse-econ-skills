@@ -22,10 +22,10 @@
           "To draw: start any new chat and paste the question. If Grok does not use the skill by itself, begin with \"Use the dse-econ-graph skill.\""
         ],
         "zh": [
-          "下載 {zip}，不用解壓。",
+          "下載 {zip}，毋須解壓。",
           "前往 grok.com 並登入。在側邊欄按「插件」，再打開「技能」分頁。",
-          "按「新增技能」▸「上傳技能檔案」，選擇 {zip}。完成，不用另外輸入指示文字。",
-          "要畫圖時：開始任何新對話，貼上題目。如 Grok 沒有自動使用這個技能，在訊息開頭加上「使用 dse-econ-graph 技能。」"
+          "按「新增技能」▸「上傳技能檔案」，選擇 {zip}。完成，毋須另外輸入指示文字。",
+          "畫圖時，開始新對話並貼上題目。如 Grok 沒有自動使用這個技能，可在訊息開頭加上「使用 dse-econ-graph 技能。」"
         ]
       }
     },
@@ -50,10 +50,10 @@
           "To draw: start any new chat. Claude uses the skill by itself, with no instructions needed."
         ],
         "zh": [
-          "下載 {zip}，不用解壓。",
+          "下載 {zip}，毋須解壓。",
           "前往 claude.ai（網頁版或 App）並登入。打開 Settings ▸ Capabilities，開啟「Code execution and file creation」。",
           "在同一頁的 Skills 下按 Upload skill，選擇 {zip}。",
-          "要畫圖時：開始任何新對話，Claude 會自動使用這個技能，不用另外輸入指示。"
+          "畫圖時，開始新對話即可，Claude 會自動使用這個技能，毋須另外輸入指示。"
         ]
       }
     },
@@ -78,10 +78,10 @@
           "To draw: start a new chat inside the project."
         ],
         "zh": [
-          "下載 {chatgpt_zip}（ChatGPT 專用版本），不用解壓。",
+          "下載 {chatgpt_zip}（ChatGPT 專用版本），毋須解壓。",
           "前往 chatgpt.com 並登入。在側邊欄打開 Plugins ▸ Upload plugin，選擇 {chatgpt_zip}。",
-          "在側邊欄按 New project（新專案），例如「DSE 經濟圖」。在專案設定中，把指示文字（見下方）貼到 Instructions（指示）。",
-          "要畫圖時：在該專案內開始新對話。"
+          "在側邊欄按 New project（新專案），例如「DSE 經濟圖繪製」。在專案設定中，把指示文字（見下方）貼到 Instructions（指示）。",
+          "畫圖時，在該專案內開始新對話。"
         ]
       }
     }
@@ -89,7 +89,7 @@
   "use": {
     "title": {
       "en": "Drawing a diagram (any AI)",
-      "zh": "畫圖（任何 AI 都一樣）"
+      "zh": "畫圖（各個 AI 做法相同）"
     },
     "steps": {
       "en": [
@@ -100,18 +100,18 @@
         "If the AI gives you code instead of a picture: open colab.new, paste the code, and press ▶. The picture appears and downloads."
       ],
       "zh": [
-        "貼上題目和評卷參考即可，不用再寫其他指示。",
-        "AI 會直接回覆畫好的圖：中文題目畫中文圖，英文題目畫英文圖，每一分題一張。",
-        "在圖片上按右鍵 ▸「另存圖片」，即可放進工作紙。",
-        "要修改？直接用文字說，例如「需求曲線畫斜一點」、「把『短缺』移低一點」或「也要英文版」，它會重畫。",
-        "如果 AI 給你程式碼而不是圖片：打開 colab.new，貼上程式碼，按 ▶，圖片會顯示並自動下載。"
+        "貼上題目和評卷參考即可，毋須另加指示。",
+        "AI 會直接回覆畫好的圖：中文題目配中文圖，英文題目配英文圖，每個分題一幅。",
+        "在圖上按右鍵 ▸「另存圖片」，即可放進工作紙。",
+        "如需修改，直接用文字說明即可，例如「需求曲線畫斜一點」、「把『短缺』移低一點」或「也要英文版」，AI 便會重畫。",
+        "如 AI 回覆的是程式碼而不是圖片：打開 colab.new，貼上程式碼再按 ▶，圖片便會顯示並自動下載。"
       ]
     }
   },
   "quick": {
     "title": {
       "en": "Quick way, without a project",
-      "zh": "快速方法（不用建立專案）"
+      "zh": "快速方法（毋須建立專案）"
     },
     "steps": {
       "en": [
@@ -120,16 +120,16 @@
         "Next time, attach {zip} again in the new chat."
       ],
       "zh": [
-        "在 AI 開始新對話，附加 {zip}。",
+        "在 AI 開始新對話，附上 {zip}。",
         "輸入：「使用附件的 dse-econ-graph 技能。」然後貼上題目和評卷參考。",
-        "下次開新對話時，再附加一次 {zip}。"
+        "下次開新對話時，須再次附上 {zip}。"
       ]
     }
   },
   "updating": {
     "title": {
       "en": "When there is a new version",
-      "zh": "有新版本時"
+      "zh": "推出新版本後"
     },
     "steps": {
       "en": [
@@ -139,8 +139,8 @@
       ],
       "zh": [
         "重新下載 zip（{zip}；ChatGPT 用 {chatgpt_zip}）。",
-        "Grok：在「插件」▸「技能」刪除舊的 dse-econ-graph 技能，上載新的 {zip}。ChatGPT：在 Plugins ▸ Upload plugin 上載新的 {chatgpt_zip}。如指示文字有更新，把新文字貼到 ChatGPT 專案的 Instructions（指示）。",
-        "Claude：在 Settings ▸ Capabilities ▸ Skills 刪除舊技能，上載新的 {zip}。"
+        "Grok：在「插件」▸「技能」刪除舊的 dse-econ-graph 技能，再上載新的 {zip}。ChatGPT：在 Plugins ▸ Upload plugin 上載新的 {chatgpt_zip}；如指示文字有更新，把新文字貼到 ChatGPT 專案的 Instructions（指示）。",
+        "Claude：在 Settings ▸ Capabilities ▸ Skills 刪除舊技能，再上載新的 {zip}。"
       ]
     }
   }

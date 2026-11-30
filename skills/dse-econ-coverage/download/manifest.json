@@ -1,13 +1,13 @@
 {
   "name": "dse-econ-coverage",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "date": "2026-11-30",
   "whats_new": {
     "en": [
-      "New home: the skill now lives with the other DSE Economics skills in one place. Download it again from the same website; the reports are the same."
+      "Chinese wording only: the Chinese file notes now read more naturally, and the skill's Chinese name is now 試卷課題分佈分析. The reports are the same; no need to download it again."
     ],
     "zh": [
-      "新家：本技能已與其他 DSE 經濟技能放在同一處。請在同一網站重新下載；報告內容不變。"
+      "只更新中文字眼：中文檔案說明改寫得更通順，中文名稱改為「試卷課題分佈分析」。報告內容不變，毋須重新下載。"
     ]
   },
   "syllabus": "hkdse-econ-2025",
@@ -16,27 +16,27 @@
     {
       "name": "dse-econ-coverage.zip",
       "title": "dse-econ-coverage (everything, .zip)",
-      "title_zh": "dse-econ-coverage（全部檔案，.zip）",
+      "title_zh": "dse-econ-coverage（完整版，.zip）",
       "description": "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
-      "description_zh": "Grok、Claude 或編程 AI 用的檔案，不用解壓。",
+      "description_zh": "Grok、Claude 或編程 AI 用這個檔案，毋須解壓。",
       "size": 60834,
-      "sha256": "052631104961c1d93c5a1c252a64c71f2157d0f089036a68a579c6c49d35ee83"
+      "sha256": "b8b0c66ee9b5bba307874948e9267c8afb28f6fc4cd53ed3af055326ff1abfc8"
     },
     {
       "name": "dse-econ-coverage-chatgpt.zip",
       "title": "dse-econ-coverage for ChatGPT (.zip)",
       "title_zh": "dse-econ-coverage（ChatGPT 版，.zip）",
       "description": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
-      "description_zh": "ChatGPT 版：用 Plugins ▸ Upload plugin 上載，不用解壓。",
+      "description_zh": "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。",
       "size": 61317,
-      "sha256": "b144cd6f8fb33f7002721ffb4a75420308e6aefa5c649e815561eeb6ace6ae6f"
+      "sha256": "feed5bee4d159497ca3183dbf86b4ba46c07eb16cd5c15bd0699e670eaa1dc86"
     },
     {
       "name": "SKILL.md",
       "title": "Guide (SKILL.md)",
       "title_zh": "指南（SKILL.md）",
       "description": "Only if your AI cannot open the .zip: the guide on its own (also inside the zip).",
-      "description_zh": "只在 AI 打不開 .zip 時使用：單獨的指南（.zip 內已包含）。",
+      "description_zh": "AI 打不開 .zip 時才需要：單獨的指南（.zip 內已附）。",
       "size": 31217,
       "sha256": "b8e2dc6bb1fafeea73053649839143656fc4b3699735225d91fe72e15eba980d"
     },
@@ -45,7 +45,7 @@
       "title": "Instructions text",
       "title_zh": "指示文字",
       "description": "The text to paste into your ChatGPT or Grok project's Instructions (also inside the zip).",
-      "description_zh": "貼到 ChatGPT 或 Grok 專案 Instructions（指示）的文字（.zip 內已包含）。",
+      "description_zh": "貼到 ChatGPT 或 Grok 專案 Instructions（指示）一欄的文字（.zip 內已附）。",
       "size": 1073,
       "sha256": "c34f9bd145af44482a2faf7bdbfca92d9ee1bab8f93890a089389cb472adb6c0"
     }

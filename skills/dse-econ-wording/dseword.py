@@ -25,7 +25,7 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 HERE = Path(__file__).resolve().parent
 LETTERS = "ABCDEFGH"

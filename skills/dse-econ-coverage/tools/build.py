@@ -32,18 +32,18 @@ NAME = "dse-econ-coverage"
 SKILL_FILES = ["SKILL.md", "dsecov.py", "syllabus.json", "keywords.json", "teacher/instructions.txt",
                "LICENSE", "NOTICE.md"]
 FILES = {
-    f"{NAME}.zip": ("dse-econ-coverage (everything, .zip)", "dse-econ-coverage（全部檔案，.zip）",
+    f"{NAME}.zip": ("dse-econ-coverage (everything, .zip)", "dse-econ-coverage（完整版，.zip）",
                     "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
-                    "Grok、Claude 或編程 AI 用的檔案，不用解壓。"),
+                    "Grok、Claude 或編程 AI 用這個檔案，毋須解壓。"),
     f"{NAME}-chatgpt.zip": ("dse-econ-coverage for ChatGPT (.zip)", "dse-econ-coverage（ChatGPT 版，.zip）",
                             "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
-                            "ChatGPT 版：用 Plugins ▸ Upload plugin 上載，不用解壓。"),
+                            "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。"),
     "SKILL.md": ("Guide (SKILL.md)", "指南（SKILL.md）",
                  "Only if your AI cannot open the .zip: the guide on its own (also inside the zip).",
-                 "只在 AI 打不開 .zip 時使用：單獨的指南（.zip 內已包含）。"),
+                 "AI 打不開 .zip 時才需要：單獨的指南（.zip 內已附）。"),
     "instructions.txt": ("Instructions text", "指示文字",
                          "The text to paste into your ChatGPT or Grok project's Instructions (also inside the zip).",
-                         "貼到 ChatGPT 或 Grok 專案 Instructions（指示）的文字（.zip 內已包含）。"),
+                         "貼到 ChatGPT 或 Grok 專案 Instructions（指示）一欄的文字（.zip 內已附）。"),
 }
 STAMP = (2026, 1, 1, 0, 0, 0)
 REPORT_DATE = "2026-01-01"          # sample reports are dated, so pin it

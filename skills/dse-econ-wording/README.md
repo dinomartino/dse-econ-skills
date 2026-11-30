@@ -1,13 +1,13 @@
-# DSE Economics MC wording · DSE 經濟選擇題措辭
+# DSE Economics MC wording · MC 題字眼修飾
 
 **Give your AI your own DSE Economics multiple-choice questions and get the
 wording improved to the HKDSE Paper 1 style, one change at a time with its
 reason.** English or Traditional Chinese. No coding.
 
-**把自擬的 DSE 經濟選擇題交給 AI，即可按 HKDSE 卷一的風格逐項改善措辭，
-每項修改附上原因。** 中英文皆可，不用識寫程式。
+**把自擬的 DSE 經濟科選擇題交給 AI，就能按 HKDSE 卷一的風格逐項修飾字眼，
+每項修改都附上原因。** 中英文均可，毋須編程。
 
-> Version 0.1.0. · 版本 0.1.0。
+> Version 0.1.1. · 版本 0.1.1。
 
 What you get · 你會得到：
 

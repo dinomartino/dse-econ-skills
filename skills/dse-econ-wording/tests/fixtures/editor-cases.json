@@ -1,0 +1,2076 @@
+{
+ "note": "Cases written for this repo (no past-paper text). tools/editor-golden/run.sh runs the editor's code on them.",
+ "style": [
+  {
+   "name": "clean",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Suppose a café raises the price of its coffee.\nWhich of the following is most likely to happen?",
+     "zh": "假設一家咖啡店提高咖啡的價格。\n下列哪項最可能出現？"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "combo-clean",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "(1) and (2) only",
+      "zh": "只有 (1)、(2)"
+     },
+     {
+      "en": "(1) and (3) only",
+      "zh": "只有 (1)、(3)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     },
+     {
+      "en": "(1), (2) and (3)",
+      "zh": "(1)、(2) 及 (3)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "Its output falls.",
+      "zh": "其產量下降。"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "negative-lower",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following is not a function of money?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "negative-bold",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following is **NOT** a function of money?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "negative-setup",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "Banks do not hold excess reserves. Which of the following is correct?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "negative-except",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "All of the following are costs to a firm except which one?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "qmark",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following is most likely to happen.",
+     "zh": "下列哪項最可能出現。"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "qmark-zh-only",
+   "sides": [
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "",
+     "zh": "下列哪項最可能出現"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "blank",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "The price will ________.",
+     "zh": "價格會 ________。"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "combo-amp",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "(1) & (2) only",
+      "zh": "只有 (1) 和 (2)"
+     },
+     {
+      "en": "(1) and (3) only",
+      "zh": "只有 (1)、(3)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     },
+     {
+      "en": "(1), (2) and (3)",
+      "zh": "(1)、(2) 及 (3)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "Its output falls.",
+      "zh": "其產量下降。"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "combo-reversed",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "(2) and (1) only",
+      "zh": "只有 (2)、(1)"
+     },
+     {
+      "en": "(1) and (3) only",
+      "zh": "只有 (1)、(3)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     },
+     {
+      "en": "(1), (2) and (3)",
+      "zh": "(1)、(2) 及 (3)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "Its output falls.",
+      "zh": "其產量下降。"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "combo-zh-ji",
+   "sides": [
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "(1) and (2) only",
+      "zh": "只有(1)及(2)"
+     },
+     {
+      "en": "(1) and (3) only",
+      "zh": "只有 (1)、(3)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     },
+     {
+      "en": "(1), (2) and (3)",
+      "zh": "(1)、(2) 及 (3)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "Its output falls.",
+      "zh": "其產量下降。"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "combo-no-only",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "(1) and (2)",
+      "zh": "(1)、(2)"
+     },
+     {
+      "en": "(1) and (3) only",
+      "zh": "只有 (1)、(3)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     },
+     {
+      "en": "(1), (2) and (3)",
+      "zh": "(1)、(2) 及 (3)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "Its output falls.",
+      "zh": "其產量下降。"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "combo-only-full",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "(1) and (2) only",
+      "zh": "只有 (1)、(2)"
+     },
+     {
+      "en": "(1) and (3) only",
+      "zh": "只有 (1)、(3)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     },
+     {
+      "en": "(1), (2) and (3) only",
+      "zh": "只有 (1)、(2)、(3)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "Its output falls.",
+      "zh": "其產量下降。"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "combo-order",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "(1), (2) and (3)",
+      "zh": "(1)、(2) 及 (3)"
+     },
+     {
+      "en": "(1) and (2) only",
+      "zh": "只有 (1)、(2)"
+     },
+     {
+      "en": "(1) and (3) only",
+      "zh": "只有 (1)、(3)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "Its output falls.",
+      "zh": "其產量下降。"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "combo-bysize",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "(1) only",
+      "zh": "只有 (1)"
+     },
+     {
+      "en": "(3) only",
+      "zh": "只有 (3)"
+     },
+     {
+      "en": "(1) and (2) only",
+      "zh": "只有 (1)、(2)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "Its output falls.",
+      "zh": "其產量下降。"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "combo-four",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "(1) and (3) only",
+      "zh": "只有 (1)、(3)"
+     },
+     {
+      "en": "(1) and (4) only",
+      "zh": "只有 (1)、(4)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     },
+     {
+      "en": "(2) and (4) only",
+      "zh": "只有 (2)、(4)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "Its output falls.",
+      "zh": "其產量下降。"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     },
+     {
+      "en": "Its cost rises.",
+      "zh": "其成本上升。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "combo-not-sets",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "1 and 2",
+      "zh": "1、2"
+     },
+     {
+      "en": "(1) and (3) only",
+      "zh": "只有 (1)、(3)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     },
+     {
+      "en": "(1), (2) and (3)",
+      "zh": "(1)、(2) 及 (3)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "Its output falls.",
+      "zh": "其產量下降。"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "numbers-asc",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "What is the price?",
+     "zh": "價格是多少？"
+    },
+    "options": [
+     {
+      "en": "$350",
+      "zh": "$350"
+     },
+     {
+      "en": "$400",
+      "zh": "$400"
+     },
+     {
+      "en": "$450",
+      "zh": "$450"
+     },
+     {
+      "en": "$500",
+      "zh": "$500"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "numbers-signed",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "What is the price?",
+     "zh": "價格是多少？"
+    },
+    "options": [
+     {
+      "en": "-70",
+      "zh": "-70"
+     },
+     {
+      "en": "-10",
+      "zh": "-10"
+     },
+     {
+      "en": "+10",
+      "zh": "+10"
+     },
+     {
+      "en": "+70",
+      "zh": "+70"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "numbers-million",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "What is the price?",
+     "zh": "價格是多少？"
+    },
+    "options": [
+     {
+      "en": "$1 500 million",
+      "zh": "$1 500 million"
+     },
+     {
+      "en": "$1 700 million",
+      "zh": "$1 700 million"
+     },
+     {
+      "en": "$1 800 million",
+      "zh": "$1 800 million"
+     },
+     {
+      "en": "$2 300 million",
+      "zh": "$2 300 million"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "numbers-desc",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "What is the price?",
+     "zh": "價格是多少？"
+    },
+    "options": [
+     {
+      "en": "$500",
+      "zh": "$500"
+     },
+     {
+      "en": "$450",
+      "zh": "$450"
+     },
+     {
+      "en": "$400",
+      "zh": "$400"
+     },
+     {
+      "en": "$350",
+      "zh": "$350"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "numbers-comma",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "What is the price?",
+     "zh": "價格是多少？"
+    },
+    "options": [
+     {
+      "en": "$1,500",
+      "zh": "$1,500"
+     },
+     {
+      "en": "$1,700",
+      "zh": "$1,700"
+     },
+     {
+      "en": "$1,800",
+      "zh": "$1,800"
+     },
+     {
+      "en": "$2,300",
+      "zh": "$2,300"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "comma-in-stem",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "A firm employs 12,000 workers. Which of the following is correct?",
+     "zh": "一家公司僱用 12 000 名工人。下列哪項正確？"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "list-comma",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "Workers 1, 2 and 3 earn the same wage. Which of the following is correct?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "option-stops",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following is correct?",
+     "zh": "下列哪項正確？"
+    },
+    "options": [
+     {
+      "en": "The price rises.",
+      "zh": "價格上升。"
+     },
+     {
+      "en": "the output falls",
+      "zh": "產量下降"
+     },
+     {
+      "en": "The price falls.",
+      "zh": "價格下降。"
+     },
+     {
+      "en": "The output rises.",
+      "zh": "產量上升。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "statement-stops",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following statements are correct?",
+     "zh": "下列哪些陳述是正確的？"
+    },
+    "options": [
+     {
+      "en": "(1) and (2) only",
+      "zh": "只有 (1)、(2)"
+     },
+     {
+      "en": "(1) and (3) only",
+      "zh": "只有 (1)、(3)"
+     },
+     {
+      "en": "(2) and (3) only",
+      "zh": "只有 (2)、(3)"
+     },
+     {
+      "en": "(1), (2) and (3)",
+      "zh": "(1)、(2) 及 (3)"
+     }
+    ],
+    "statements": [
+     {
+      "en": "Its price rises.",
+      "zh": "其價格上升。"
+     },
+     {
+      "en": "its output falls",
+      "zh": "其產量下降"
+     },
+     {
+      "en": "Its revenue falls.",
+      "zh": "其收益下降。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "blank-two-mixed",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "The price will ________ and the output will ________.",
+     "zh": "價格會 ________，而產量會 ________。"
+    },
+    "options": [
+     {
+      "en": "rise ... rise",
+      "zh": "上升 …… 上升"
+     },
+     {
+      "en": "rise and fall",
+      "zh": "上升及下降"
+     },
+     {
+      "en": "fall ... rise",
+      "zh": "下降 …… 上升"
+     },
+     {
+      "en": "fall ... fall",
+      "zh": "下降 …… 下降"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "blank-two-ok",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "The price will ________ and the output will ________.",
+     "zh": "價格會 ________，而產量會 ________。"
+    },
+    "options": [
+     {
+      "en": "rise ... rise",
+      "zh": "上升 …… 上升"
+     },
+     {
+      "en": "rise ... fall",
+      "zh": "上升 …… 下降"
+     },
+     {
+      "en": "fall ... rise",
+      "zh": "下降 …… 上升"
+     },
+     {
+      "en": "fall ... fall",
+      "zh": "下降 …… 下降"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "zh-half-punct",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following is correct?",
+     "zh": "假設物品 X 的價格上升,下列哪項正確?"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "zh-simplified",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which of the following is correct?",
+     "zh": "假设物品 X 的价格上升，下列哪项正确？"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "zh-money",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "What is the GDP?",
+     "zh": "本地生產總值是多少？"
+    },
+    "options": [
+     {
+      "en": "$400 million",
+      "zh": "$400 百萬元"
+     },
+     {
+      "en": "$500 million",
+      "zh": "$500 百萬元"
+     },
+     {
+      "en": "$600 million",
+      "zh": "$600 百萬元"
+     },
+     {
+      "en": "$700 million",
+      "zh": "$700 百萬元"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "zh-money-ok",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "What is the GDP?",
+     "zh": "本地生產總值是多少？"
+    },
+    "options": [
+     {
+      "en": "$400 million",
+      "zh": "400 百萬元"
+     },
+     {
+      "en": "$500 million",
+      "zh": "500 百萬元"
+     },
+     {
+      "en": "$600 million",
+      "zh": "600 百萬元"
+     },
+     {
+      "en": "$700 million",
+      "zh": "700 百萬元"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "contraction",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "The firm doesn't change its output. Which of the following is correct?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "filler-en",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "Furthermore, imagine a scenario where costs rise. Which of the following is correct?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "filler-ceteris",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "Ceteris paribus, which of the following is correct?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "filler-zh",
+   "sides": [
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "",
+     "zh": "此外，在其他條件不變下，下列哪項正確？"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "paper-which-one",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which one of the following is correct?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "paper-give-rise",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "A tax gives rise to a higher price. Which of the following is correct?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "paper-therefore",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "Costs rise and therefore the price rises. Which of the following is correct?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "paper-zh-ruguo",
+   "sides": [
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "",
+     "zh": "如果政府徵稅，價格將會上升。下列哪項正確？"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "spelling",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "The labor market of a city has a minimum wage. Which of the following describes the behavior of firms?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "long-en",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "A small family-run noodle shop in a busy district that serves workers from the many nearby offices every single day decided last month after a long discussion among all of its owners and its staff to raise the price of every bowl of noodles that it sells by two dollars. Which of the following is correct?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "long-zh",
+   "sides": [
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "",
+     "zh": "一家位於繁忙商業區、每天為附近許多辦公室的上班族提供午餐和晚餐、已經經營了超過三十年的家庭式小麵店，在上個月經過全體東主和員工長時間的詳細討論之後，終於決定把店內出售的每一碗麵的價格都一律提高兩元，以應付不斷上升的租金和食材成本。下列哪項正確？"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "table-stem",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "The table below shows the output of a firm.\nLabour | Output\n1 | 10\n2 | 25\nBased on the above information, what is the marginal product of the second worker?",
+     "zh": "下表顯示一家公司的產量。\n勞工 | 產量\n1 | 10\n2 | 25\n根據以上資料，第二名工人的邊際產量是多少？"
+    },
+    "options": [
+     {
+      "en": "5",
+      "zh": "5"
+     },
+     {
+      "en": "10",
+      "zh": "10"
+     },
+     {
+      "en": "15",
+      "zh": "15"
+     },
+     {
+      "en": "25",
+      "zh": "25"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "open-stem",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "A rise in the price of a good will",
+     "zh": "物品價格上升會"
+    },
+    "options": [
+     {
+      "en": "lower its quantity demanded.",
+      "zh": "減少其需求量。"
+     },
+     {
+      "en": "raise its demand.",
+      "zh": "增加其需求。"
+     },
+     {
+      "en": "lower its supply.",
+      "zh": "減少其供應。"
+     },
+     {
+      "en": "raise its supply.",
+      "zh": "增加其供應。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "sub-sup",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "The government sets the price at P_{1}. Which of the following is correct?",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "in-which",
+   "sides": [
+    "en"
+   ],
+   "item": {
+    "stem": {
+     "en": "In which of the following cases will the price rise.",
+     "zh": ""
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "zh-what",
+   "sides": [
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "",
+     "zh": "價格上升的原因是甚麼"
+    },
+    "options": [
+     {
+      "en": "The price of Good X rises.",
+      "zh": "物品 X 的價格上升。"
+     },
+     {
+      "en": "The price of Good X falls.",
+      "zh": "物品 X 的價格下降。"
+     },
+     {
+      "en": "The output of Good X rises.",
+      "zh": "物品 X 的產量上升。"
+     },
+     {
+      "en": "The output of Good X remains unchanged.",
+      "zh": "物品 X 的產量不變。"
+     }
+    ],
+    "statements": []
+   }
+  },
+  {
+   "name": "many",
+   "sides": [
+    "en",
+    "zh"
+   ],
+   "item": {
+    "stem": {
+     "en": "Which one of the following isn't correct.",
+     "zh": "如果價格上升,下面哪一個是对的?"
+    },
+    "options": [
+     {
+      "en": "$1,500",
+      "zh": "$1,500"
+     },
+     {
+      "en": "$1,200",
+      "zh": "$1,200"
+     },
+     {
+      "en": "$1,800.",
+      "zh": "$1,800"
+     },
+     {
+      "en": "$2,000",
+      "zh": "$2,000"
+     }
+    ],
+    "statements": []
+   }
+  }
+ ],
+ "numbers": [
+  [
+   "Suppose the price is $1 500.",
+   "Suppose the price is $1,500."
+  ],
+  [
+   "The price rises by 10%.",
+   "The price rises by 10 %."
+  ],
+  [
+   "A tax of $5 per unit.",
+   "A tax of $6 per unit."
+  ],
+  [
+   "In 2020 output was 300 units.",
+   "Output was 300 units."
+  ],
+  [
+   "Output rises from 10 to 20.",
+   "Output rises from 20 to 10."
+  ],
+  [
+   "價格由 $30 上升至 $40。",
+   "價格由 $30 升至 $40。"
+  ],
+  [
+   "產量為 1 500 單位。",
+   "產量為１５００單位。"
+  ],
+  [
+   "The rate is 2.5%.",
+   "The rate is 2.50%."
+  ],
+  [
+   "No numbers here.",
+   "Still none."
+  ],
+  [
+   "Workers 1, 2 and 3.",
+   "Workers 1, 2, 3."
+  ],
+  [
+   "$1,000,000",
+   "$1 000 000"
+  ],
+  [
+   "10 000 and 10 000",
+   "10 000"
+  ]
+ ],
+ "digitGroups": [
+  "$1 500 million and 10,000 units",
+  "１２３ and 4.5%",
+  "between 1, 2 and 3",
+  "1 2345",
+  "2020 年 30 億元"
+ ],
+ "order": [
+  {
+   "before": [
+    [
+     "The price rises.",
+     "價格上升。"
+    ],
+    [
+     "The price falls.",
+     "價格下降。"
+    ],
+    [
+     "The output rises.",
+     "產量上升。"
+    ],
+    [
+     "The output falls.",
+     "產量下降。"
+    ]
+   ],
+   "after": [
+    [
+     "The price will rise.",
+     "價格會上升。"
+    ],
+    [
+     "The price will fall.",
+     "價格會下降。"
+    ],
+    [
+     "The output will rise.",
+     "產量會上升。"
+    ],
+    [
+     "The output will fall.",
+     "產量會下降。"
+    ]
+   ]
+  },
+  {
+   "before": [
+    [
+     "Demand for Good X increases.",
+     ""
+    ],
+    [
+     "Supply of Good Y decreases.",
+     ""
+    ],
+    [
+     "The government sets a price ceiling.",
+     ""
+    ],
+    [
+     "Income tax is cut.",
+     ""
+    ]
+   ],
+   "after": [
+    [
+     "Supply of Good Y decreases.",
+     ""
+    ],
+    [
+     "Demand for Good X increases.",
+     ""
+    ],
+    [
+     "The government sets a price ceiling.",
+     ""
+    ],
+    [
+     "Income tax is cut.",
+     ""
+    ]
+   ]
+  },
+  {
+   "before": [
+    [
+     "a rise in income",
+     ""
+    ],
+    [
+     "a fall in income",
+     ""
+    ]
+   ],
+   "after": [
+    [
+     "a rise in income",
+     ""
+    ]
+   ]
+  },
+  {
+   "before": [
+    [
+     "",
+     "消費者收入上升。"
+    ],
+    [
+     "",
+     "生產成本下降。"
+    ],
+    [
+     "",
+     "政府徵收從量稅。"
+    ]
+   ],
+   "after": [
+    [
+     "",
+     "生產成本下降。"
+    ],
+    [
+     "",
+     "消費者收入上升。"
+    ],
+    [
+     "",
+     "政府徵收從量稅。"
+    ]
+   ],
+   "sides": [
+    "zh"
+   ]
+  },
+  {
+   "before": [
+    [
+     "Its price rises.",
+     ""
+    ],
+    [
+     "Its output falls.",
+     ""
+    ],
+    [
+     "Its revenue falls.",
+     ""
+    ]
+   ],
+   "after": [
+    [
+     "Its price increases.",
+     ""
+    ],
+    [
+     "Its output decreases.",
+     ""
+    ],
+    [
+     "Its revenue decreases.",
+     ""
+    ]
+   ]
+  },
+  {
+   "before": [
+    [
+     "(1) & (2)",
+     "只有(1)及(2)"
+    ],
+    [
+     "(1) and (3) only",
+     "只有 (1)、(3)"
+    ],
+    [
+     "(2) and (3) only",
+     "只有 (2)、(3)"
+    ],
+    [
+     "(1), (2) and (3) only",
+     "(1)、(2) 及 (3)"
+    ]
+   ],
+   "after": [
+    [
+     "(1) and (2) only",
+     "只有 (1)、(2)"
+    ],
+    [
+     "(1) and (3) only",
+     "只有 (1)、(3)"
+    ],
+    [
+     "(2) and (3) only",
+     "只有 (2)、(3)"
+    ],
+    [
+     "(1), (2) and (3)",
+     "(1)、(2) 及 (3)"
+    ]
+   ],
+   "note": "a combination option put in the usual form"
+  }
+ ],
+ "diffs": [
+  [
+   "Which one of the following will not happen?",
+   "Which of the following will **NOT** happen?"
+  ],
+  [
+   "假設物品 X 的價格上升, 下面哪一個不會出現?",
+   "假設物品 X 的價格上升，下列哪項不會出現？"
+  ],
+  [
+   "The price rises.",
+   "The price rises."
+  ],
+  [
+   "",
+   "New text."
+  ],
+  [
+   "Old text.",
+   ""
+  ],
+  [
+   "Furthermore, costs rise by $5.",
+   "Costs rise by $5."
+  ]
+ ],
+ "strips": [
+  [
+   "stem",
+   "1. Which of the following is correct?"
+  ],
+  [
+   "stem",
+   "Q12) Which?"
+  ],
+  [
+   "option",
+   "A. The price rises."
+  ],
+  [
+   "option",
+   "(B) The price rises."
+  ],
+  [
+   "option",
+   "（C）價格上升。"
+  ],
+  [
+   "option",
+   "A price rise."
+  ],
+  [
+   "statement",
+   "(1) Its price rises."
+  ],
+  [
+   "statement",
+   "（2）其價格上升。"
+  ],
+  [
+   "statement",
+   "1. Its price rises."
+  ],
+  [
+   "stem",
+   "2020 was a year."
+  ]
+ ],
+ "optionNumbers": [
+  "$350",
+  "-70",
+  "+10",
+  "$1 500 million",
+  "1,500",
+  "10%",
+  "HK$20",
+  "400 百萬元",
+  "30 億元",
+  "5 units",
+  "$2.50.",
+  "rise",
+  "−3",
+  "$ -5",
+  "1 2345"
+ ],
+ "simplified": [
+  "假设物品 X 的价格上升",
+  "這是繁體字",
+  "经济学与货币供应"
+ ]
+}

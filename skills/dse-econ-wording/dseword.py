@@ -1,0 +1,1451 @@
+#!/usr/bin/env python3
+"""dse-econ-wording: improve the wording of HKDSE Economics Paper 1 multiple-choice questions.
+
+The AI rewords; this script does what code can check, the same way as the Econ Worksheet
+editor's "Improve wording": the HKDSE house-style check, the guards (numbers, order of the
+options and statements, the answer key), the EDB terms, and a before/after diff with reasons.
+
+  python dseword.py read paper.docx -o questions.json     questions out of a paper (.docx .txt .md .json; .pdf if pypdf/PyMuPDF)
+  python dseword.py check questions.json                  house-style notes per question (what to improve)
+  python dseword.py terms questions.json                  EDB terms in each question (keep them as written)
+  python dseword.py review questions.json changes.json    the guards + diff + style before/after, per change
+  python dseword.py apply questions.json changes.json -o improved.json --md improved.md
+
+Stdlib only, Python 3.9+, offline. Data: house-style.json (generated from the editor) and
+edb-terms.json (the EDB glossary, see NOTICE.md), next to this file.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+__version__ = "0.1.0"
+
+HERE = Path(__file__).resolve().parent
+LETTERS = "ABCDEFGH"
+SIDES = ("en", "zh")
+
+
+# ---------------------------------------------------------------- data
+
+_DATA: dict = {}
+
+
+def data(name: str) -> dict:
+    if name not in _DATA:
+        _DATA[name] = json.loads((HERE / name).read_text(encoding="utf-8"))
+    return _DATA[name]
+
+
+def style_data() -> dict:
+    return data("house-style.json")
+
+
+# ---------------------------------------------------------------- questions
+
+CJK = re.compile(r"[㐀-鿿豈-﫿]")
+
+
+def side_of(text: str) -> str:
+    """'zh' when a text has Chinese characters, else 'en'."""
+    return "zh" if CJK.search(text or "") else "en"
+
+
+def bi(value) -> dict:
+    """A text as {"en": ..., "zh": ...}: a plain string goes to the side its letters say."""
+    if isinstance(value, dict):
+        return {"en": str(value.get("en") or ""), "zh": str(value.get("zh") or "")}
+    text = "" if value is None else str(value)
+    out = {"en": "", "zh": ""}
+    out[side_of(text)] = text
+    return out
+
+
+def _cells(row) -> list:
+    return row.get("cells", []) if isinstance(row, dict) else list(row)
+
+
+def norm_question(q: dict, n: int) -> dict:
+    """One question in the shape the rest of the script reads (fields keyed like the editor's)."""
+    num = str(q.get("q", n)).strip() or str(n)
+    key = "q" + re.sub(r"\s+", "", num).lstrip("qQ")
+    stem_in = q.get("stem", [])
+    if isinstance(stem_in, (str, dict)) and not (isinstance(stem_in, dict) and "table" in stem_in):
+        stem_in = [stem_in]
+    blocks = []
+    for b in stem_in:
+        if isinstance(b, dict) and "table" in b:
+            blocks.append({"table": [[bi(c) for c in _cells(r)] for r in b["table"]]})
+        else:
+            blocks.append({"text": bi(b)})
+    if q.get("table"):
+        blocks.append({"table": [[bi(c) for c in _cells(r)] for r in q["table"]]})
+    fields = []
+    stems = 0
+    for b in blocks:
+        if "text" in b:
+            stems += 1
+            fields.append({"key": f"{key}.stem{stems}", "kind": "stem", "text": b["text"]})
+    statements = [bi(s) for s in q.get("statements", []) or []]
+    for i, s in enumerate(statements):
+        fields.append({"key": f"{key}.s{i + 1}", "kind": "statement", "text": s})
+    options = [bi(o) for o in q.get("options", []) or []]
+    for i, o in enumerate(options):
+        fields.append({"key": f"{key}.{LETTERS[i] if i < len(LETTERS) else i}", "kind": "option", "text": o})
+    answer = str(q.get("answer") or "").strip().upper()[:1]
+    if answer.isdigit():
+        answer = LETTERS[int(answer)] if int(answer) < len(LETTERS) else ""
+    sides = [s for s in SIDES if any(f["text"][s].strip() for f in fields)]
+    return {"q": num, "key": key, "answer": answer, "blocks": blocks, "statements": statements,
+            "options": options, "fields": fields, "sides": sides}
+
+
+def load_questions(path) -> list[dict]:
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    qs = raw.get("questions", raw) if isinstance(raw, dict) else raw
+    return [norm_question(q, i + 1) for i, q in enumerate(qs)]
+
+
+def table_lines(rows, side: str) -> list[str]:
+    return [" | ".join(c[side].replace("|", "/") for c in row) for row in rows]
+
+
+def style_item(q: dict, fields: dict | None = None) -> dict:
+    """The question as the house-style check reads it (texts per side, table rows as "a | b").
+    `fields`: key -> text overrides (a change in place)."""
+    over = fields or {}
+    f_by = {f["key"]: over.get(f["key"], f["text"]) for f in q["fields"]}
+    stem = {s: [] for s in SIDES}
+    n = 0
+    for b in q["blocks"]:
+        if "text" in b:
+            n += 1
+            t = f_by[f"{q['key']}.stem{n}"]
+            for s in SIDES:
+                stem[s].append(t[s])
+        else:
+            for s in SIDES:
+                stem[s].extend(table_lines(b["table"], s))
+    keys = [f["key"] for f in q["fields"]]
+    return {"stem": {s: "\n".join(stem[s]) for s in SIDES},
+            "statements": [f_by[k] for k in keys if f_kind(q, k) == "statement"],
+            "options": [f_by[k] for k in keys if f_kind(q, k) == "option"]}
+
+
+def f_kind(q: dict, key: str) -> str:
+    return next(f["kind"] for f in q["fields"] if f["key"] == key)
+
+
+# ---------------------------------------------------------------- house-style check (port of the editor's checkDseStyle)
+
+def _t(t, side):
+    return ((t or {}).get(side) or "").strip()
+
+
+def plain_of(s: str) -> str:
+    """Plain words: bold marks and sub/superscript marks dropped."""
+    return re.sub(r"[_^]\{([^}]*)\}", r"\1", s.replace("**", ""))
+
+
+def is_table_line(line: str) -> bool:
+    return line.count("|") >= 1 and len([c for c in line.split("|") if c.strip()]) >= 2
+
+
+BLANK = re.compile(r"_{3,}")
+
+
+def paragraphs(stem: str) -> list[str]:
+    return [l.strip() for l in stem.split("\n") if l.strip() and not is_table_line(l.strip())]
+
+
+def sentences(paragraph: str, side: str) -> list[str]:
+    parts = re.split(r"(?<=[.?!])\s+(?=[A-Z(“\"])", paragraph) if side == "en" else re.split(r"(?<=[。？！])", paragraph)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def asking_sentence(stem: str, side: str) -> str:
+    paras = paragraphs(stem)
+    last = paras[-1] if paras else ""
+    ss = sentences(last, side)
+    return ss[-1] if ss else ""
+
+
+def _words(s: str) -> int:
+    return len(re.findall(r"[A-Za-z0-9$%'’.,-]+", s))
+
+
+def _zh_length(s: str) -> int:
+    return len(re.sub(r"[\s，。？！：；、（）「」()]", "", s))
+
+
+NEGATIVE_EN = re.compile(r"\b(not|least|except|incorrect|inconsistent|cannot|false)\b", re.I | re.A)
+
+
+def _negative_case(stem: str) -> bool:
+    ask = plain_of(asking_sentence(stem, "en"))
+    if not re.match(r"(?:.*?\b)?(?:which|what)\b", ask, re.I | re.A):
+        return False
+    return any(m.group(1) != m.group(1).upper() for m in NEGATIVE_EN.finditer(ask))
+
+
+ASKS_EN = re.compile(r"(?:in\s+)?(?:which|what|how|who|why|whose)\b", re.I | re.A)
+ASKS_ZH = re.compile(r"哪|甚麼|什麼|多少|何者|為何|為甚麼")
+
+
+def _question_mark(stem: str, side: str) -> bool:
+    ask = plain_of(asking_sentence(stem, side)).strip()
+    if not ask or BLANK.search(ask):
+        return False
+    if side == "en":
+        return bool(ASKS_EN.match(ask)) and not re.search(r"[?,:]\Z", ask)
+    clause = re.split(r"[，,]", ask)[-1]
+    return bool(ASKS_ZH.search(clause)) and not re.search(r"[？?：:]\Z", ask)
+
+
+def set_of(option: str) -> list[int]:
+    return [int(m) for m in re.findall(r"[(（]\s*([1-9])\s*[)）]", option)]
+
+
+COMBO_EN = re.compile(r"\([0-9]\)(?:(?:, \([0-9]\))* and \([0-9]\))?(?: only)?\.?")
+COMBO_ZH = re.compile(r"(?:只有\s*)?\([0-9]\)(?:\s*、\s*\([0-9]\))*(?:\s*及\s*\([0-9]\))?。?")
+
+
+def _cmp(a, b):
+    for x, y in zip(a, b):
+        if x != y:
+            return x - y
+    return len(a) - len(b)
+
+
+def _combo_findings(item, side):
+    n = len(item["statements"])
+    if n < 2:
+        return []
+    opts = [re.sub(r"\s+", " ", plain_of(_t(o, side))).strip() for o in item["options"]]
+    sets = [set_of(o) for o in opts]
+    if not all(sets):
+        return []
+    out = []
+    form = COMBO_EN if side == "en" else COMBO_ZH
+    asc = lambda s: all(i == 0 or v > s[i - 1] for i, v in enumerate(s))
+    zh_pair = lambda o, s: side == "zh" and len(s) == 2 and "及" in o
+    if any(not form.fullmatch(o) or not asc(sets[i]) or zh_pair(o, sets[i]) for i, o in enumerate(opts)):
+        out.append({"id": "style.comboForm", "params": {"side": side}})
+    only = re.compile(r"\bonly\b", re.A) if side == "en" else re.compile("只有")
+    if any((len(sets[i]) < n) != bool(only.search(o)) for i, o in enumerate(opts)):
+        out.append({"id": "style.comboOnly", "params": {"side": side}})
+    by_size = lambda a, b: (len(a) - len(b)) or _cmp(a, b)
+    in_order = lambda f: all(i == 0 or f(sets[i - 1], s) < 0 for i, s in enumerate(sets))
+    if not in_order(by_size) and not in_order(_cmp):
+        out.append({"id": "style.comboOrder", "params": {"side": side}})
+    return out
+
+
+OPTION_NUMBER = re.compile(r"([+\-−]?)\s*(?:HK|US)?\$?\s*([+\-−]?)([0-9]{1,3}(?:[ ,][0-9]{3})+|[0-9]+)(\.[0-9]+)?\s*"
+                           r"(%|million|billion|units?|百萬元|億元|萬元|元|個單位|單位)?")
+
+
+def option_number(option: str):
+    """An option that is one number (with its sign, $, %, unit), as a value; None when it is words."""
+    t = re.sub(r"[.。]\Z", "", plain_of(option).strip())
+    m = OPTION_NUMBER.fullmatch(t)
+    if not m:
+        return None
+    sign = -1 if re.search(r"[-−]", m.group(1) + m.group(2)) else 1
+    v = float(re.sub(r"[ ,]", "", m.group(3)) + (m.group(4) or ""))
+    v = sign * v
+    return int(v) if v == int(v) else v
+
+
+def _number_order(item, side):
+    if len(item["statements"]) >= 2:
+        return False
+    values = [option_number(_t(o, side)) for o in item["options"]]
+    if len(values) < 2 or any(v is None for v in values):
+        return False
+    return not all(i == 0 or v >= values[i - 1] for i, v in enumerate(values))
+
+
+THOUSANDS_COMMA = re.compile(r"(?<![0-9.])[0-9]{1,3}(?:,[0-9]{3})+(?![0-9,])")
+
+
+def _ends_with_stop(s):
+    return bool(re.search(r"[.。]\Z", plain_of(s).strip()))
+
+
+def _mixed_stops(lst, side):
+    ends = [_ends_with_stop(t) for t in (_t(x, side) for x in lst) if t and option_number(t) is None]
+    return len(ends) >= 2 and any(ends) and not all(ends)
+
+
+def _blank_separator(item, side):
+    blanks = len(re.findall(r"_{3,}", plain_of(_t(item["stem"], side))))
+    if blanks != 2 or len(item["statements"]) >= 2:
+        return False
+    seps = [bool(re.search(r"\.{2,}|…", _t(o, side))) for o in item["options"]]
+    return any(seps) and not all(seps)
+
+
+ZH_HALF = re.compile(r"[㐀-鿿][,?:;!]|[,?:;!](?=[㐀-鿿])|[㐀-鿿]\.(?![0-9])(?=\s|\Z)")
+CONTRACTION = re.compile(r"\b\w+n['’]t\b|\b(?:it|that|there|what|let)['’]s\b|\b\w+['’](?:re|ll|ve|d)\b", re.I | re.A)
+_EN = re.I | re.A
+FILLER_EN = [(re.compile(p, _EN), w) for p, w in [
+    (r"\bfurthermore\b", "furthermore"), (r"\bmoreover\b", "moreover"), (r"\badditionally\b", "additionally"),
+    (r"\bnotably\b", "notably"), (r"\bit is worth noting\b", "it is worth noting"), (r"\bit should be noted\b", "it should be noted"),
+    (r"\bimagine\b", "imagine"), (r"\bscenario\b", "scenario"), (r"\bin today['’]s\b", "in today's"),
+    (r"\bceteris paribus\b", "ceteris paribus"), (r"\bother things (?:being )?(?:equal|unchanged)\b", "other things being equal")]]
+FILLER_ZH = [(re.compile(p), w) for p, w in [
+    ("此外", "此外"), ("值得注意", "值得注意"), ("試想", "試想"), ("情境", "情境"), ("情景", "情景"), ("場景", "場景"),
+    ("其他(?:條件|因素|情況)不變", "其他條件不變")]]
+PAPER_WORDS_EN = [(re.compile(p, _EN), w) for p, w in [
+    (r"\bWhich one of the following\b", "Which of the following"),
+    (r"\b(?:give|gives|gave|giving) rise to\b", "lead to"),
+    (r"\b(?:bring|brings|brought|bringing) about\b", "lead to"),
+    (r"\b(?:therefore|thus|hence|consequently)\b", "As a result,")]]
+PAPER_WORDS_ZH = [(re.compile(p), w) for p, w in [("如果", "若"), ("倘若|要是", "若"), ("將會", "會")]]
+AMERICAN = [(re.compile(p, _EN), w) for p, w in [
+    (r"\blabor\b", "labour"), (r"\bbehaviors?\b", "behaviour"), (r"\bfavor(?:s|ed|ing|able)?\b", "favour"),
+    (r"\bcent(?:er|ers)\b", "centre"), (r"\bcolors?\b", "colour"), (r"\bneighbors?\b", "neighbour"), (r"\banalyzed?\b", "analyse")]]
+LONG_EN, LONG_ZH = 45, 90
+ZH_MONEY = re.compile(r"\$\s?[0-9][0-9 ,.]*\s?(?:百萬|億|萬)元")
+
+
+def simplified_chars(text: str) -> list[str]:
+    pairs = style_data()["simplifiedPairs"]
+    simp = set(pairs[0::2])
+    out = []
+    for ch in text:
+        if ch in simp and ch not in out:
+            out.append(ch)
+    return out
+
+
+def to_traditional(text: str) -> str:
+    pairs = style_data()["simplifiedPairs"]
+    table = {pairs[i]: pairs[i + 1] for i in range(0, len(pairs), 2)}
+    return "".join(table.get(ch, ch) for ch in text)
+
+
+def check_style(item: dict, sides) -> list[dict]:
+    """Every house-style finding for one question, for the sides written (the editor's rules)."""
+    found: dict = {}
+
+    def add(f):
+        found.setdefault(f["id"], f)
+
+    for side in sides:
+        stem = _t(item["stem"], side)
+        if not stem:
+            continue
+        fields = [x for x in [stem, *(_t(s, side) for s in item["statements"]), *(_t(o, side) for o in item["options"])] if x]
+        alltext = "\n".join(plain_of(f) for f in fields)
+        if side == "en" and _negative_case(stem):
+            add({"id": "style.negativeCase"})
+        if _question_mark(stem, side):
+            add({"id": "style.questionMark", "params": {"side": side}})
+        for f in _combo_findings(item, side):
+            add(f)
+        if _number_order(item, side):
+            add({"id": "style.numberOrder", "params": {"side": side}})
+        m = THOUSANDS_COMMA.search(alltext)
+        if m:
+            add({"id": "style.thousandsComma", "params": {"side": side, "example": m.group(0)}})
+        if _mixed_stops(item["options"], side):
+            add({"id": "style.optionStops", "params": {"side": side}})
+        if _mixed_stops(item["statements"], side):
+            add({"id": "style.statementStops", "params": {"side": side}})
+        if _blank_separator(item, side):
+            add({"id": "style.blankSeparator", "params": {"side": side}})
+        if side == "zh":
+            half = next((plain_of(f) for f in fields if ZH_HALF.search(plain_of(f))), None)
+            if half:
+                add({"id": "style.zhPunctuation", "params": {"example": ZH_HALF.search(half).group(0)}})
+            simp = simplified_chars(alltext)
+            if simp:
+                add({"id": "style.zhSimplified", "params": {"example": "".join(simp[:3])}})
+            money = ZH_MONEY.search(alltext)
+            if money:
+                add({"id": "style.zhMoney", "params": {"example": money.group(0).strip()}})
+        else:
+            c = CONTRACTION.search(alltext)
+            if c:
+                add({"id": "style.contraction", "params": {"example": c.group(0)}})
+            us = next(((rx, w) for rx, w in AMERICAN if rx.search(alltext)), None)
+            if us:
+                add({"id": "style.spelling", "params": {"example": us[0].search(alltext).group(0), "british": us[1]}})
+        filler = next(((rx, w) for rx, w in (FILLER_EN if side == "en" else FILLER_ZH) if rx.search(alltext)), None)
+        if filler:
+            add({"id": "style.filler", "params": {"side": side, "example": filler[1]}})
+        for rx, paper in (PAPER_WORDS_EN if side == "en" else PAPER_WORDS_ZH):
+            m = rx.search(alltext)
+            if m:
+                add({"id": "style.paperWord", "params": {"side": side, "example": m.group(0), "paper": paper}})
+                break
+        lengths = [(_words(s) if side == "en" else _zh_length(s)) for p in paragraphs(stem) for s in sentences(plain_of(p), side)]
+        longest = max([0, *lengths])
+        if longest > (LONG_EN if side == "en" else LONG_ZH):
+            add({"id": "style.longSentence", "params": {"side": side, "length": longest}})
+    return [found[i] for i in style_data()["findingIds"] if i in found]
+
+
+# ---------------------------------------------------------------- words
+
+# The skill's own notes (terms, labels, blanks, bold): not in the editor's catalogue.
+OWN_WORDS = {
+    "en": {
+        "termLost": "An EDB term is gone from the {side}: “{term}”. Keep the economics terms as written (unless this was a slip).",
+        "termHK": "Hong Kong schools write “{fix}” (EDB glossary), not “{form}”.",
+        "blanks": "The number of blanks (________) in the {side} changed: {before} → {after}.",
+        "bold": "The bold words in the {side} changed: {before} → {after}.",
+        "label": "A label the paper prints (“{label}”) was dropped from the new text.",
+        "sideAdded": "The {side} was left out: this text had no {side} to reword.",
+        "unknownField": "No such text in the question: {id}.",
+        "sameText": "No change.",
+        "blockedNumbers": "Not offered: the numbers changed ({detail}).",
+        "blockedOrder": "Not offered: the options or statements read as moved.",
+        "blockedKey": "Not offered: the answer changed ({detail}).",
+    },
+    "zh": {
+        "termLost": "{side}少了一個教育局詞彙：「{term}」。請保留原有的經濟學用語（除非原文是筆誤）。",
+        "termHK": "香港學校用「{fix}」（教育局詞彙），而非「{form}」。",
+        "blanks": "{side}的空格（________）數目改變了：{before} → {after}。",
+        "bold": "{side}的粗體字改變了：{before} → {after}。",
+        "label": "新文字刪去了試卷印出的標號（「{label}」）。",
+        "sideAdded": "沒有採用{side}：此段原文沒有{side}。",
+        "unknownField": "題目中沒有此段文字：{id}。",
+        "sameText": "沒有改動。",
+        "blockedNumbers": "不建議採用：數字改變了（{detail}）。",
+        "blockedOrder": "不建議採用：選項或陳述的次序似乎改變了。",
+        "blockedKey": "不建議採用：答案改變了（{detail}）。",
+    },
+}
+UI = {
+    "en": {"question": "Question {q}", "stem": "Question text", "statement": "Statement ({n})", "option": "Option {letter}",
+           "en": "English", "zh": "中文", "before": "Before", "after": "After", "why": "Why", "changed": "Changed",
+           "notes": "Notes", "clean": "In the house style: nothing to improve.", "summary": "{changes} suggested change(s) in {questions} question(s)",
+           "styleNotes": "HKDSE style notes {before} → {after}", "blockedCount": "{n} not offered (a guard stopped it)",
+           "terms": "EDB terms", "none": "none", "styleTitle": "HKDSE house style", "statementWord": "statement", "optionWord": "option",
+           "answer": "Answer", "offered": "Offered", "blocked": "Not offered", "accepted": "{n} change(s) applied", "skipped": "{n} not applied"},
+    "zh": {"question": "第 {q} 題", "stem": "題幹", "statement": "陳述 ({n})", "option": "選項 {letter}",
+           "en": "英文", "zh": "中文", "before": "原文", "after": "建議", "why": "原因", "changed": "改動",
+           "notes": "備註", "clean": "已符合 HKDSE 風格，毋須修改。", "summary": "{questions} 題共有 {changes} 項建議修改",
+           "styleNotes": "HKDSE 風格提示 {before} → {after}", "blockedCount": "{n} 項不建議採用（未通過檢查）",
+           "terms": "教育局詞彙", "none": "沒有", "styleTitle": "HKDSE 試卷風格", "statementWord": "陳述", "optionWord": "選項",
+           "answer": "答案", "offered": "建議", "blocked": "不建議採用", "accepted": "已套用 {n} 項修改", "skipped": "{n} 項未套用"},
+}
+
+
+def fill(template: str, **params) -> str:
+    return re.sub(r"\{(\w+)\}", lambda m: str(params.get(m.group(1), m.group(0))), template)
+
+
+def side_word(side, lang):
+    w = style_data()["words"][lang]
+    return w["styleSideZh"] if side == "zh" else w["styleSideEn"]
+
+
+def _word_key(fid: str) -> str:
+    return "style" + fid.split(".", 1)[1][0].upper() + fid.split(".", 1)[1][1:]
+
+
+def finding_text(f: dict, lang: str) -> str:
+    """A finding as a sentence in one language (the editor's words for style.*; the skill's own for the rest)."""
+    p = dict(f.get("params") or {})
+    if "side" in p:
+        p["side"] = side_word(p["side"], lang)
+    if f["id"].startswith("style."):
+        return fill(style_data()["words"][lang][_word_key(f["id"])], **p)
+    return fill(OWN_WORDS[lang][f["id"].split(".", 1)[1]], **p)
+
+
+# ---------------------------------------------------------------- guards (ports of the editor's numbersMoved / orderMoved)
+
+def plain(text: str) -> str:
+    """The text as the guards read it: **bold** marks dropped (the editor's toRuns + plain)."""
+    return re.sub(r"\*\*([^*\n]+)\*\*", r"\1", text or "")
+
+
+def fold_width(text: str) -> str:
+    return re.sub(r"[！-～]", lambda m: chr(ord(m.group(0)) - 0xFEE0), text).replace("　", " ")
+
+
+def digit_groups(text: str) -> list[str]:
+    folded = re.sub(r"([0-9])[,  ](?=[0-9]{3}(?![0-9]))", r"\1", fold_width(text))
+    return re.findall(r"[0-9]+(?:\.[0-9]+)?%?", folded)
+
+
+def numbers_moved(before: str, after: str):
+    """The digit groups one side has that the other lacks (thousands separators ignored), or None."""
+    def count(t):
+        m: dict = {}
+        for n in digit_groups(plain(t)):
+            m[n] = m.get(n, 0) + 1
+        return m
+    a, b = count(before), count(after)
+    lost = [n for n, k in a.items() for _ in range(b.get(n, 0), k)]
+    added = [n for n, k in b.items() for _ in range(a.get(n, 0), k)]
+    return {"lost": lost, "added": added} if lost or added else None
+
+
+def _bigrams(text: str) -> set:
+    t = re.sub(r"\s+", " ", text.lower()).strip()
+    out = {t[i:i + 2] for i in range(len(t) - 1)}
+    if len(t) == 1:
+        out.add(t)
+    return out
+
+
+def similarity(a: str, b: str) -> float:
+    x, y = _bigrams(a), _bigrams(b)
+    if not x and not y:
+        return 1.0
+    both = len(x & y)
+    return both / (len(x) + len(y) - both)
+
+
+MOVE_MARGIN = 0.15
+
+
+def order_moved(before: list, after: list, sides) -> bool:
+    """True when a list (options or statements) reads reordered."""
+    if len(before) != len(after):
+        return True
+    for side in sides:
+        old = [plain(t[side]) for t in before]
+        now = [plain(t[side]) for t in after]
+        if len([o for o in old if o]) < 2:
+            continue
+        for i, n in enumerate(now):
+            if not n or n == old[i]:
+                continue
+            own = similarity(n, old[i])
+            if any(j != i and old[j] and similarity(n, old[j]) > own + MOVE_MARGIN for j in range(len(old))):
+                return True
+    return False
+
+
+def combo_sets_moved(before: list, after: list, sides):
+    """Combination options (each names statements: "(1) and (3) only"): moved when the statement
+    numbers of any option change, on any side. None when the options are not all statement sets
+    (then the editor's similarity guard decides). The skill's own guard: the editor's similarity
+    test reads "(1) & (2)" → "(1) and (2) only" as moved, since it is closer to "(1) and (3) only"."""
+    used = [s for s in sides if any(t[s].strip() for t in before)]
+    if not used or any(not set_of(plain(t[s])) for t in before for s in used):
+        return None
+    return any([set_of(plain(t[s])) for t in before] != [set_of(plain(t[s])) for t in after] for s in used)
+
+
+STRIP = {
+    "stem": re.compile(r"^\s*(?:Q(?:uestion)?\s*)?[0-9]{1,2}\s*[.)．、]\s*", re.I),
+    "option": re.compile(r"^\s*(?:[(（][A-D][)）]|[A-D][.．)])\s*"),
+    "statement": re.compile(r"^\s*[(（][1-9][)）]\s*"),
+}
+
+
+# ---------------------------------------------------------------- diff (port of the editor's diffText)
+
+_DIFF_CJK = re.compile(r"[㐀-鿿豈-﫿　-〿＀-￯]")
+
+
+def tokens(text: str) -> list[str]:
+    if _DIFF_CJK.search(text):
+        return re.findall(r"[A-Za-z0-9$%.,]+|\s+|[\s\S]", text)
+    return re.findall(r"\S+\s*|\s+", text)
+
+
+def diff_text(before: str, after: str) -> list[dict]:
+    a, b = tokens(before), tokens(after)
+    if len(a) * len(b) > 250_000:
+        return [p for p in ({"text": before, "op": "del"}, {"text": after, "op": "ins"}) if p["text"]]
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) - 1, -1, -1):
+        for j in range(len(b) - 1, -1, -1):
+            dp[i][j] = dp[i + 1][j + 1] + 1 if a[i] == b[j] else max(dp[i + 1][j], dp[i][j + 1])
+    out: list[dict] = []
+
+    def push(text, op):
+        if out and out[-1]["op"] == op:
+            out[-1]["text"] += text
+        else:
+            out.append({"text": text, "op": op})
+    i = j = 0
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            push(a[i], "same"); i += 1; j += 1
+        elif dp[i + 1][j] >= dp[i][j + 1]:
+            push(a[i], "del"); i += 1
+        else:
+            push(b[j], "ins"); j += 1
+    while i < len(a):
+        push(a[i], "del"); i += 1
+    while j < len(b):
+        push(b[j], "ins"); j += 1
+    return out
+
+
+def diff_line(before: str, after: str) -> str:
+    """'~~old~~ → new; ~~x~~ → y': the changed stretches only."""
+    parts = []
+    for p in diff_text(before, after):  # whitespace-only "same" between two changes joins them
+        if parts and len(parts) >= 2 and p["op"] != "same" and parts[-1]["op"] == "same" and not parts[-1]["text"].strip() \
+                and parts[-2]["op"] != "same":
+            gap = parts.pop()["text"]
+            for q in parts[::-1]:
+                if q["op"] == "same":
+                    break
+                q["text"] += gap
+        if parts and parts[-1]["op"] == p["op"]:
+            parts[-1] = {"op": p["op"], "text": parts[-1]["text"] + p["text"]}
+        else:
+            parts.append(dict(p))
+    out, k = [], 0
+    while k < len(parts):
+        p = parts[k]
+        if p["op"] == "same":
+            k += 1
+            continue
+        dele = p["text"] if p["op"] == "del" else ""
+        ins = p["text"] if p["op"] == "ins" else ""
+        if p["op"] == "del" and k + 1 < len(parts) and parts[k + 1]["op"] == "ins":
+            ins = parts[k + 1]["text"]
+            k += 1
+        k += 1
+        d, n = dele.strip(), ins.strip()
+        if d == n:
+            continue
+        out.append(f"~~{d}~~ → {n}" if d and n else (f"~~{d}~~" if d else f"+ {n}"))
+    return "; ".join(out)
+
+
+# ---------------------------------------------------------------- EDB terms (the skill's check, on the editor's glossary data)
+
+ZH_STRIP = re.compile(r"[\s 　「」《》『』\"“”]")
+ZH_CHAR_FOLD = {"户": "戶", "週": "周", "鉤": "鈎", "捆": "綑", "託": "托", "綫": "線", "爲": "為", "凈": "淨", "着": "著",
+                "甦": "蘇", "賬": "帳", "︰": "：", "﹔": "；", "（": "(", "）": ")"}
+ZH_PHRASE_FOLD = [("部分", "部份"), ("係數", "系數")]
+
+
+def fold_zh(text: str) -> tuple[str, list[int]]:
+    chars, mp = [], []
+    for i, c in enumerate(text):
+        if ZH_STRIP.match(c):
+            continue
+        chars.append(ZH_CHAR_FOLD.get(c, c))
+        mp.append(i)
+    folded = "".join(chars)
+    for a, b in ZH_PHRASE_FOLD:
+        folded = folded.replace(a, b)
+    return folded, mp
+
+
+def fold_en_token(token: str) -> str:
+    t = token.lower().replace("’", "'")
+    t = re.sub(r"'s$|'$", "", t)
+    t = re.sub(r"^(cris|analys)es$", r"\1is", t)
+    t = re.sub(r"is(e|ed|es|er|ers|ing|ation|ations)$", r"iz\1", t)
+    t = re.sub(r"^(labo|behavio|neighbo|favo|colo)ur", r"\1r", t)
+    for a, b in (("^centre", "center"), ("^licence", "license"), ("^cheque", "check"), ("^programme", "program"),
+                 ("^judgement", "judgment"), ("yse$", "yze")):
+        t = re.sub(a, b, t)
+    return t
+
+
+def singular(t: str) -> str:
+    if re.search(r"(ss|us|is|ics|ous)$", t) or len(t) < 4:
+        return t
+    if t == "indices":
+        return "index"
+    if t.endswith("theses"):
+        return t[:-2] + "is"
+    if re.search(r"[^aeiou]ies$", t):
+        return t[:-3] + "y"
+    if re.search(r"(ss|ch|sh|x|zz)es$", t):
+        return t[:-2]
+    return t[:-1] if t.endswith("s") else t
+
+
+_EN_TOKEN = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)?")
+_TERMS: dict = {}
+
+
+def _term_index():
+    if not _TERMS:
+        entries = data("edb-terms.json")["entries"]
+        en: dict = {}
+        zh: dict = {}
+        for idx, e in enumerate(entries):
+            if e.get("tier") != "core":
+                continue
+            for form in e["forms"]:
+                toks = tuple(singular(fold_en_token(t)) for t in _EN_TOKEN.findall(form))
+                if toks:
+                    en.setdefault(toks[0], set()).add((toks, idx))
+            for r in e["zh"]:
+                f, _ = fold_zh(r)
+                if len(f) >= 2:
+                    zh.setdefault(f[0], {}).setdefault(f, set()).add(idx)
+        _TERMS["en"] = {k: sorted(v, key=lambda x: -len(x[0])) for k, v in en.items()}
+        _TERMS["zh"] = {k: sorted(v.items(), key=lambda x: -len(x[0])) for k, v in zh.items()}
+        _TERMS["entries"] = entries
+    return _TERMS
+
+
+def terms_en(text: str) -> list[dict]:
+    """EDB glossary terms in an English text: leftmost-longest, whole words."""
+    idx = _term_index()
+    toks = [(m.group(0), m.start(), m.end()) for m in _EN_TOKEN.finditer(plain(text))]
+    keys = [singular(fold_en_token(t[0])) for t in toks]
+    src = plain(text)
+    out, i = [], 0
+    while i < len(toks):
+        hit = None
+        for form, e in idx["en"].get(keys[i], []):
+            n = len(form)
+            if tuple(keys[i:i + n]) == form and all(
+                    len(src[toks[k][2]:toks[k + 1][1]]) <= 3 and re.fullmatch(r"['’]?[\s \-‐–]*", src[toks[k][2]:toks[k + 1][1]])
+                    for k in range(i, i + n - 1)):
+                hit = (n, e)
+                break
+        if hit:
+            e = idx["entries"][hit[1]]
+            out.append({"en": e["en"], "text": src[toks[i][1]:toks[i + hit[0] - 1][2]], "zh": e["preferred"]})
+            i += hit[0]
+        else:
+            i += 1
+    return out
+
+
+def zh_hits(folded: str) -> list[tuple[int, int, str]]:
+    idx = _term_index()
+    out, i = [], 0
+    while i < len(folded):
+        for form, _ in idx["zh"].get(folded[i], []):
+            if folded.startswith(form, i):
+                out.append((i, i + len(form), form))
+                i += len(form)
+                break
+        else:
+            i += 1
+    return out
+
+
+def terms_zh(text: str) -> list[dict]:
+    """EDB glossary renderings in a Chinese text (folded: spaces and quote marks ignored), leftmost-longest."""
+    idx = _term_index()
+    folded, _ = fold_zh(plain(text))
+    out = []
+    for _, _, form in zh_hits(folded):
+        ids = next(v for f, v in idx["zh"][form[0]] if f == form)
+        out.append({"zh": form, "en": " / ".join(idx["entries"][k]["en"] for k in sorted(ids))})
+    return out
+
+
+def lost_terms(before: str, after: str, side: str) -> list[str]:
+    """EDB terms of `before` that `after` no longer has anywhere (also not inside a longer term:
+    消費者 is kept by 消費者盈餘). Each repeat counts."""
+    if side == "zh":
+        folded, _ = fold_zh(plain(after))
+        out = []
+        for t in terms_zh(before):
+            if folded.count(t["zh"]) < sum(1 for x in terms_zh(before) if x["zh"] == t["zh"]) and t["zh"] not in out:
+                out.append(t["zh"])
+        return out
+    idx = _term_index()
+    keys = [singular(fold_en_token(t)) for t in _EN_TOKEN.findall(plain(after))]
+    have = lambda form: any(tuple(keys[i:i + len(form)]) == form for i in range(len(keys)))
+    out = []
+    for t in terms_en(before):
+        forms = [f for k, lst in idx["en"].items() for f, e in lst if idx["entries"][e]["en"] == t["en"]]
+        if not any(have(f) for f in forms) and t["en"] not in out:
+            out.append(t["en"])
+    return out
+
+
+def hk_forms(text: str) -> list[dict]:
+    """Non-Hong-Kong forms of EDB terms in a Chinese text (the editor's deny list, 'wrong' rows),
+    never inside a longer glossary term (公共財 in 公共財產) and never the reversal rows."""
+    folded, _ = fold_zh(plain(text))
+    hosts = zh_hits(folded)
+    by_en = {e["en"]: e for e in data("edb-terms.json")["entries"]}
+    out, seen = [], set()
+    rows = [r for r in style_data()["deny"] if r["kind"] == "wrong" and not r.get("reversal")]
+    found = []
+    for r in rows:
+        for form in r["forms"]:
+            f, _ = fold_zh(form)
+            start = folded.find(f)
+            while start >= 0:
+                end = start + len(f)
+                hosted = any(h[0] <= start and h[1] >= end and h[1] - h[0] > end - start for h in hosts)
+                if not hosted:
+                    found.append((start, end, form, r))
+                start = folded.find(f, start + 1)
+    found.sort(key=lambda x: (-(x[1] - x[0]), x[0]))
+    taken = []
+    for s, e, form, r in found:
+        if any(s < t[1] and e > t[0] for t in taken):
+            continue
+        taken.append((s, e))
+        fix = r.get("fix") or by_en.get(r["en"], {}).get("preferred", "")
+        if form not in seen and fix:
+            seen.add(form)
+            out.append({"form": form, "fix": fix, "en": r["en"]})
+    return out
+
+
+# ---------------------------------------------------------------- tidy (light: the editor's studio tidy does more)
+
+def tidy(text: str, side: str) -> str:
+    """中文: Simplified characters to Traditional (the editor's list) and half-width ，？：；！ to full-width
+    beside Chinese characters. English: as written."""
+    t = text.strip()
+    if side != "zh":
+        return t
+    t = to_traditional(t)
+    full = {",": "，", "?": "？", ":": "：", ";": "；", "!": "！"}
+    t = re.sub(r"(?<=[㐀-鿿])\s*([,?:;!])\s*|\s*([,?:;!])\s*(?=[㐀-鿿])", lambda m: full[m.group(1) or m.group(2)], t)
+    t = re.sub(r"(?<=[㐀-鿿])\.(?![0-9])(?=\s|\Z)", "。", t)
+    return t
+
+
+# ---------------------------------------------------------------- review
+
+def load_changes(path) -> list[dict]:
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    items = raw.get("items", raw) if isinstance(raw, dict) else raw
+    out = []
+    for item in items if isinstance(items, list) else []:
+        if not isinstance(item, dict) or not isinstance(item.get("q"), (str, int)):
+            continue
+        fields = []
+        for f in item.get("fields") or []:
+            if not isinstance(f, dict) or not isinstance(f.get("id"), str):
+                continue
+            why = f.get("why")
+            why = why if isinstance(why, dict) else {"en": why or "", "zh": ""}
+            fields.append({"id": f["id"].strip(), "en": str(f.get("en") or ""), "zh": str(f.get("zh") or ""),
+                           "why": {"en": str(why.get("en") or "").strip()[:240], "zh": str(why.get("zh") or "").strip()[:240]}})
+        out.append({"q": str(item["q"]).strip(), "answer": str(item.get("answer") or "").strip().upper(), "fields": fields})
+    return out
+
+
+_nk = lambda k: re.sub(r"\s+", "", str(k).lower())
+
+
+def _bold(text: str) -> list[str]:
+    return re.findall(r"\*\*([^*\n]+)\*\*", text)
+
+
+def changes_of(q: dict, item: dict) -> tuple[list[dict], list[dict]]:
+    """A question's changes from its reply item, guarded as the editor guards them, plus the skill's notes.
+    Returns (changes, ignored): ignored = ids not in the question, sides the text did not have."""
+    field_by = {_nk(f["key"]): f for f in q["fields"]}
+    changes, ignored, seen = [], [], set()
+    for raw in item["fields"]:
+        field = field_by.get(_nk(raw["id"]))
+        if not field:
+            ignored.append({"id": "own.unknownField", "params": {"id": raw["id"]}})
+            continue
+        if field["key"] in seen:
+            continue
+        seen.add(field["key"])
+        after = dict(field["text"])
+        sides, notes = [], []
+        for side in SIDES:
+            new = raw[side]
+            if not new.strip():
+                continue
+            if side not in q["sides"] or not field["text"][side].strip():
+                ignored.append({"id": "own.sideAdded", "params": {"side": side}, "field": field["key"]})
+                continue
+            old = field["text"][side]
+            strip = STRIP[field["kind"]]
+            stripped = new.strip() if strip.search(plain(old)) else strip.sub("", new.strip())
+            if stripped != new.strip():
+                notes.append({"id": "own.label", "params": {"label": new.strip()[:len(new.strip()) - len(stripped)].strip()}})
+            runs = tidy(stripped, side)
+            if runs == old.strip():
+                continue
+            after[side] = runs
+            sides.append(side)
+        if not sides:
+            continue
+        change = {"id": field["key"], "q": q["q"], "kind": field["kind"], "before": field["text"], "after": after,
+                  "sides": sides, "why": raw["why"], "notes": notes}
+        for side in sides:
+            moved = numbers_moved(field["text"][side], after[side])
+            if moved:
+                change["blocked"] = {"reason": "numbers",
+                                     "detail": " ".join([f"−{n}" for n in moved["lost"]] + [f"+{n}" for n in moved["added"]])}
+                break
+        for side in sides:  # the skill's own notes (shown, never a block)
+            b, a = field["text"][side], after[side]
+            nb, na = len(BLANK.findall(b)), len(BLANK.findall(a))
+            if nb != na:
+                notes.append({"id": "own.blanks", "params": {"side": side, "before": nb, "after": na}})
+            if [w for w in _bold(b) if w.strip().upper() not in [x.strip().upper() for x in _bold(a)]]:
+                notes.append({"id": "own.bold", "params": {"side": side, "before": " ".join(_bold(b)) or "—",
+                                                            "after": " ".join(_bold(a)) or "—"}})
+            for term in lost_terms(b, a, side):
+                notes.append({"id": "own.termLost", "params": {"side": side, "term": term}})
+            if side == "zh":
+                had = {h["form"] for h in hk_forms(b)}
+                for h in hk_forms(a):
+                    if h["form"] not in had:
+                        notes.append({"id": "own.termHK", "params": {"form": h["form"], "fix": h["fix"]}})
+        changes.append(change)
+
+    def list_moved(kind):
+        lst = [f for f in q["fields"] if f["kind"] == kind]
+        now = [next((c["after"] for c in changes if c["id"] == f["key"]), f["text"]) for f in lst]
+        sets = combo_sets_moved([f["text"] for f in lst], now, q["sides"]) if kind == "option" and len(q["statements"]) >= 2 else None
+        return order_moved([f["text"] for f in lst], now, q["sides"]) if sets is None else sets
+    for kind in ("option", "statement"):
+        if list_moved(kind):
+            for c in changes:
+                if c["kind"] == kind and "blocked" not in c:
+                    c["blocked"] = {"reason": "order", "detail": ""}
+    if item["answer"] and re.fullmatch(r"[A-H]", item["answer"]) and q["answer"] and item["answer"] != q["answer"]:
+        for c in changes:
+            c["blocked"] = {"reason": "key", "detail": f"{q['answer']} → {item['answer']}"}
+    return changes, ignored
+
+
+def review(questions: list[dict], items: list[dict]) -> list[dict]:
+    by_key = {_nk(i["q"]).lstrip("q"): i for i in items}
+    results = []
+    for q in questions:
+        item = by_key.get(_nk(q["key"]).lstrip("q"))
+        changes, ignored = changes_of(q, item) if item else ([], [])
+        offered = {c["id"]: c["after"] for c in changes if "blocked" not in c}
+        results.append({"q": q["q"], "key": q["key"], "sides": q["sides"], "changes": changes, "ignored": ignored,
+                        "styleBefore": check_style(style_item(q), q["sides"]),
+                        "styleAfter": check_style(style_item(q, offered), q["sides"]),
+                        "termsBefore": hk_forms_of(q, None), "termsAfter": hk_forms_of(q, offered)})
+    return results
+
+
+def hk_forms_of(q: dict, over: dict | None) -> list[dict]:
+    item = style_item(q, over)
+    texts = [item["stem"]["zh"], *(s["zh"] for s in item["statements"]), *(o["zh"] for o in item["options"])]
+    return hk_forms("\n".join(t for t in texts if t))
+
+
+# ---------------------------------------------------------------- output
+
+def paper_lang(questions: list[dict]) -> str:
+    has = {s for q in questions for s in q["sides"]}
+    return "zh" if has == {"zh"} else "en"
+
+
+def where(q: dict, key: str, kind: str, lang: str) -> str:
+    u = UI[lang]
+    tail = key.split(".", 1)[1]
+    if kind == "stem":
+        n = int(tail[4:])
+        part = u["stem"] + (f" {n}" if sum(1 for f in q["fields"] if f["kind"] == "stem") > 1 else "")
+    elif kind == "statement":
+        part = fill(u["statement"], n=tail[1:])
+    else:
+        part = fill(u["option"], letter=tail)
+    return f"{fill(u['question'], q=q['q'])} · {part}"
+
+
+def block_text(c: dict, lang: str) -> str:
+    b = c["blocked"]
+    if b["reason"] == "numbers":
+        return fill(OWN_WORDS[lang]["blockedNumbers"], detail=b["detail"])
+    if b["reason"] == "order":
+        return OWN_WORDS[lang]["blockedOrder"]
+    return fill(OWN_WORDS[lang]["blockedKey"], detail=b["detail"])
+
+
+def check_report(questions: list[dict], lang: str) -> str:
+    u = UI[lang]
+    lines = []
+    for q in questions:
+        found = check_style(style_item(q), q["sides"])
+        hk = hk_forms_of(q, None)
+        notes = [finding_text(f, lang) for f in found] + [fill(OWN_WORDS[lang]["termHK"], **h) for h in hk]
+        lines.append(f"**{fill(u['question'], q=q['q'])}**")
+        lines += [f"- {n}" for n in notes] if notes else [f"- {u['clean']}"]
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def terms_report(questions: list[dict], lang: str) -> str:
+    u = UI[lang]
+    lines = []
+    for q in questions:
+        item = style_item(q)
+        found = []
+        for side in q["sides"]:
+            texts = "\n".join([item["stem"][side], *(s[side] for s in item["statements"]), *(o[side] for o in item["options"])])
+            if side == "en":
+                found += [f"{t['text']} ({t['zh']})" for t in terms_en(texts)]
+            else:
+                found += [f"{t['zh']} ({t['en']})" for t in terms_zh(texts)]
+        uniq = list(dict.fromkeys(found))
+        lines.append(f"{fill(u['question'], q=q['q'])} · {u['terms']}: {', '.join(uniq) if uniq else u['none']}")
+    return "\n".join(lines) + "\n"
+
+
+def review_report(questions: list[dict], results: list[dict], lang: str) -> str:
+    u = UI[lang]
+    qmap = {q["key"]: q for q in questions}
+    changes = [c for r in results for c in r["changes"]]
+    blocked = [c for c in changes if "blocked" in c]
+    before = sum(len(r["styleBefore"]) + len(r["termsBefore"]) for r in results)
+    after = sum(len(r["styleAfter"]) + len(r["termsAfter"]) for r in results)
+    head = [fill(u["summary"], changes=len(changes) - len(blocked), questions=len({c["q"] for c in changes if "blocked" not in c}))]
+    if before != after:
+        head.append(fill(u["styleNotes"], before=before, after=after))
+    if blocked:
+        head.append(fill(u["blockedCount"], n=len(blocked)))
+    lines = [" · ".join(head), ""]
+    n = 0
+    for r in results:
+        q = qmap[r["key"]]
+        for c in r["changes"]:
+            n += 1
+            status = u["blocked"] if "blocked" in c else u["offered"]
+            lines.append(f"**{n}. {where(q, c['id'], c['kind'], lang)}** · {status} · `{c['id']}`")
+            for side in c["sides"]:
+                tag = f" ({u[side]})" if len(q["sides"]) > 1 else ""
+                lines.append(f"- {u['before']}{tag}: {c['before'][side]}")
+                lines.append(f"- {u['after']}{tag}: {c['after'][side]}")
+                lines.append(f"- {u['changed']}{tag}: {diff_line(c['before'][side], c['after'][side])}")
+            why = (c["why"].get(lang) or c["why"].get("en" if lang == "zh" else "zh") or "").strip()
+            if why:
+                lines.append(f"- {u['why']}: {why}")
+            if "blocked" in c:
+                lines.append(f"- **{block_text(c, lang)}**")
+            for note in c["notes"]:
+                lines.append(f"- {u['notes']}: {finding_text(note, lang)}")
+            lines.append("")
+        left = [finding_text(f, lang) for f in r["styleAfter"]] + [fill(OWN_WORDS[lang]["termHK"], **h) for h in r["termsAfter"]]
+        if r["changes"] and left:
+            lines.append(f"{fill(u['question'], q=q['q'])} · {u['notes']}: " + " ".join(left))
+            lines.append("")
+        for ig in r["ignored"]:
+            lines.append(f"({fill(u['question'], q=q['q'])}: {finding_text(ig, lang)})")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def review_html(questions: list[dict], results: list[dict], lang: str) -> str:
+    """A page a teacher can open: each change with the words taken out (red) and put in (green)."""
+    u = UI[lang]
+    qmap = {q["key"]: q for q in questions}
+    esc = html.escape
+    body = []
+    n = 0
+    for r in results:
+        q = qmap[r["key"]]
+        for c in r["changes"]:
+            n += 1
+            cls = "card blocked" if "blocked" in c else "card"
+            rows = []
+            for side in c["sides"]:
+                parts = "".join(
+                    f"<del>{esc(p['text'])}</del>" if p["op"] == "del" else f"<ins>{esc(p['text'])}</ins>" if p["op"] == "ins" else esc(p["text"])
+                    for p in diff_text(c["before"][side], c["after"][side]))
+                rows.append(f"<p class='diff'>{parts}</p>")
+            why = (c["why"].get(lang) or c["why"].get("en") or "").strip()
+            extra = [f"<p class='why'>{esc(u['why'])}: {esc(why)}</p>"] if why else []
+            if "blocked" in c:
+                extra.append(f"<p class='stop'>{esc(block_text(c, lang))}</p>")
+            extra += [f"<p class='note'>{esc(finding_text(x, lang))}</p>" for x in c["notes"]]
+            body.append(f"<section class='{cls}'><h2>{n}. {esc(where(q, c['id'], c['kind'], lang))}</h2>{''.join(rows)}{''.join(extra)}</section>")
+    title = "Improve wording · HKDSE style" if lang == "en" else "改善措辭 · HKDSE 風格"
+    return ("<!doctype html><html lang='" + ("zh-Hant-HK" if lang == "zh" else "en") + "'><meta charset='utf-8'>"
+            f"<title>{title}</title><style>body{{font:16px/1.6 system-ui,'PingFang HK','Microsoft JhengHei',sans-serif;"
+            "max-width:820px;margin:2rem auto;padding:0 1rem;color:#222}h2{font-size:1rem;margin:0 0 .4rem}"
+            ".card{border:1px solid #ddd;border-radius:8px;padding:.8rem 1rem;margin:.8rem 0}.blocked{background:#fff6f5}"
+            "del{background:#fde2e1;color:#8a1c1c}ins{background:#dcf5e3;color:#14532d;text-decoration:none}"
+            ".why{color:#444}.stop{color:#a11;font-weight:600}.note{color:#7a5a00}</style>"
+            f"<h1>{title}</h1>{''.join(body)}</html>\n")
+
+
+def apply_changes(questions: list[dict], results: list[dict], only=None, skip=None) -> tuple[list[dict], int, int]:
+    """The questions with the offered changes in place (blocked ones never). `only`/`skip`: change ids."""
+    pick = {_nk(x) for x in only} if only else None
+    drop = {_nk(x) for x in skip or []}
+    applied = skipped = 0
+    out = []
+    for q, r in zip(questions, results):
+        over = {}
+        for c in r["changes"]:
+            if "blocked" in c or (pick is not None and _nk(c["id"]) not in pick) or _nk(c["id"]) in drop:
+                skipped += 1
+                continue
+            over[c["id"]] = c["after"]
+            applied += 1
+        out.append(to_json_question(q, over))
+    return out, applied, skipped
+
+
+def _flat(t: dict):
+    filled = [s for s in SIDES if t[s]]
+    return t[filled[0]] if len(filled) == 1 else {s: t[s] for s in SIDES}
+
+
+def to_json_question(q: dict, over: dict | None = None) -> dict:
+    over = over or {}
+    get = lambda f: over.get(f["key"], f["text"])
+    stem, n = [], 0
+    stem_fields = [f for f in q["fields"] if f["kind"] == "stem"]
+    for b in q["blocks"]:
+        if "text" in b:
+            stem.append(_flat(get(stem_fields[n])))
+            n += 1
+        else:
+            stem.append({"table": [[_flat(c) for c in row] for row in b["table"]]})
+    out = {"q": q["q"], "stem": stem}
+    st = [_flat(get(f)) for f in q["fields"] if f["kind"] == "statement"]
+    if st:
+        out["statements"] = st
+    out["options"] = [_flat(get(f)) for f in q["fields"] if f["kind"] == "option"]
+    if q["answer"]:
+        out["answer"] = q["answer"]
+    return out
+
+
+def paper_md(questions: list[dict], sides=None) -> str:
+    """The questions as a paper: number, stem, statements (1)…, options A.…, per language."""
+    lines = []
+    sides = sides or [s for s in SIDES if any(s in q["sides"] for q in questions)]
+    for side in sides:
+        for q in questions:
+            if side not in q["sides"]:
+                continue
+            first = True
+            n = 0
+            stem_fields = [f for f in q["fields"] if f["kind"] == "stem"]
+            for b in q["blocks"]:
+                if "text" in b:
+                    text = stem_fields[n]["text"][side]
+                    n += 1
+                    text = text.replace("\n", "\n   ")
+                    lines.append(f"{q['q']}. {text}" if first else f"   {text}")
+                    first = False
+                else:
+                    rows = b["table"]
+                    lines.append("")
+                    lines.append("   | " + " | ".join(c[side] for c in rows[0]) + " |")
+                    lines.append("   |" + "---|" * len(rows[0]))
+                    lines += ["   | " + " | ".join(c[side] for c in row) + " |" for row in rows[1:]]
+                    lines.append("")
+            for i, s in enumerate(q["statements"]):
+                lines.append(f"   ({i + 1}) {s[side]}")
+            for i, o in enumerate(q["options"]):
+                lines.append(f"   {LETTERS[i]}. {o[side]}")
+            lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+# ---------------------------------------------------------------- read (questions out of a paper)
+
+Q_START = re.compile(r"^\s*(?:Q(?:uestion)?\s*)?([0-9]{1,2})\s*[.)．、]\s*(.*)$", re.I)
+OPT = re.compile(r"^\s*(?:[(（]([A-D])[)）]|([A-D])[.．)])\s*(.*)$")
+STMT = re.compile(r"^\s*[(（]([1-9])[)）]\s*(.*)$")
+ANS = re.compile(r"^\s*(?:answer|ans|key|答案)\s*[:：]?\s*\(?([A-D])\)?\s*$", re.I)
+INLINE_OPT = re.compile(r"\s{2,}(?=(?:[(（][B-D][)）]|[B-D][.．)])\s)")
+
+
+def _ends(text: str) -> bool:
+    return bool(re.search(r"[.?!:。？！：；]\s*$|_{3,}\s*$", text))
+
+
+def parse_text(text: str) -> list[dict]:
+    """Numbered MC questions out of plain text: stem lines, (1) statements, A–D options, 'Answer: C'.
+    A line ending without a stop runs on into the next one (a wrapped line); '|' rows make a table."""
+    qs, cur, table = [], None, None
+    last = None  # where a continuation line goes: ('stem', i) / ('st', i) / ('opt', i)
+
+    def add_line(kind, line):
+        nonlocal last
+        target = {"stem": cur["stem"], "st": cur["statements"], "opt": cur["options"]}[kind]
+        if last and last[0] == kind and target and not _ends(target[-1]) and kind == "stem":
+            sep = "" if side_of(target[-1] + line) == "zh" else " "
+            target[-1] = target[-1].rstrip() + sep + line.strip()
+        else:
+            target.append(line.strip())
+        last = (kind, len(target) - 1)
+
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if not line.strip():
+            table = None
+            last = None if not cur or not cur["stem"] else last
+            if last and last[0] == "stem":
+                last = ("stem-break", 0)
+            continue
+        if cur is not None and "|" in line and is_table_line(line):
+            if re.fullmatch(r"\s*\|?\s*:?-{2,}.*", line):
+                continue
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if table is None:
+                table = []
+                cur["stem"].append({"table": table})
+            table.append(cells)
+            last = None
+            continue
+        table = None
+        m = ANS.match(line)
+        if m and cur is not None:
+            cur["answer"] = m.group(1).upper()
+            continue
+        m = Q_START.match(line)
+        if m and (cur is None or cur["options"] or not cur["stem"]):
+            cur = {"q": m.group(1), "stem": [], "statements": [], "options": []}
+            qs.append(cur)
+            last = None
+            if m.group(2).strip():
+                add_line("stem", m.group(2))
+            continue
+        if cur is None:
+            continue
+        parts = INLINE_OPT.split(line)
+        if OPT.match(parts[0]):
+            for p in parts:
+                om = OPT.match(p)
+                if om:
+                    cur["options"].append(om.group(3).strip())
+                    last = ("opt", len(cur["options"]) - 1)
+            continue
+        m = STMT.match(line)
+        if m and not cur["options"]:
+            cur["statements"].append(m.group(2).strip())
+            last = ("st", len(cur["statements"]) - 1)
+            continue
+        if last and last[0] in ("opt", "st"):
+            target = cur["options"] if last[0] == "opt" else cur["statements"]
+            sep = "" if side_of(target[-1] + line) == "zh" else " "
+            target[-1] = target[-1] + sep + line.strip()
+            continue
+        if last and last[0] == "stem-break":
+            last = None
+        add_line("stem", line)
+    return [q for q in qs if q["options"]]
+
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def _docx_numbering(z: zipfile.ZipFile) -> dict:
+    try:
+        root = ET.fromstring(z.read("word/numbering.xml"))
+    except KeyError:
+        return {}
+    abstract = {}
+    for a in root.findall(f"{W}abstractNum"):
+        lv = {}
+        for l in a.findall(f"{W}lvl"):
+            fmt = l.find(f"{W}numFmt")
+            txt = l.find(f"{W}lvlText")
+            start = l.find(f"{W}start")
+            lv[l.get(f"{W}ilvl")] = (fmt.get(f"{W}val") if fmt is not None else "decimal",
+                                     txt.get(f"{W}val") if txt is not None else "%1.",
+                                     int(start.get(f"{W}val")) if start is not None else 1)
+        abstract[a.get(f"{W}abstractNumId")] = lv
+    nums = {}
+    for n in root.findall(f"{W}num"):
+        ref = n.find(f"{W}abstractNumId")
+        if ref is not None:
+            nums[n.get(f"{W}numId")] = abstract.get(ref.get(f"{W}val"), {})
+    return nums
+
+
+def _fmt_num(fmt: str, n: int) -> str:
+    if fmt == "upperLetter":
+        return LETTERS[(n - 1) % 8] if n <= 8 else chr(64 + n)
+    if fmt == "lowerLetter":
+        return chr(96 + n)
+    if fmt in ("lowerRoman", "upperRoman"):
+        r = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"][(n - 1) % 10]
+        return r if fmt == "lowerRoman" else r.upper()
+    return str(n)
+
+
+def read_docx(path) -> str:
+    """A .docx as text: bold as **…**, tables as '| a | b |' rows, Word's automatic numbering written out."""
+    with zipfile.ZipFile(path) as z:
+        root = ET.fromstring(z.read("word/document.xml"))
+        numbering = _docx_numbering(z)
+    counters: dict = {}
+
+    def para_text(p) -> str:
+        out = []
+        for r in p.iter(f"{W}r"):
+            rpr = r.find(f"{W}rPr")
+            b = rpr.find(f"{W}b") if rpr is not None else None
+            bold = b is not None and b.get(f"{W}val") not in ("0", "false")
+            vert = rpr.find(f"{W}vertAlign") if rpr is not None else None
+            t = "".join((x.text or "") if x.tag == f"{W}t" else "\t" if x.tag == f"{W}tab" else "\n" if x.tag == f"{W}br" else ""
+                        for x in r)
+            if vert is not None and t:
+                t = ("_{" if vert.get(f"{W}val") == "subscript" else "^{") + t + "}"
+            out.append(f"**{t}**" if bold and t.strip() else t)
+        text = re.sub(r"\*\*\*\*", "", "".join(out))
+        ppr = p.find(f"{W}pPr")
+        num = ppr.find(f"{W}numPr") if ppr is not None else None
+        if num is not None and text.strip():
+            nid = num.find(f"{W}numId")
+            ilvl = num.find(f"{W}ilvl")
+            nid = nid.get(f"{W}val") if nid is not None else None
+            lvl = ilvl.get(f"{W}val") if ilvl is not None else "0"
+            fmt, pattern, start = numbering.get(nid, {}).get(lvl, ("decimal", "%1.", 1))
+            if fmt not in ("bullet", "none"):
+                key = (nid, lvl)
+                counters[key] = counters.get(key, start - 1) + 1
+                for k in list(counters):
+                    if k[0] == nid and int(k[1]) > int(lvl):
+                        del counters[k]
+                label = re.sub(r"%(\d)", lambda m: _fmt_num(fmt, counters[key]) if m.group(1) == str(int(lvl) + 1) else "", pattern)
+                text = f"{label} {text}"
+        return text
+
+    lines = []
+    body = root.find(f"{W}body")
+    for el in body if body is not None else []:
+        if el.tag == f"{W}p":
+            lines.append(para_text(el))
+        elif el.tag == f"{W}tbl":
+            lines.append("")
+            for tr in el.iter(f"{W}tr"):
+                cells = [" ".join(para_text(p) for p in tc.iter(f"{W}p")).strip() for tc in tr.findall(f"{W}tc")]
+                lines.append("| " + " | ".join(c.replace("|", "/") for c in cells) + " |")
+            lines.append("")
+    return "\n".join(lines)
+
+
+def read_pdf(path) -> str:
+    try:
+        import fitz  # PyMuPDF
+        with fitz.open(path) as doc:
+            return "\n".join(page.get_text() for page in doc)
+    except ImportError:
+        pass
+    try:
+        from pypdf import PdfReader
+        return "\n".join(page.extract_text() or "" for page in PdfReader(str(path)).pages)
+    except ImportError:
+        raise SystemExit("read: no PDF reader here (PyMuPDF or pypdf). Read the paper yourself and write questions.json.")
+
+
+def read_paper(path) -> list[dict]:
+    p = Path(path)
+    suffix = p.suffix.lower()
+    if suffix == ".json":
+        return [to_json_question(q) for q in load_questions(p)]
+    if suffix == ".docx":
+        text = read_docx(p)
+    elif suffix == ".pdf":
+        text = read_pdf(p)
+    else:
+        text = p.read_text(encoding="utf-8-sig")
+        if suffix in (".html", ".htm"):
+            text = html.unescape(re.sub(r"<[^>]+>", "\n", re.sub(r"</?(b|strong)>", "**", text)))
+    return parse_text(text)
+
+
+# ---------------------------------------------------------------- CLI
+
+def _lang(args, questions) -> str:
+    return args.lang or paper_lang(questions)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="dseword.py", description=__doc__.split("\n\n")[0])
+    ap.add_argument("--version", action="version", version=__version__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("read", help="questions out of a paper")
+    r.add_argument("paper")
+    r.add_argument("-o", "--out")
+    for name in ("check", "terms"):
+        c = sub.add_parser(name)
+        c.add_argument("questions")
+        c.add_argument("--lang", choices=SIDES)
+        c.add_argument("--json", action="store_true")
+    for name in ("review", "apply"):
+        c = sub.add_parser(name)
+        c.add_argument("questions")
+        c.add_argument("changes")
+        c.add_argument("--lang", choices=SIDES)
+        c.add_argument("--json", action="store_true")
+        c.add_argument("--html")
+        if name == "apply":
+            c.add_argument("--only", help="comma-separated change ids to apply (default: every offered change)")
+            c.add_argument("--skip", help="comma-separated change ids to leave out")
+            c.add_argument("-o", "--out", help="improved questions.json")
+            c.add_argument("--md", help="the improved questions as a paper (.md)")
+    args = ap.parse_args(argv)
+    out = sys.stdout
+
+    if args.cmd == "read":
+        qs = read_paper(args.paper)
+        text = json.dumps({"questions": qs}, ensure_ascii=False, indent=1) + "\n"
+        if args.out:
+            Path(args.out).write_text(text, encoding="utf-8")
+            n_ans = sum(1 for q in qs if q.get("answer"))
+            print(f"read: {len(qs)} questions ({n_ans} with an answer) → {args.out}")
+        else:
+            out.write(text)
+        return 0 if qs else 1
+
+    questions = load_questions(args.questions)
+    lang = _lang(args, questions)
+    if args.cmd == "check":
+        if args.json:
+            res = [{"q": q["q"], "findings": check_style(style_item(q), q["sides"]), "hk": hk_forms_of(q, None)} for q in questions]
+            out.write(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
+        else:
+            out.write(check_report(questions, lang))
+        return 0
+    if args.cmd == "terms":
+        if args.json:
+            res = []
+            for q in questions:
+                item = style_item(q)
+                t = {}
+                for side in q["sides"]:
+                    texts = "\n".join([item["stem"][side], *(s[side] for s in item["statements"]), *(o[side] for o in item["options"])])
+                    t[side] = terms_en(texts) if side == "en" else terms_zh(texts)
+                res.append({"q": q["q"], "terms": t})
+            out.write(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
+        else:
+            out.write(terms_report(questions, lang))
+        return 0
+
+    results = review(questions, load_changes(args.changes))
+    if args.html:
+        Path(args.html).write_text(review_html(questions, results, lang), encoding="utf-8")
+    if args.cmd == "review":
+        if args.json:
+            out.write(json.dumps(results, ensure_ascii=False, indent=1) + "\n")
+        else:
+            out.write(review_report(questions, results, lang))
+        return 0
+    only = [x.strip() for x in args.only.split(",")] if args.only else None
+    skip = [x.strip() for x in args.skip.split(",")] if args.skip else None
+    improved, applied, skipped = apply_changes(questions, results, only, skip)
+    text = json.dumps({"questions": improved}, ensure_ascii=False, indent=1) + "\n"
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+    elif not args.md:
+        out.write(text)
+    if args.md:
+        Path(args.md).write_text(paper_md([norm_question(q, i + 1) for i, q in enumerate(improved)]), encoding="utf-8")
+    u = UI[lang]
+    print(" · ".join([fill(u["accepted"], n=applied)] + ([fill(u["skipped"], n=skipped)] if skipped else [])), file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

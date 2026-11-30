@@ -1,0 +1,78 @@
+{
+ "questions": [
+  {
+   "q": "1",
+   "stem": [
+    "Which one of the following isn't a function of money."
+   ],
+   "statements": [],
+   "options": [
+    "a medium of exchange",
+    "A store of value.",
+    "a unit of account",
+    "a measure of a person's wealth"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "2",
+   "stem": [
+    "Imagine a scenario where a bakery sells 1,200 cakes a week at $30 each. If the bakery raises the price to $36 and then sells 1,000 cakes a week, what is the change in the bakery's weekly total revenue"
+   ],
+   "statements": [],
+   "options": [
+    "+$600",
+    "$0",
+    "-$1,200",
+    "+$1,200"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "3",
+   "stem": [
+    "Suppose the government sets a price ceiling below the equilibrium price of rice. Which of the following statements are correct?"
+   ],
+   "statements": [
+    "There'll be a shortage of rice.",
+    "the quantity supplied of rice falls",
+    "Some consumers cannot buy rice at the ceiling price."
+   ],
+   "options": [
+    "(1) & (2)",
+    "(1) and (3) only",
+    "(2) and (3) only",
+    "(1), (2) and (3) only"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "4",
+   "stem": [
+    "In 2024, a firm's labor cost rose by 5%. Consequently, the firm raised the price of its product. Which of the following will happen to the market for the product?"
+   ],
+   "statements": [],
+   "options": [
+    "The equilibrium quantity will fall.",
+    "The demand will fall.",
+    "The supply will rise.",
+    "The equilibrium quantity will rise."
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "5",
+   "stem": [
+    "Good X is a normal good. Which of the following would most likely lead to a rise in the demand for Good X?"
+   ],
+   "statements": [],
+   "options": [
+    "a fall in consumers' income",
+    "a rise in the price of a substitute for Good X",
+    "a rise in the price of Good X",
+    "a fall in the costs of producing Good X"
+   ],
+   "answer": "B"
+  }
+ ]
+}

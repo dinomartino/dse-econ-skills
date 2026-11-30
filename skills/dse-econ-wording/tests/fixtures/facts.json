@@ -1,0 +1,19 @@
+{
+ "note": "Short phrases that must be in the editor's house-style block (profile) or wording rules (polish) AND in SKILL.md. The export records whether the editor still has each; tests/test_alignment.py checks both sides.",
+ "profile": [
+  "Which of the following", "Never \"How ...?\" or \"Why ...?\" (0 of 725)", "下列哪項", "下列哪些", "________",
+  "(1) and (2) only", "(1), (2) and (3)", "只有 (1)、(2)", "(1)、(2) 及 (3)",
+  "median 13 words", "90% at most 22", "never over 45", "median 19 characters",
+  "Suppose", "假設", "Based on the above information", "根據以上資料",
+  "Good X", "Country A", "Mr Chan", "物品 X", "甲國", "陳先生",
+  "ceteris paribus", "**NOT**", "**LEAST**", "**INCORRECT**", "**INCONSISTENT**", "**CANNOT**", "EXCEPT",
+  "furthermore", "British spelling", "labour", "ascending order", "all of the above", "none of the above",
+  "10 000", "1 500 百萬元", "30 億元", "half-width space", "Active voice", "將會", "如果",
+  "give rise to", "bring about", "therefore", "lead to", "As a result"
+ ],
+ "polish": [
+  "Do not write new questions", "Keep the economics", "Keep every number", "10 000, never 10,000", "one for one",
+  "never swap a term for a synonym", "Never fill a missing language", "Leave a text that is already in the house style as it is",
+  "Return only the texts you changed"
+ ]
+}

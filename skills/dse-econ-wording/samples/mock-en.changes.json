@@ -1,0 +1,24 @@
+{"items": [
+ {"q": "q1", "answer": "D", "fields": [
+  {"id": "q1.stem1", "en": "Which of the following is **NOT** a function of money?", "zh": "", "why": {"en": "Question line as a direct question with \"?\"; the negative in bold capitals; no contraction.", "zh": "改為以問號結尾的直接問句；否定字眼以粗體大寫標示；不用縮寫。"}},
+  {"id": "q1.B", "en": "a store of value", "zh": "", "why": {"en": "Options as parallel noun phrases: lower case, no full stop.", "zh": "選項統一為名詞短語：小寫、不加句號。"}}
+ ]},
+ {"q": "q2", "answer": "B", "fields": [
+  {"id": "q2.stem1", "en": "A bakery sells 1 200 cakes a week at $30 each. It raises the price to $36 and then sells 1 000 cakes a week.\nWhat is the change in the bakery's weekly total revenue?", "zh": "", "why": {"en": "Short set-up sentences, then the question line ending \"?\"; no \"imagine a scenario\"; thousands with a space.", "zh": "先用短句交代情境，再以問號結尾的問句發問；刪去「試想情境」；千位以空格分隔。"}},
+  {"id": "q2.C", "en": "-$1 200", "zh": "", "why": {"en": "Thousands separated by a space.", "zh": "千位以空格分隔。"}},
+  {"id": "q2.D", "en": "+$1 200", "zh": "", "why": {"en": "Thousands separated by a space.", "zh": "千位以空格分隔。"}}
+ ]},
+ {"q": "q3", "answer": "D", "fields": [
+  {"id": "q3.s1", "en": "There will be a shortage of rice.", "zh": "", "why": {"en": "No contraction.", "zh": "不用縮寫。"}},
+  {"id": "q3.s2", "en": "The quantity supplied of rice falls.", "zh": "", "why": {"en": "Statements as parallel full sentences, each ending \".\".", "zh": "陳述統一為完整句子，並以句號結尾。"}},
+  {"id": "q3.A", "en": "(1) and (2) only", "zh": "", "why": {"en": "The usual form of a combination option.", "zh": "採用組合題選項的慣常寫法。"}},
+  {"id": "q3.D", "en": "(1), (2) and (3)", "zh": "", "why": {"en": "No \"only\" on the option with all the statements.", "zh": "包括全部陳述的選項不寫 only。"}}
+ ]},
+ {"q": "q4", "answer": "A", "fields": [
+  {"id": "q4.stem1", "en": "Suppose the labour cost of a firm rises by 5%. As a result, the firm raises the price of its product.\nWhich of the following will happen in the market for the product?", "zh": "", "why": {"en": "Set-up with \"Suppose\" in the present tense; \"As a result,\" for the effect; British spelling.", "zh": "以「Suppose」及現在式交代情境；以「As a result,」表示結果；英式拼寫。"}}
+ ]},
+ {"q": "q5", "answer": "B", "fields": [
+  {"id": "q5.A", "en": "a rise in the price of a substitute for Good X", "zh": "", "why": {"en": "The most likely cause first.", "zh": "最可能的原因放在首位。"}},
+  {"id": "q5.B", "en": "a fall in consumers' income", "zh": "", "why": {"en": "The most likely cause first.", "zh": "最可能的原因放在首位。"}}
+ ]}
+]}

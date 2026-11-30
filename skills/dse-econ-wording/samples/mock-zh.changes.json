@@ -1,0 +1,19 @@
+{"items": [
+ {"q": "q1", "answer": "A", "fields": [
+  {"id": "q1.stem1", "en": "", "zh": "若政府向香煙徵收從量稅，下列哪項正確？", "why": {"en": "Question line in the papers' form, \"若\" for the condition, full-width punctuation, Traditional characters.", "zh": "問句採用試卷的寫法，以「若」表示條件，使用全形標點及繁體字。"}},
+  {"id": "q1.A", "en": "", "zh": "香煙的價格會上升。", "why": {"en": "\"會\", not \"將會\"; ends with \"。\" like the other options.", "zh": "用「會」而非「將會」；與其他選項一樣以句號結尾。"}},
+  {"id": "q1.C", "en": "", "zh": "消費者盈餘增加。", "why": {"en": "The EDB term 消費者盈餘.", "zh": "採用教育局詞彙「消費者盈餘」。"}},
+  {"id": "q1.D", "en": "", "zh": "生產者盈餘增加。", "why": {"en": "The EDB term 生產者盈餘.", "zh": "採用教育局詞彙「生產者盈餘」。"}}
+ ]},
+ {"q": "q2", "answer": "D", "fields": [
+  {"id": "q2.s3", "en": "", "zh": "部分租客以上限租金也租不到單位。", "why": {"en": "Every statement ends with \"。\".", "zh": "每項陳述都以句號結尾。"}},
+  {"id": "q2.A", "en": "", "zh": "只有 (1)、(2)", "why": {"en": "Two statements are joined with 「、」, as in the papers.", "zh": "兩項陳述以「、」連接，與試卷一致。"}}
+ ]},
+ {"q": "q3", "answer": "B", "fields": [
+  {"id": "q3.stem1", "en": "", "zh": "甲國的名義本地生產總值為 4 000 百萬元，物價指數為 125。該國的實質本地生產總值是多少？", "why": {"en": "No \"$\" before 百萬元; thousands with a space; full-width \"？\".", "zh": "百萬元前不加「$」；千位以空格分隔；使用全形問號。"}},
+  {"id": "q3.A", "en": "", "zh": "3 125 百萬元", "why": {"en": "Number options in ascending order.", "zh": "數字選項由小至大排列。"}},
+  {"id": "q3.B", "en": "", "zh": "3 200 百萬元", "why": {"en": "Number options in ascending order.", "zh": "數字選項由小至大排列。"}},
+  {"id": "q3.C", "en": "", "zh": "4 000 百萬元", "why": {"en": "Number options in ascending order.", "zh": "數字選項由小至大排列。"}},
+  {"id": "q3.D", "en": "", "zh": "5 000 百萬元", "why": {"en": "Number options in ascending order.", "zh": "數字選項由小至大排列。"}}
+ ]}
+]}

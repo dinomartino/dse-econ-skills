@@ -34,10 +34,10 @@ what we rejected.
   editor's own `src/test/coverage/skill-scoped.json` (from its
   `scripts/emit-skill-scoped-coverage.py`) still matches this code exactly on the
   shared fields; it now also gets `scope` and `outside`.
-- **Open (maintainer):** a scope that ticks both Elective Parts counts both
-  (hours and key points of each), unlike the usual rule (one Elective Part, the
-  one with more marks); `elective.counted` then reads EL1. The editor does the
-  same; unchanged here until the maintainer decides.
+- **Decided (maintainer, 2026-12-03): "count both".** A scope that ticks both
+  Elective Parts counts both (hours and key points of each), unlike the usual
+  rule (one Elective Part, the one with more marks); `elective.counted` then
+  reads EL1. The editor does the same; no code change.
 - **Rejected:** a skill-only reading of `topicScope` (ranges like `A-E`, `-J`):
   a list is the editor's stored form only; this skill's spec stays text.
 

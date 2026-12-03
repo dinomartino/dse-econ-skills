@@ -3,6 +3,44 @@
 Why things are the way they are. Newest first: what was decided, why,
 what we rejected.
 
+## 2026-12-03 — A paper's topic scope, as the editor stores it
+
+- **Decided:** mirror the Econ Worksheet editor's paper topic scope (develop
+  `5acd80bc`, `src/model/topicScope.ts`, `src/coverage/report.ts`). A mapping, or
+  one paper in it, may carry `topicScope` (also read as a list under `scope`):
+  the editor's codes, `C` = whole topic, `C.ped` = key point. `read_topic_scope`,
+  `scope_key_points`, `scope_codes`, `scope_codes_text` and `topic_tally` port
+  `normalizeTopicScope`, `scopeKeyPoints`, `scopeFromKeyPoints`, `scopeCodesText`
+  and `topicTally`; `build_report(..., scope)` now also returns `scope` (key points
+  in guide order) and `outside` (places whose main pick, else first, is outside),
+  as the editor's report.
+- **Which scope wins:** `--scope` on the command line, then the mapping's
+  `topicScope`, then the papers' own (a set counts them together; one paper on
+  all topics makes it all, the editor's `unionScope`), then a text `scope` in the
+  mapping (this skill's spec), then `auto`. A text value of `topicScope` is read as
+  a `--scope` spec. Missing, `[]` or every topic = the usual rule (no `scope` in
+  the report). A code in the grammar this syllabus does not list is kept and
+  counts nothing (warning), as the editor keeps a later build's codes.
+- **Words:** the editor's `partsScope`, `scopeCounted`, `outsideScope` (EN + 中文)
+  replace this skill's own `scopeCustom` / `partsCustom`, also for a `--scope`
+  spec: the cover's Scope line is now the editor's (whole paper / whole set) and
+  the codes read as the editor prints them ("A–C, E (2/3)"), not the raw spec.
+  Section and topic tallies count only key points in scope; a topic wholly outside
+  shows tested of all its key points, never "0 / 0". Lesson hours print to one
+  decimal (a scope's hours add up fractions).
+- **Golden:** `editor-cases.json` has seven scoped cases (`topicScope`), and
+  `editor-golden.json` carries their reports and insights plus `scopes` (16 stored
+  scopes as the editor reads them: kept codes, key points, summary text). The
+  editor's own `src/test/coverage/skill-scoped.json` (from its
+  `scripts/emit-skill-scoped-coverage.py`) still matches this code exactly on the
+  shared fields; it now also gets `scope` and `outside`.
+- **Open (maintainer):** a scope that ticks both Elective Parts counts both
+  (hours and key points of each), unlike the usual rule (one Elective Part, the
+  one with more marks); `elective.counted` then reads EL1. The editor does the
+  same; unchanged here until the maintainer decides.
+- **Rejected:** a skill-only reading of `topicScope` (ranges like `A-E`, `-J`):
+  a list is the editor's stored form only; this skill's spec stays text.
+
 ## 2026-11-30 — One public repo for the skills; this skill public whole
 
 - **Decided:** the skill moved into `dinomartino/dse-econ-skills`
@@ -46,8 +84,8 @@ what we rejected.
 - **MD / HTML / chat summary** follow the same sections; the summary adds the
   at-a-glance sentences and the three largest gaps by lesson time.
 - **Different on purpose:** this skill's custom scopes keep their own words
-  (`scopeCustom`, `partsCustom` in the glance sentence) and skip the elective
-  note; A4 always (the editor follows the paper's size); no letter-spacing
+  (`scopeCustom`, `partsCustom` in the glance sentence; superseded 2026-12-03 by the
+  editor's topic-scope words) and skip the elective note; A4 always (the editor follows the paper's size); no letter-spacing
   on English capitals; packing can leave the last sheet with only the
   footnote, as the editor's rule would.
 - **Released 0.3.0** with the report language option, merged to `main` on the

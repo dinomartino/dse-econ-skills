@@ -41,6 +41,7 @@ CALLS = {
     "sectionCount": [["C", "Market and Price", 2, 6]], "glanceUntested": [["H, J"]],
     "glanceSkill": [["Apply", "55%"]], "gapsLead": [[1], [3]], "aboutHours": [["6.5"]], "checkLow": [["12%"]],
     "runningHead": [["Mock A"]], "sure": [["high"]],
+    "partsScope": [["A–E"]], "scopeCounted": [["C"]], "outsideScope": [["P2 Q1, Q3(b)(ii)"]],
 }
 FILE_TITLES = ["Mock A", "Mock 2026: P1/P2", "  ", '卷二 "模擬"?']
 
@@ -61,6 +62,12 @@ def same(test, want, got, path="report"):
         test.assertTrue(math.isclose(want, got, rel_tol=1e-9, abs_tol=1e-9), f"{path}: {want} != {got}")
     else:
         test.assertEqual(want, got, path)
+
+
+def case_report(case):
+    """The editor's report for a shared case, within the case's stored topic scope if it has one."""
+    return dsecov.build_report(case["results"], case["sent"], SYL, case.get("choice", "auto"),
+                               dsecov.scope_key_points(case.get("topicScope"), SYL))
 
 
 def editor_checkout():
@@ -126,8 +133,7 @@ class Scoring(unittest.TestCase):
         self.assertEqual({c["name"] for c in CASES}, set(GOLDEN["reports"]))
         for case in CASES:
             with self.subTest(case["name"]):
-                got = dsecov.build_report(case["results"], case["sent"], SYL, case.get("choice", "auto"))
-                same(self, GOLDEN["reports"][case["name"]], got, case["name"])
+                same(self, GOLDEN["reports"][case["name"]], case_report(case), case["name"])
 
     def test_whole_set_marks_are_added_as_printed(self):
         g = GOLDEN["reports"]
@@ -164,6 +170,53 @@ class Scoring(unittest.TestCase):
     def test_numbers_print_as_in_the_editor(self):
         self.assertEqual([dsecov.percent(x) for x in (0.634, 0.125, 0.005, None)], ["63%", "13%", "1%", "—"])
         self.assertEqual([dsecov.marks_text(x) for x in (2, 0.6667, 2.25, 0.05)], ["2", "0.7", "2.3", "0.1"])
+
+
+class TopicScope(unittest.TestCase):
+    """A paper's topic scope as the editor stores and reads it (src/model/topicScope.ts)."""
+
+    def test_stored_scopes_read_as_the_editor(self):
+        self.assertGreaterEqual(len(GOLDEN["scopes"]), 10)
+        for s in GOLDEN["scopes"]:
+            with self.subTest(repr(s["given"])):
+                kept = dsecov.read_topic_scope(s["given"], SYL)
+                self.assertEqual(kept, s["kept"])
+                kps = dsecov.scope_key_points(s["given"], SYL)
+                self.assertEqual(None if kps is None else sorted(kps), None if s["keyPoints"] is None else sorted(s["keyPoints"]))
+                text = None if kept is None else dsecov.scope_codes_text(kps, SYL, kept)
+                self.assertEqual(text, s["text"])
+                if kps:
+                    self.assertEqual(dsecov.read_topic_scope(dsecov.scope_codes(kps, SYL), SYL),
+                                     dsecov.scope_codes(set(s["keyPoints"]), SYL))
+
+    def test_scoped_cases_are_shared_with_the_editor(self):
+        scoped = [c for c in CASES if "topicScope" in c]
+        self.assertGreaterEqual(len(scoped), 5)
+        for case in scoped:
+            with self.subTest(case["name"]):
+                g = GOLDEN["reports"][case["name"]]
+                self.assertIn("scope", g)
+                self.assertIn("outside", g)
+                for t in g["topics"]:
+                    if not t["counted"]:   # a topic wholly outside the scope: its full count, never 0/0
+                        tally = dsecov.topic_tally(t)
+                        self.assertEqual(tally[1], len(t["keyPoints"]), t["code"])
+
+    def test_scoped_case_through_a_mapping(self):
+        """A mapping with the editor's stored scope gives the same report as the editor."""
+        case = next(c for c in CASES if c["name"] == "scope-topics")
+        m = {"topicScope": case["topicScope"], "papers": [{"name": "P", "questions": [
+            {"q": r["number"] + u["label"], "marks": u["marks"],
+             "picks": [{"code": p["code"], "weight": "main" if p["w"] == 2 else "also", "band": p["band"],
+                        "conf": p["conf"], "why": p["why"]} for p in u["picks"] if dsecov.lookup(SYL, p["code"])]}
+            for r in case["results"] for u in r["units"]
+            if any(dsecov.lookup(SYL, p["code"]) for p in u["picks"])]}]}
+        r = dsecov.coverage(m, SYL)
+        g = GOLDEN["reports"]["scope-topics"]
+        self.assertEqual(r["topics"], ["A", "B", "C", "D", "E"])
+        self.assertEqual(r["report"]["scope"], g["scope"])
+        self.assertEqual(r["report"]["outside"], g["outside"])
+        self.assertEqual(r["report"]["breadth"]["keyPoints"], g["breadth"]["keyPoints"])
 
 
 class Language(unittest.TestCase):
@@ -267,7 +320,7 @@ class Design(unittest.TestCase):
     def test_insights_match_the_editor(self):
         for case in CASES:
             with self.subTest(case["name"]):
-                f = dsecov.insights(dsecov.build_report(case["results"], case["sent"], SYL, case.get("choice", "auto")))
+                f = dsecov.insights(case_report(case))
                 line = lambda s: [s["topic"]["code"], s["hit"], s["of"], s["share"]]  # noqa: E731
                 got = {"sections": [line(s) for s in f["sections"]], "best": [line(s) for s in f["best"]],
                        "untested": [line(s) for s in f["untested"]], "skills": f["skills"], "topSkill": f["topSkill"],

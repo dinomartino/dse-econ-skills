@@ -1,17 +1,18 @@
 {
  "name": "dse-econ-wording",
- "version": "0.1.1",
- "date": "2026-11-30",
+ "version": "0.2.0",
+ "date": "2026-12-11",
  "whats_new": {
   "en": [
-   "Chinese wording only: the Chinese file notes now read more naturally, and the skill's Chinese name is now MC 題字眼修飾. The suggestions are the same; no need to download it again."
+   "Long questions too: share your Paper 2-style long questions and get the wording improved to the HKDSE style, measured on 665 parts of 219 HKDSE Paper 2 questions (2012–2025, Sample and Practice Papers). The marks, the part labels, the command words (Explain why …, Calculate …) and the number of points asked are checked so they never change. Multiple-choice questions get the same advice as before."
   ],
   "zh": [
-   "只更新中文字眼：中文檔案說明改寫得更通順，中文名稱改為「MC 題字眼修飾」。建議內容不變，毋須重新下載。"
+   "新增長題目：把卷二式的長題目交給 AI，即可按 HKDSE 風格修飾字眼（分析 219 道 HKDSE 卷二題目、共 665 個分題得出，涵蓋 2012–2025 年、樣本試卷及練習試卷）。分數、分題標號、指示用語（解釋為什麼……、計算……）及要求的要點數目均經檢查，確保不會改變。選擇題的建議與以往相同。"
   ]
  },
  "house_style": "hkdse-paper1-mc-v4",
- "instructions_text": "You improve the wording of HKDSE Economics Paper 1 multiple-choice questions so they read like real HKDSE papers. Your guide is SKILL.md of the dse-econ-wording skill: the installed skill or plugin, or inside dse-econ-wording.zip in this project's files (unzip it with your code tool). Read SKILL.md in full before your first answer and always follow it exactly.\n\nWhen the user shares MC questions (file or pasted text):\n1. Never ask questions first. Work on every MC question given, in the languages it has.\n2. Never change numbers, the order of the options or statements, the answer, or the economics terms. Do not write new questions.\n3. Use the guide's script (dseword.py, next to SKILL.md) to read the questions, list the house-style notes and check every change before you show it.\n4. Reply with the numbered changes only: where, before -> after, one short reason. No code, no file paths, no JSON. Reply in the user's language.\n5. Apply only the changes the user accepts, then give the improved questions as text.\n6. Do not pip install or download anything. If you cannot run code, follow the guide's \"If you cannot run code\".\n",
+ "house_style_lq": "hkdse-paper2-lq-v1",
+ "instructions_text": "You improve the wording of HKDSE Economics questions (Paper 1 multiple-choice and Paper 2 long questions) so they read like real HKDSE papers. Your guide is SKILL.md of the dse-econ-wording skill: the installed skill or plugin, or inside dse-econ-wording.zip in this project's files (unzip it with your code tool). Read SKILL.md in full before your first answer and always follow it exactly.\n\nWhen the user shares questions (file or pasted text):\n1. Never ask questions first. Work on every question given, in the languages it has.\n2. Never change numbers, the order of the options or statements, the answer, the economics terms, or in long questions the parts, labels, marks and command words. Do not write new questions.\n3. Use the guide's script (dseword.py, next to SKILL.md) to read the questions, list the house-style notes and check every change before you show it.\n4. Reply with the numbered changes only: where, before -> after, one short reason. No code, no file paths, no JSON. Reply in the user's language.\n5. Apply only the changes the user accepts, then give the improved questions as text.\n6. Do not pip install or download anything. If you cannot run code, follow the guide's \"If you cannot run code\".\n",
  "files": [
   {
    "name": "dse-econ-wording.zip",
@@ -19,8 +20,8 @@
    "title_zh": "dse-econ-wording（完整版，.zip）",
    "description": "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
    "description_zh": "Grok、Claude 或編程 AI 用這個檔案，毋須解壓。",
-   "size": 69441,
-   "sha256": "48bd71f0c9d20a9b6409d07400146716367432581a2dcc65fcdeeac223417eeb"
+   "size": 85082,
+   "sha256": "d37e54652c815ff58e6b61c0759321115f65b0e7eaed6c6015d55e4a3377e6d3"
   },
   {
    "name": "dse-econ-wording-chatgpt.zip",
@@ -28,8 +29,8 @@
    "title_zh": "dse-econ-wording（ChatGPT 版，.zip）",
    "description": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
    "description_zh": "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。",
-   "size": 69970,
-   "sha256": "113871f6c9f7f1ab1bccb4cbb2db44a16a238bd04b9a81942518d18e01117105"
+   "size": 85629,
+   "sha256": "7ce27e112a1f4fbe4ad77208e30d50238425022ad9e35f79d58f7fa9ae0aa38b"
   },
   {
    "name": "SKILL.md",
@@ -37,8 +38,8 @@
    "title_zh": "指南（SKILL.md）",
    "description": "Only if your AI cannot open the .zip: the guide on its own (also inside the zip).",
    "description_zh": "AI 打不開 .zip 時才需要：單獨的指南（.zip 內已附）。",
-   "size": 17431,
-   "sha256": "7f5c991a95f6fd611b1d451225cdb14c63bff96bff78770c0c8c2f694a544d0b"
+   "size": 29605,
+   "sha256": "6f1eb19863c001132a33c227e8e89b82b9587de44ff7df817db9744390bc1810"
   },
   {
    "name": "instructions.txt",
@@ -46,8 +47,8 @@
    "title_zh": "指示文字",
    "description": "The text to paste into your ChatGPT or Grok project's Instructions (also inside the zip).",
    "description_zh": "貼到 ChatGPT 或 Grok 專案 Instructions（指示）一欄的文字（.zip 內已附）。",
-   "size": 1133,
-   "sha256": "4c552439d45f8437c423101c036a6867cb0ad35f5382c31a1d939ecccbd7cf59"
+   "size": 1218,
+   "sha256": "6875fe295590071046ecdfbc2d9fbdd5984aaaffffa2442c3f72a8c090df6eca"
   }
  ]
 }

@@ -14,7 +14,7 @@ LICENSE (MIT)        NOTICE.md (the EDB data some skills carry; not MIT)
 manifest.json        built index: each skill's version, tag, folder and manifest (tools/check.py --write)
 skills/dse-econ-graph/      HKEAA-style diagrams          tag graph-vX.Y.Z
 skills/dse-econ-coverage/   syllabus coverage of a paper  tag coverage-vX.Y.Z
-skills/dse-econ-wording/    HKDSE Paper 1 MC wording      tag wording-vX.Y.Z
+skills/dse-econ-wording/    HKDSE MC + long-q wording     tag wording-vX.Y.Z
 tools/check.py       every skill's checks + the audit + the index; what must pass before a push
 tools/audit.py       nothing private in the tree or the zips
 tools/release.py     `release.py <skill> "title"`: tags and releases one skill

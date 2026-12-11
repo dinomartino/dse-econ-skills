@@ -1,0 +1,11 @@
+{"items": [
+ {"q": "q1", "answer": "", "fields": [
+  {"id": "q1.a", "en": "", "zh": "以一幅供需圖輔助，解釋該稅項會如何影響香煙的價格和交易量。", "why": {"en": "Full-width punctuation.", "zh": "使用全形標點。"}},
+  {"id": "q1.b", "en": "", "zh": "該稅項會否令消費者盈餘下降？解釋你的答案。", "why": {"en": "The EDB term 消費者盈餘; \"解釋你的答案。\" as in recent papers.", "zh": "採用教育局詞彙「消費者盈餘」；以「解釋你的答案。」作結，與近年試卷相同。"}},
+  {"id": "q1.c", "en": "", "zh": "寫出政府徵收該稅項的一個原因。", "why": {"en": "\"試述\" is not used in HKDSE Paper 2; \"寫出\" is.", "zh": "HKDSE 卷二不用「試述」，而用「寫出」。"}}
+ ]},
+ {"q": "q2", "answer": "", "fields": [
+  {"id": "q2.stem1", "en": "", "zh": "某麵包店每日以每個 $8 的價格出售 1 500 個麵包。", "why": {"en": "Thousands separated by a space.", "zh": "千位以空格分隔。"}},
+  {"id": "q2.b", "en": "", "zh": "根據你在 (a) 的答案，舉出三個該麵包店可能減價的原因。", "why": {"en": "Plainer wording.", "zh": "措辭較淺白。"}}
+ ]}
+]}

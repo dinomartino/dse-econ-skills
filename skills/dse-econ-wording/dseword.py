@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""dse-econ-wording: improve the wording of HKDSE Economics Paper 1 multiple-choice questions.
+"""dse-econ-wording: improve the wording of HKDSE Economics questions: Paper 1 multiple-choice
+and Paper 2 long questions.
 
 The AI rewords; this script does what code can check, the same way as the Econ Worksheet
 editor's "Improve wording": the HKDSE house-style check, the guards (numbers, order of the
 options and statements, the answer key), the EDB terms, and a before/after diff with reasons.
+Long questions (parts with labels and marks) get the skill's own check, measured on HKDSE Paper 2,
+and guards for their marks, part labels, command words and points asked.
 
   python dseword.py read paper.docx -o questions.json     questions out of a paper (.docx .txt .md .json; .pdf if pypdf/PyMuPDF)
   python dseword.py check questions.json                  house-style notes per question (what to improve)
@@ -11,7 +14,8 @@ options and statements, the answer key), the EDB terms, and a before/after diff 
   python dseword.py review questions.json changes.json    the guards + diff + style before/after, per change
   python dseword.py apply questions.json changes.json -o improved.json --md improved.md
 
-Stdlib only, Python 3.9+, offline. Data: house-style.json (generated from the editor) and
+Stdlib only, Python 3.9+, offline. Data: house-style.json (generated from the editor, and its "lq"
+section from the Paper 2 measurements) and
 edb-terms.json (the EDB glossary, see NOTICE.md), next to this file.
 """
 from __future__ import annotations
@@ -25,7 +29,7 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 HERE = Path(__file__).resolve().parent
 LETTERS = "ABCDEFGH"
@@ -234,6 +238,99 @@ def all_texts(q: dict, over: dict | None, side: str) -> list[str]:
             out.extend(table_lines(b["table"], side))
     out += [by[p["key"]][side] for p in q["parts"]]
     return [t for t in out if t]
+
+
+# ---------------------------------------------------------------- long questions: command words
+
+def lq_data() -> dict:
+    return style_data()["lq"]
+
+
+# An instruction may open with a lead-in clause ("With the aid of a diagram, explain …"); the command
+# word comes after it. The command ids are the measured ones (house-style.json lq.commands).
+LEAD_EN = re.compile(r"^(?:with the aid of|with reference to|in terms of|apart from|from the (?:viewpoint|perspective|point of view) of|"
+                     r"based on|without using|using|under|given|according to|for each of|in each of|briefly)\b[^,]*,\s*", re.I)
+CUE_EN = re.compile(r"^(?:briefly\s+)?explain(?:\s+your\s+answers?)?\s*\.?$", re.I)
+CMD_EN = [(c, re.compile(p, re.I)) for c, p in [
+    ("agree", r"(?:do you agree|explain whether you agree)\b"), ("explain_whether", r"(?:briefly )?explain whether\b"),
+    ("explain_how", r"(?:briefly )?explain how\b"), ("explain_why", r"(?:briefly )?explain why\b"),
+    ("explain_which", r"(?:briefly )?explain which\b"), ("explain", r"(?:briefly )?explain\b"),
+    ("calculate", r"(?:calculate|find|compute)\b"), ("indicate", r"indicate\b"), ("draw", r"(?:draw|construct|sketch)\b"),
+    ("state", r"state\b"), ("give", r"give\b"), ("discuss", r"discuss\b"), ("suggest", r"suggest\b"),
+    ("justify", r"(?:justify|defend)\b"), ("name", r"name\b"), ("list", r"list\b"), ("evaluate", r"evaluate\b"),
+    ("identify", r"identify\b"), ("describe", r"describe\b"), ("define", r"define\b")]]
+ASK_EN = re.compile(r"^(?:what|which|how|why|who|whose|when|where|is|are|was|were|will|would|can|could|should|does|do|did|has|have|had|may|might)\b", re.I)
+LEAD_ZH = re.compile(r"^(?:以[^，,。？]*輔助|以[^，,。？]*為依據|依據[^，,。？]*|參考[^，,。？]*|根據[^，,。？]*|從[^，,。？]*角度|"
+                     r"除了[^，,。？]*外|毋須[^，,。？]*|不(?:須|需)[^，,。？]*|就[^，,。？]*)[，,]\s*")
+CUE_ZH = re.compile(r"^(?:試加以?解釋|(?:簡單)?解釋你的答案)[。.]?$")
+CMD_ZH = [(c, re.compile(p)) for c, p in [
+    ("agree", r"你(?:是否)?同意"), ("explain_why", r"(?:簡單)?解釋(?:為什麼|為甚麼|為何)"),
+    ("explain_whether", r"(?:簡單)?解釋[^。？]*?(?:是否|會否|能否|可否)"), ("explain_how", r"(?:簡單)?解釋[^。？]*?如何"),
+    ("explain_which", r"(?:簡單)?解釋[^。？]*?哪"), ("explain", r"(?:簡單)?解釋"),
+    ("calculate", r"(?:計算|找出)"), ("indicate", r"在圖[^。？]*?標示"), ("draw", r"在圖[^。？]*?(?:畫出|繪畫|繪出)"),
+    ("name", r"寫出[^。？]*?名稱"), ("define", r"(?:寫出[^。？]*?定義|定義)"), ("state", r"寫出"), ("give", r"舉出"),
+    ("identify", r"指出"), ("discuss", r"(?:討論|提出正反論點)"), ("suggest", r"提出"), ("justify", r"(?:論證|為[^。？]*?辯護)"),
+    ("list", r"列出"), ("evaluate", r"評價"), ("describe", r"描述")]]
+QUOTED = re.compile(r"‘[^’]*’|“[^”]*”|「[^」]*」|(?<![A-Za-z])'[^'\n]{8,}'(?![A-Za-z])|\"[^\"\n]*\"")
+
+
+def _instructions(text: str, side: str) -> list[str]:
+    t = QUOTED.sub("[claim]", plain_of(text or "")).replace("\n", " ")
+    if side == "zh":
+        return [x.strip() for x in re.split(r"(?<=[。？！?])", t) if x.strip()]
+    return [x.strip() for x in re.split(r"(?<=[.?!])\s+", t) if x.strip()]
+
+
+def commands_of(text: str, side: str, fine: bool = False) -> list[str]:
+    """The command of each instruction in a text, in order ("diagram_explain", "question_explain", "calculate" …).
+    "? Explain your answer." after a question makes it "question_explain"; after another command it adds nothing.
+    fine: a diagram-aided explanation keeps its kind ("diagram_explain/explain_why"), for the guard."""
+    out: list[str] = []
+    for sent in _instructions(text, side):
+        core, aided = re.sub(r"^\[claim\][\s.。]*", "", sent), False
+        if side == "zh":
+            core = re.sub(r"^[（(]([^）)]*)[）)]\s*", r"\1", core)
+            core = re.sub(r"^試(?!加)", "", core)  # 試解釋… / 試以圖解釋…: older papers
+        if side == "zh" and re.match(r"^以[^，,。？]*圖解釋", core):  # 以圖解釋… = 以圖輔助，解釋…
+            core, aided = core[core.index("圖解釋") + 1:], True
+        for _ in range(3):
+            m = (LEAD_ZH if side == "zh" else LEAD_EN).match(core)
+            if not m:
+                break
+            aided = aided or bool(re.search(r"輔助" if side == "zh" else r"^with the aid of|^using", m.group(0), re.I))
+            core = core[m.end():]
+        if (CUE_ZH if side == "zh" else CUE_EN).match(core):
+            if out and out[-1] == "question":
+                out[-1] = "question_explain"
+            continue
+        found = next((c for c, rx in (CMD_ZH if side == "zh" else CMD_EN) if rx.match(core)), None)
+        if found is None and side == "zh":  # 「在圖 N 以 X 標示…」: the command word is not first
+            found = next((c for c, rx in CMD_ZH if c in ("indicate", "draw") and rx.search(core)), None)
+        if found and found.startswith("explain") and aided:
+            found = f"diagram_explain/{found}" if fine else "diagram_explain"
+        if found is None and re.search(r"[?？]\s*$", core) and (side == "zh" or ASK_EN.match(core)):
+            found = "question"
+        if found:
+            out.append(found)
+    return out
+
+
+def command_name(command: str, lang: str) -> str:
+    """A command as a teacher reads it; "diagram_explain/explain_why" → "With the aid of a diagram, explain why …"."""
+    if "/" not in command:
+        return CMD_NAMES[lang][command]
+    sub = CMD_NAMES[lang][command.split("/")[1]]
+    return "With the aid of a diagram, " + sub[0].lower() + sub[1:] if lang == "en" else "以圖輔助，" + sub
+
+
+def count_words(text: str, side: str) -> list[str]:
+    """The number of points a part asks for: ONE / TWO / THREE (any case), 一項 / 兩個 …"""
+    if side == "zh":
+        return re.findall(r"[一兩二三四](?=[項個種點])", plain_of(text or ""))
+    return [w.lower() for w in re.findall(r"\b(one|two|three|four)\b", plain_of(text or ""), re.I)]
+
+
+POINTS = {"one": 1, "two": 2, "three": 3, "four": 4}
 
 
 # ---------------------------------------------------------------- house-style check (port of the editor's checkDseStyle)
@@ -538,7 +635,79 @@ def check_lq(q: dict, over: dict | None = None) -> list[dict]:
         found.append({"id": "lq.marksTotal", "params": {"total": q["marks"], "sum": sum(p["marks"] for p in leaves)}})
     if q["parts"] and not _labels_in_order([p["label"] for p in q["parts"]]):
         found.append({"id": "lq.labelOrder", "params": {"labels": " ".join(show_label(p["label"]) for p in q["parts"])}})
+    found += _command_findings(q, over)
+    texts = {s: "\n".join(all_texts(q, over, s)) for s in q["sides"]}
+    data_lq = lq_data()
+    for side, text in texts.items():
+        flat = plain_of(text)
+        hit = next((w for w in data_lq["neverEn"] if re.search(rf"\b{re.escape(w)}\b", flat, re.I | re.A)), None) if side == "en" \
+            else next((w for w in data_lq["neverZh"] if w in flat), None)
+        if hit:
+            found.append({"id": "lq.never", "params": {"side": side, "example": hit}})
+            break
+    for side, text in texts.items():
+        m = re.search(r"\?\s*(Explain\s*\.)", plain_of(text)) if side == "en" else re.search(r"試加以?解釋", plain_of(text))
+        if m:
+            found.append({"id": "lq.explainCue", "params": {"side": side, "example": m.group(1) if side == "en" else m.group(0),
+                                                             "paper": "Explain your answer." if side == "en" else "解釋你的答案"}})
+            break
+    for side, text in texts.items():
+        if re.search(r"“[^”\n]{8,}”|\"[^\"\n]{8,}\"" if side == "en" else r"“[^”\n]+”|\"[^\"\n]+\"", plain_of(text)):
+            found.append({"id": "lq.quotes", "params": {"side": side, "quotes": side}})
+            break
     return found
+
+
+def _stem_texts(q: dict, over: dict | None, side: str) -> list[str]:
+    over = over or {}
+    return [over.get(f["key"], f["text"])[side] for f in q["fields"] if f["kind"] == "stem"]
+
+
+def part_command(q: dict, part: dict | None, over: dict | None, side: str):
+    """The command a leaf part carries out: its own first instruction, else its parent part's, else the stem's last."""
+    over = over or {}
+    if part is not None:
+        own = commands_of(over.get(part["key"], part["text"])[side], side)
+        if own:
+            return own[0]
+        parent = next((p for p in q["parts"] if "(" in part["label"] and p["label"] == part["label"][:1]), None)
+        if parent:
+            up = commands_of(over.get(parent["key"], parent["text"])[side], side)
+            if up:
+                return up[0]
+    stem = [c for t in _stem_texts(q, over, side) for c in commands_of(t, side)]
+    return stem[-1] if stem else None
+
+
+ZH_POINTS = {"一": 1, "兩": 2, "二": 2, "三": 3, "四": 4}
+
+
+def _command_findings(q: dict, over: dict | None) -> list[dict]:
+    """Each leaf part (or a question with no parts): an instruction, marks in the measured band of its command,
+    at least a mark per point asked."""
+    out, cmds = [], lq_data()["commands"]
+    leaves = [(p, p["marks"], show_label(p["label"])) for p in leaf_parts(q)] or [(None, q["marks"], "—")]
+    side_of_q = "en" if "en" in q["sides"] else (q["sides"][0] if q["sides"] else "en")
+    nocmd, bands, points = [], [], []
+    for part, marks, label in leaves:
+        side = side_of_q if part is None or part["text"][side_of_q].strip() else next((s for s in q["sides"] if part["text"][s].strip()), side_of_q)
+        c = part_command(q, part, over, side)
+        if c is None:
+            nocmd.append(label)
+            continue
+        info = cmds.get(c)
+        if marks is not None and info and max(info["n"]) >= 10 and not info["range"][0] <= marks <= info["range"][1]:
+            bands.append({"label": label, "command": c, "marks": marks, "low": info["range"][0], "high": info["range"][1],
+                          "median": info["median"] if info["median"] % 1 else int(info["median"])})
+        text = (over or {}).get(part["key"], part["text"])[side] if part else " ".join(_stem_texts(q, over, side))
+        n = sum(POINTS[w] for w in count_words(text, "en")) if side == "en" else sum(ZH_POINTS[w] for w in count_words(text, "zh"))
+        if marks is not None and n > marks:
+            points.append({"label": label, "points": n, "marks": marks})
+    if nocmd:
+        out.append({"id": "lq.noCommand", "params": {"label": " ".join(nocmd)}})
+    out += [{"id": "lq.commandMarks", "params": b} for b in bands[:1]]
+    out += [{"id": "lq.countMarks", "params": x} for x in points[:1]]
+    return out
 
 
 def findings(q: dict, over: dict | None = None) -> list[dict]:
@@ -558,6 +727,7 @@ OWN_WORDS = {
         "label": "A label the paper prints (“{label}”) was dropped from the new text.",
         "sideAdded": "The {side} was left out: this text had no {side} to reword.",
         "unknownField": "No such text in the question: {id}.",
+        "commandAdded": "The instruction now reads “{command}”: check that it asks what the old one asked (and fits the marks).",
         "sameText": "No change.",
         "blockedNumbers": "Not offered: the numbers changed ({detail}).",
         "blockedOrder": "Not offered: the options or statements read as moved.",
@@ -565,6 +735,8 @@ OWN_WORDS = {
         "blockedMarks": "Not offered: the marks changed ({detail}).",
         "blockedLabels": "Not offered: the part labels changed ({detail}).",
         "blockedTerms": "Not offered: an EDB term is gone ({detail}). Keep the economics terms as written.",
+        "blockedCommand": "Not offered: the command word changed ({detail}); it sets what the answer must do and the marks.",
+        "blockedCount": "Not offered: the number of points asked changed ({detail}).",
     },
     "zh": {
         "termLost": "{side}少了一個教育局詞彙：「{term}」。請保留原有的經濟學用語（除非原文是筆誤）。",
@@ -574,6 +746,7 @@ OWN_WORDS = {
         "label": "新文字刪去了試卷印出的標號（「{label}」）。",
         "sideAdded": "沒有採用{side}：此段原文沒有{side}。",
         "unknownField": "題目中沒有此段文字：{id}。",
+        "commandAdded": "指示現為「{command}」：請確認它與原來的要求相同（並與分數相符）。",
         "sameText": "沒有改動。",
         "blockedNumbers": "不建議採用：數字改變了（{detail}）。",
         "blockedOrder": "不建議採用：選項或陳述的次序似乎改變了。",
@@ -581,7 +754,25 @@ OWN_WORDS = {
         "blockedMarks": "不建議採用：分數改變了（{detail}）。",
         "blockedLabels": "不建議採用：分題標號改變了（{detail}）。",
         "blockedTerms": "不建議採用：少了教育局詞彙（{detail}）。請保留原有的經濟學用語。",
+        "blockedCommand": "不建議採用：指示用語改變了（{detail}）；它決定答案要做甚麼及分數。",
+        "blockedCount": "不建議採用：要求的要點數目改變了（{detail}）。",
     },
+}
+# The measured command words (house-style.json lq.commands), as a teacher reads them.
+CMD_NAMES = {
+    "en": {"question_explain": "a question + “Explain your answer.”", "explain_whether": "Explain whether …", "question": "a question",
+           "explain": "Explain …", "calculate": "Calculate …", "diagram_explain": "With the aid of a diagram, explain …",
+           "indicate": "Indicate … in Figure N", "state": "State …", "explain_how": "Explain how …", "give": "Give …",
+           "discuss": "Discuss …", "suggest": "Suggest …", "explain_why": "Explain why …", "justify": "Justify …",
+           "explain_which": "Explain which …", "name": "Name …", "list": "List …", "agree": "Do you agree?",
+           "evaluate": "Evaluate …", "draw": "Draw … in Figure N", "identify": "Identify …", "describe": "Describe …",
+           "define": "Define …"},
+    "zh": {"question_explain": "問句＋「解釋你的答案。」", "explain_whether": "解釋…是否／會否…", "question": "問句",
+           "explain": "解釋…", "calculate": "計算…", "diagram_explain": "以圖輔助，解釋…", "indicate": "在圖 N 標示…",
+           "state": "寫出…", "explain_how": "解釋…如何…", "give": "舉出…", "discuss": "討論…", "suggest": "提出…",
+           "explain_why": "解釋為什麼…", "justify": "論證…", "explain_which": "解釋哪…", "name": "寫出…名稱", "list": "列出…",
+           "agree": "你同意嗎？", "evaluate": "評價…", "draw": "在圖 N 畫出…", "identify": "指出…", "describe": "描述…",
+           "define": "寫出…的定義"},
 }
 # The skill's long-question findings (HKDSE Paper 2, measured by the skill, not the editor's).
 LQ_WORDS = {
@@ -589,11 +780,23 @@ LQ_WORDS = {
         "marksMissing": "Give the marks of every part, as HKDSE papers do: “(3 marks)”, “(1 mark)” (missing: {label}).",
         "marksTotal": "The marks of the parts add up to {sum}, not the {total} printed for the question.",
         "labelOrder": "The parts should run (a), (b), (c) … and (i), (ii) … under a part, nothing skipped ({labels}).",
+        "noCommand": "Part {label} has no instruction (Explain …, Calculate …, a question): every HKDSE part has one.",
+        "commandMarks": "Part {label}: HKDSE parts that ask “{command}” carry {low}–{high} marks (usually {median}); this one has {marks}.",
+        "countMarks": "Part {label} asks for {points} points but carries only {marks}: HKDSE papers give at least 1 mark a point (about 2).",
+        "never": "“{example}” does not appear in HKDSE Paper 2 ({side}); use the paper's words: Explain …, Explain whether …, Discuss …, Evaluate ….",
+        "explainCue": "Recent HKDSE papers end a question with “{paper}”, not “{example}”.",
+        "quotes": "HKDSE papers put a quoted claim in {quotes} ({side}).",
     },
     "zh": {
         "marksMissing": "請如 HKDSE 試卷般列出每個分題的分數：「(3分)」（缺少：{label}）。",
         "marksTotal": "各分題分數合共 {sum} 分，與題目印出的 {total} 分不符。",
         "labelOrder": "分題應順序排列：(a)、(b)、(c)……，分題之下為 (i)、(ii)……，不可跳號（{labels}）。",
+        "noCommand": "分題 {label} 沒有指示（解釋…、計算…、問句）：HKDSE 每個分題都有。",
+        "commandMarks": "分題 {label}：HKDSE 要求「{command}」的分題佔 {low}–{high} 分（一般 {median} 分）；此分題佔 {marks} 分。",
+        "countMarks": "分題 {label} 要求 {points} 個要點，但只佔 {marks} 分：HKDSE 每個要點最少 1 分（約 2 分）。",
+        "never": "HKDSE 卷二不用「{example}」（{side}）；請用試卷的字眼：解釋…、解釋…是否…、討論…、評價…。",
+        "explainCue": "近年 HKDSE 試卷問句後寫「{paper}」，而非「{example}」。",
+        "quotes": "HKDSE 試卷以 {quotes} 標示引述的論述（{side}）。",
     },
 }
 UI = {
@@ -630,9 +833,15 @@ def finding_text(f: dict, lang: str) -> str:
     p = dict(f.get("params") or {})
     if "side" in p:
         p["side"] = side_word(p["side"], lang)
+    if "commands" in p:
+        p["command"] = ", ".join(CMD_NAMES[lang][c] for c in p["commands"])
     if f["id"].startswith("style."):
         return fill(style_data()["words"][lang][_word_key(f["id"])], **p)
     if f["id"].startswith("lq."):
+        if "command" in p:
+            p["command"] = CMD_NAMES[lang][p["command"]]
+        if "quotes" in p:
+            p["quotes"] = "‘…’" if p["quotes"] == "en" else "「…」"
         return fill(LQ_WORDS[lang][f["id"].split(".", 1)[1]], **p)
     return fill(OWN_WORDS[lang][f["id"].split(".", 1)[1]], **p)
 
@@ -1112,7 +1321,8 @@ def _multiset_moved(before: list[str], after: list[str]) -> str:
 
 def lq_guards(change: dict, sides) -> None:
     """A long question's guards, before the numbers guard: the marks printed in the text, the part labels
-    it names ("in (a)", "(b)(i)") and its EDB terms never change. Sets change["blocked"]."""
+    it names ("in (a)", "(b)(i)"), the command words (Explain why …, Calculate …), the number of points
+    asked (ONE, TWO …) and its EDB terms never change. Sets change["blocked"]."""
     for side in sides:
         b, a = plain(change["before"][side]), plain(change["after"][side])
         form = lambda m: fold_width(re.sub(r"\s+", " ", m.group(0))).replace("( ", "(").replace(" )", ")")
@@ -1123,6 +1333,17 @@ def lq_guards(change: dict, sides) -> None:
         moved = _multiset_moved([f"({m.group(1)})" for m in PART_REF.finditer(b)], [f"({m.group(1)})" for m in PART_REF.finditer(a)])
         if moved:
             change["blocked"] = {"reason": "labels", "detail": moved}
+            return
+        cb, ca = commands_of(b, side, fine=True), commands_of(a, side, fine=True)
+        if not cb and ca:  # no command the papers use before ("To what extent …"): the teacher checks the new one
+            change["notes"].append({"id": "own.commandAdded", "params": {"commands": [c.split("/")[0] for c in ca]}})
+        elif cb != ca:
+            name = lambda cs: ", ".join(command_name(c, side) for c in cs) or "—"
+            change["blocked"] = {"reason": "command", "detail": f"{name(cb)} → {name(ca)}"}
+            return
+        nb, na = sorted(count_words(b, side)), sorted(count_words(a, side))
+        if nb != na:
+            change["blocked"] = {"reason": "count", "detail": f"{' '.join(nb) or '—'} → {' '.join(na) or '—'}"}
             return
     for side in sides:
         lost = lost_terms(change["before"][side], change["after"][side], side)
@@ -1176,7 +1397,7 @@ def block_text(c: dict, lang: str) -> str:
         return fill(OWN_WORDS[lang]["blockedNumbers"], detail=b["detail"])
     if b["reason"] == "order":
         return OWN_WORDS[lang]["blockedOrder"]
-    if b["reason"] in ("marks", "labels", "terms"):
+    if b["reason"] in ("marks", "labels", "terms", "command", "count"):
         return fill(OWN_WORDS[lang]["blocked" + b["reason"].capitalize()], detail=b["detail"])
     return fill(OWN_WORDS[lang]["blockedKey"], detail=b["detail"])
 
@@ -1391,8 +1612,9 @@ def _lq_part_lines(q: dict, side: str) -> list[str]:
         label = p["label"]
         nested = "(" in label and label[:1] in labels
         shown = label[label.index("("):] if nested else show_label(label)
-        text = " ".join(x for x in [shown, p["text"][side].replace("\n", " "),
-                                     marks_text(p["marks"], side) if p["marks"] is not None else ""] if x)
+        text = " ".join(x for x in [shown, p["text"][side].replace("\n", " ")] if x)
+        if p["marks"] is not None:
+            text += ("" if side == "zh" else " ") + marks_text(p["marks"], side)
         out.append(("      " if nested else "   ") + text)
     if q["parts"] and q["marks"] is not None:
         out.append(f"   {marks_text(q['marks'], side)}")

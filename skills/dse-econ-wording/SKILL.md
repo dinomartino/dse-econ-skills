@@ -1,32 +1,35 @@
 ---
 name: dse-econ-wording
-description: Improve the wording of a teacher's HKDSE Economics Paper 1 multiple-choice questions so they read like real HKDSE papers (the HKEAA house style, measured on 725 HKDSE Paper 1 questions), in English and/or Traditional Chinese. Suggests one change at a time with its reason; a script checks every suggestion so numbers, the order of options and statements, the answer key and the economics terms never change, and gives a before/after diff, house-style notes and the EDB glossary terms. Use whenever someone shares DSE Economics MC questions (a worksheet, test, mock, Word file, PDF or pasted text) and asks to improve, polish, proofread or tidy them, to "make it sound like DSE", or whether they follow the HKDSE style. Not for writing new questions or for long questions.
+description: Improve the wording of a teacher's HKDSE Economics questions so they read like real HKDSE papers, in English and/or Traditional Chinese - Paper 1 multiple-choice questions (house style measured on 725 HKDSE Paper 1 questions) and Paper 2 long questions (measured on 665 parts of 219 HKDSE Paper 2 questions). Suggests one change at a time with its reason; a script checks every suggestion so numbers, the order of options and statements, the answer key, marks, part labels, command words and the economics terms never change, and gives a before/after diff, house-style notes and the EDB glossary terms. Use whenever someone shares DSE Economics MC or long / structured questions (a worksheet, test, mock, Word file, PDF or pasted text) and asks to improve, polish, proofread or tidy them, to "make it sound like DSE", or whether they follow the HKDSE style. Not for writing new questions or marking schemes.
 ---
 
-# DSE Economics MC wording · DSE 經濟選擇題措辭
+# DSE Economics wording · DSE 經濟科題目措辭
 
-Make a teacher's own multiple-choice questions read like HKDSE Economics
-Paper 1. You reword; the script `dseword.py` (next to this file, with
-`house-style.json` and `edb-terms.json`) checks what code can check: the
-house-style rules, the guards (numbers, order, the key), the EDB terms,
-and a before/after diff. The rules are those of the Econ Worksheet
-editor's "Improve wording", so a question gets the same advice here as in
-the editor.
+Make a teacher's own questions read like HKDSE Economics: multiple-choice
+questions like Paper 1, long questions like Paper 2. You reword; the script
+`dseword.py` (next to this file, with `house-style.json` and
+`edb-terms.json`) checks what code can check: the house-style rules, the
+guards (numbers, order, the key; for long questions also marks, part
+labels and command words), the EDB terms, and a before/after diff. The MC
+rules are those of the Econ Worksheet editor's "Improve wording", so an MC
+question gets the same advice here as in the editor. The long-question
+rules are this skill's own, measured on HKDSE Paper 2 (see "Long
+questions").
 
 ## What you give the user
 
 Users are teachers (sometimes students) in a chat. They do not code.
 
-1. **Never ask before the first answer.** Work on every multiple-choice
-   question you are given (or the ones the user names). Long questions,
-   answers and marking schemes are left alone: say so in one line if the
-   paper has them.
+1. **Never ask before the first answer.** Work on every question you are
+   given, multiple-choice and long (or the ones the user names). Answers
+   and marking schemes are left alone: say so in one line if the paper
+   has them.
 2. **Language.** Reply in the language the user writes in (English or
    Chinese), else the paper's. Reword each question only in the languages
    it has: an English question stays English, a 中文 question stays 中文,
    a bilingual one has both sides changed together.
 3. **Reply with the suggestions**, numbered, one change per item: where
-   (Question 3 · Option B), before → after, and the reason in one short
+   (Question 3 · Option B; Question 7 · Part (b)(i)), before → after, and the reason in one short
    sentence. Then a one-line summary ("7 changes in 4 questions; HKDSE
    style notes 13 → 5"). Mention each change the script did not offer and
    why, in one line (it stays out of the improved paper). Mention
@@ -56,7 +59,9 @@ Never `pip install` or download anything.
    Reads .docx (bold kept as `**…**`, Word's automatic numbering written
    out, tables as rows), .txt, .md, .html and .json; .pdf only where
    PyMuPDF or pypdf is installed. It finds numbered questions, statements
-   (1)–(9), options A–D and "Answer: C" / 「答案：C」 lines. **Check the
+   (1)–(9), options A–D and "Answer: C" / 「答案：C」 lines; a question
+   with no options but parts (a), (b)(i), (ii) and marks "(3 marks)" /
+   「(3分)」 is read as a long question. **Check the
    result against the paper.** If questions are missing or merged, the
    paper was pasted into the chat, it is a scan, or it has both languages,
    write `questions.json` yourself (format below). With no answer key in
@@ -66,7 +71,8 @@ Never `pip install` or download anything.
    house-style notes per question (`--lang en|zh` for their language).
    `python dseword.py terms questions.json` lists the EDB terms in each
    question: keep them as written.
-3. **Write your changes** by "Rewording" and "The house style" below, in
+3. **Write your changes** by "Rewording" and "The house style" below (for
+   long questions also "Long questions"), in
    `changes.json` (format below). Change only what the house style or
    plain grammar asks for; many texts need nothing.
 4. **Check them.** `python dseword.py review questions.json changes.json`
@@ -104,10 +110,28 @@ bilingual text is `{"en": …, "zh": …}`. Markup: `**bold**`, `________`
 for a blank, `P_{1}` / `x^{2}` for sub- and superscripts. Never put the
 question number, option letters or statement numbers in the texts.
 
+A long question has `parts` instead of `options`: each part has its
+`label`, its `text` and its `marks` (a part that only leads into (i), (ii)
+has no marks). Sub-parts may be nested or written flat (`"label": "b(i)"`).
+`marks` on the question is its printed total, or the marks of a question
+with no parts. Never put labels or marks in the texts.
+
+```json
+{"q": "7",
+ "stem": ["Suppose Country A sets a minimum wage of $50 an hour."],
+ "parts": [
+  {"label": "a", "text": "With the aid of a diagram, explain how the minimum wage affects the quantity of labour employed.", "marks": 4},
+  {"label": "b", "text": "Refer to your answer in (a).", "parts": [
+    {"label": "i", "text": "Will the total wage income of workers rise? Explain your answer.", "marks": 2},
+    {"label": "ii", "text": "Give ONE reason why the government may set a minimum wage.", "marks": 2}]}]}
+```
+
 ### changes.json
 
 The editor's reply format. Text ids: `q3.stem1`, `q3.stem2` (stem
-paragraphs), `q3.s1` (statement (1)), `q3.A` (option A).
+paragraphs), `q3.s1` (statement (1)), `q3.A` (option A); in a long
+question `q7.a` (part (a)), `q7.b(i)` (part (b)(i)). A long question has
+no answer: leave `answer` as `""`.
 
 ```json
 {"items": [
@@ -155,6 +179,13 @@ The rules the editor gives its AI. The script checks those marked ✔.
 9. Tables are context only: never return them.
 10. One short reason per change, in English and 中文 ("Question line as a
     direct question." / 「改為直接問句。」).
+11. **Long questions:** keep every part, in its order, with its label and
+    its marks ✔; keep the part labels a text names ("Refer to your answer
+    in (a)") ✔; keep the command word ✔ ("Explain why …" stays "Explain
+    why …", "Calculate" stays "Calculate", a question plus "Explain your
+    answer." stays a question plus a cue) and the number of points asked
+    ✔ (ONE, TWO, THREE; 一項、兩個). The command and the count set what the
+    answer must do and its marks: changing them writes a new question.
 
 ## The house style
 
@@ -281,6 +312,136 @@ the full set. 中文 joins two statements with 「、」, not 「及」.
 - Comparisons: "higher / more … than", not "compared with". 中文 「較……」,
   「更……」, 「高於／低於」.
 
+## Long questions (Paper 2) · 長題目（卷二）
+
+The HKDSE Economics Paper 2 style, measured on 16 papers (the Sample and
+Practice Papers, 2012–2025), English and 中文: 219 questions, 665 parts
+that carry marks. Counts are of those parts. The 2016 paper was read
+from a retyped copy, so its marks are not counted; no 2026 Paper 2 was
+measured. As for MC: a style guide only, take no wording, scene or
+numbers from past papers, and where the papers changed follow the recent
+ones.
+
+### L1. The paper and the marks
+
+- Section A: short questions of 3–12 marks (mostly 4–6), 1–4 parts each
+  (two is the most common; 34% have one part). Section B: longer
+  questions of 9–22 marks (mostly 13–17), 3–5 parts, (i) (ii) under a
+  part in about half. Since 2019 the last Section B question is a
+  data-based question (22–30 marks). Section C, when a paper has one: an
+  elective of 16 marks, 4–9 short parts round a figure.
+- The marks stand after each part: "(3 marks)", "(1 mark)"; 中文
+  「(3分)」. A part that only leads into (i), (ii) has no marks of its own.
+- Parts are short: 2 marks is the most common (222 parts), then 3 (157)
+  and 4 (129); 87% carry 4 marks or fewer. About 2 marks for each point
+  asked: "ONE …" → 2 marks, "TWO …" → 4 marks. A calculation 1–4,
+  "Indicate … in Figure N" 1–2, a diagram with an explanation 4–8, the
+  data-based essay 13–14.
+- Order: lighter parts first; the last part carries the most marks in
+  60% of questions. A question opens with a question, a calculation or a
+  question plus "Explain your answer."; it ends with a question plus
+  "Explain your answer.", a calculation, "Suggest …" or "Explain how …".
+
+### L2. The stem
+
+- Section A: 41% have no stem (the parts carry everything); otherwise a
+  short text, a table or a figure: median 34 words, 90% at most 53
+  (中文 40 / 79 characters), one sentence (at most three). Section B:
+  median 37 words.
+- The same habits as MC: present tense, "Suppose …" / 「假設……」 for a
+  change (55 parts), generic names (Country A, Firm X, Mr Chan; 甲國、
+  陳先生) or a Hong Kong setting (47% of Section B stems). A table or
+  figure has a lead-in: "The table below shows …" / 「下表顯示……」.
+- The data-based question: 4–6 sources (Source A–F: tables, charts and
+  short texts, 224–380 words; 中文 330–474 characters), short
+  source-based parts first ("Refer to Source B." / 「參考資料 B。」,
+  2–4 marks), then a 13–14 mark essay comparing two strategies set out
+  in a small table: "With reference to the above sources and your own
+  knowledge in Economics, discuss …" / 「參考以上各項資料並就你對經濟學的
+  認識，討論……」.
+
+### L3. Command words and their marks
+
+Each part has one instruction, at its start (after a lead-in such as
+"With the aid of a diagram," or "In terms of efficiency,"). The usual
+marks are the median; the range is what the papers gave.
+
+| Command | 中文 | Parts | Marks: usual (range) |
+|---|---|---|---|
+| a question + "Explain your answer." | 「……？解釋你的答案。」 | 82 | 3 (2–8) |
+| Explain whether … | 解釋……是否／會否…… | 72 | 3 (2–5) |
+| a question (What …? Which …? How would …?) | ……是什麼／哪……／如何……？ | 63 | 2 (1–8) |
+| Explain … / Explain ONE … | 解釋…… | 60 | 3 (2–9) |
+| Calculate … Show your workings. | 計算……。列示你的計算。 | 51 | 2 (1–4) |
+| With the aid of a diagram / Figure N, explain … | 以一幅供需圖輔助／以圖 N 輔助，解釋…… | 46 | 5 (2–10) |
+| Indicate … as X in Figure N. | 在圖 N 以 X 標示…… | 37 | 2 (1–5) |
+| State … | 寫出…… | 35 | 2 (1–6) |
+| Explain how … | 解釋……會如何…… | 29 | 3 (2–5) |
+| Give ONE / TWO … | 舉出…… | 28 | 3 (1–6) |
+| Discuss … | 討論…… | 27 | 5 (2–14) |
+| Suggest ONE … | 提出…… | 27 | 2 (1–6) |
+| Explain why … | 解釋為什麼…… | 25 | 2 (1–4) |
+| Justify / Defend … | 論證……／為……辯護 | 13 | 3 (2–6) |
+| Explain which … | 解釋哪…… | 10 | 3 (2–5) |
+| Name … | 寫出……名稱 | 10 | 3 (1–4) |
+
+Rare (under 10 parts): List … 8, "Do you agree …?" 7, Evaluate … in
+terms of … 7, Draw … in Figure N 6, Identify … 6, Describe … 5, Define … 4.
+Never used (0 of 665): outline, examine, assess, comment on, to what
+extent, elaborate, critically, in detail, ceteris paribus; 中文 闡述、
+評述、簡述、試述、何謂. "Analyse" / 「分析」 only twice.
+
+### L4. Set phrasings
+
+- **"Explain your answer."** / **「解釋你的答案。」** after a question: the
+  form of recent papers (none of the bare "? Explain." in 2023 and 2025);
+  older papers wrote "? Explain." / 「試加解釋。」 「試加以解釋。」.
+  "Briefly explain your answer." / 「簡單解釋你的答案。」 after "Suggest …".
+- **"With the aid of a diagram,"** / **「以一幅供需圖輔助，」**, "With the
+  aid of Figure 2," / 「以圖 2 輔助，」 (60 parts); "WITHOUT using a
+  diagram" / 「毋須運用圖表」 when none is wanted.
+- **"Show your workings."** / **「列示你的計算。」** after "Calculate …".
+- **"Refer to Source B."** / 「參考資料 B。」 and "Based on the above
+  information," / 「根據以上資料，」, more often since 2019.
+- A quoted claim, in single quotes ‘…’ (中文 「…」), then "Do you agree?
+  Explain your answer." / 「你同意嗎？解釋你的答案。」, or "Justify this
+  statement." / 「論證以上陳述。」.
+- Lead-ins: "In terms of [concept], …" / 「以[概念]為依據，……」; "From
+  the viewpoint of [stakeholder], …" / 「從[持份者]的角度，……」; "Apart
+  from [factor], …" / 「除了[因素]外，……」; "With reference to your
+  answer in (a), …" / 「參考題 (a) 的答案，……」; "(Hint: …)" / 「（提示：……）」.
+- Counts in capitals: ONE, TWO, THREE (**bold** in some years only);
+  "ONE argument FOR and ONE argument AGAINST" / 「正反論點各一」; "ONE
+  advantage and ONE disadvantage" / 「優點和缺點各一」; "EACH"; **NOT**.
+- Modality: "would" (105 parts), "may" (72), "will" (69), "possible"
+  (31); "should" and "could" are rare.
+
+### L5. Templates
+
+Generic shapes the papers use (placeholders in brackets; write the scene
+and the economics yourself):
+
+| Shape | English | 中文 | Marks |
+|---|---|---|---|
+| closed choice | Is [X] a [category 1] or a [category 2]? Explain your answer. | [X] 屬[類別一]，還是[類別二]？解釋你的答案。 | 2–3 |
+| which one | Which [type / function] of [concept] is illustrated by the above [situation]? Explain your answer. | 上述[情況]說明了[概念]的哪一[種類]？解釋你的答案。 | 2–3 |
+| whether | Explain whether [the change] is [concept]. | 解釋[轉變]是否構成[概念]。 | 2–3 |
+| how | Explain how [event] would affect [variable] (in the short run). | 解釋[事件]會如何影響[變量]（短期而言）。 | 2–4 |
+| why | Explain why [outcome]. | 解釋為什麼[現象]。 | 2–4 |
+| two reasons | Give TWO reasons to explain why [outcome]. | 舉出兩個原因解釋為什麼[現象]。 | 4 |
+| diagram | With the aid of a supply-demand diagram, explain how [event] would affect [price and quantity transacted]. | 以一幅供需圖輔助，解釋[事件]會如何影響[價格和交易量]。 | 4–8 |
+| figure | With the aid of Figure [N], explain whether [outcome]. | 以圖 [N] 輔助，解釋[結果]是否……。 | 4–7 |
+| indicate | Indicate [the equilibrium price] as [P1] in Figure [N]. | 在圖 [N] 以 [P1] 標示[均衡價格]。 | 1–2 |
+| calculate | Calculate [quantity]. Show your workings. | 計算[數值]。列示你的計算。 | 1–4 |
+| state | State TWO [features] of [concept]. | 寫出[概念]的兩項[特點]。 | 2 |
+| apart from | Apart from [given factor], state ONE other [factor] that [may cause the outcome]. | 除了[已知因素]外，寫出另一項可能[導致結果]的[因素]。 | 2 |
+| suggest | Suggest ONE [policy] that [the government] may adopt to [objective]. Briefly explain your answer. | 提出一項[政府]可採取以[目標]的[政策]。簡單解釋你的答案。 | 2–4 |
+| claim | ‘[Claim].’ Do you agree? Explain your answer. | 「[論述]。」你同意嗎？解釋你的答案。 | 2–4 |
+| for and against | Discuss [the suggestion] by giving ONE argument FOR and ONE argument AGAINST it. | 提出正反論點各一以討論該建議。 | 4 |
+| evaluate | Evaluate [the change] in terms of ONE [principle]. | 依據一項[原則]，評價[轉變]。 | 4 |
+| advantage | From the viewpoint of [stakeholder], explain ONE advantage and ONE disadvantage of [A] over [B]. | 從[持份者]的角度，解釋[甲]相對於[乙]的一項優點和一項缺點。 | 2 or 4 |
+| earlier part | With reference to your answer in (a)(i), explain why [outcome]. | 參考題 (a)(i) 的答案，解釋為什麼[結果]。 | 2–4 |
+
 ## What the script checks
 
 `check` and `review` give these notes, in English or 中文:
@@ -295,12 +456,26 @@ the full set. 中文 joins two statements with 「、」, not 「及」.
   (中文 90 characters); American spelling.
 - **EDB terms**: a non-Hong-Kong form of an EDB term in 中文, with the EDB
   form; a term that a change drops.
+- **Long questions** (this skill's own check, from the Paper 2
+  measurements): marks missing on a part, or parts that do not add up to
+  the printed total; parts out of order; a part with no instruction; marks
+  outside the range the papers gave its command (for commands seen in at
+  least 10 parts); fewer marks than points asked; words Paper 2 never uses;
+  "? Explain." / 「試加解釋」 where recent papers write "Explain your
+  answer." / 「解釋你的答案」; a claim in double quotes. Of the MC style
+  notes, only those for any HKDSE text apply (thousands comma, 中文
+  punctuation and characters, "$" before 百萬元／億元, contractions,
+  spelling).
 - **Guards** (a change that breaks one is shown but not offered): a number
   added, dropped or changed; options or statements that read as moved
   (combination options: a different statement set); a different answer.
+  Long questions: marks written into a text, a part label a text names, the
+  command word or the number of points asked changed, or an EDB term
+  dropped (for MC a dropped term is a note).
   The script also tidies 中文 a little (Simplified → Traditional,
-  half-width ，？：；！ → full-width) and drops labels such as "A." or
-  "(1)" at the start of a new text.
+  half-width ，？：；！ → full-width) and drops labels such as "A.",
+  "(1)" or "(b)(i)" at the start of a new text, and a part's own marks
+  at its end.
 
 The notes are advice, never a block: a teacher may keep a style on
 purpose. Only the guards stop a change.
@@ -310,5 +485,7 @@ purpose. Only the guards stop a change.
 Follow "Rewording" and "The house style" by hand, and check each change
 yourself before replying: every number still there (thousands separator
 aside), the same options and statements in the same order, the same
-answer, every economics term still there, no labels added. Say in one
+answer, every economics term still there, no labels added; in a long
+question the same parts, labels and marks, the same command word and the
+same number of points asked. Say in one
 line that the changes were checked by hand.

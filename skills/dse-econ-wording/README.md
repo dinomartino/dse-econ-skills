@@ -1,13 +1,13 @@
 # DSE Economics MC wording · MC 題字眼修飾
 
-**Give your AI your own DSE Economics multiple-choice questions and get the
-wording improved to the HKDSE Paper 1 style, one change at a time with its
-reason.** English or Traditional Chinese. No coding.
+**Give your AI your own DSE Economics questions, multiple-choice or long,
+and get the wording improved to the HKDSE style, one change at a time with
+its reason.** English or Traditional Chinese. No coding.
 
-**把自擬的 DSE 經濟科選擇題交給 AI，就能按 HKDSE 卷一的風格逐項修飾字眼，
-每項修改都附上原因。** 中英文均可，毋須編程。
+**把自擬的 DSE 經濟科選擇題或長題目交給 AI，就能按 HKDSE 試卷的風格逐項修飾
+字眼，每項修改都附上原因。** 中英文均可，毋須編程。
 
-> Version 0.1.1. · 版本 0.1.1。
+> Version 0.2.0. · 版本 0.2.0。
 
 What you get · 你會得到：
 
@@ -19,16 +19,25 @@ What you get · 你會得到：
   (2) only", numbers like 10 000, Hong Kong Chinese and EDB terms ·
   HKDSE 試卷風格（分析 725 道卷一題目得出）：問句寫法、短句、粗體 **NOT**、
   「只有 (1)、(2)」等組合選項寫法、10 000 等數字寫法、香港中文及教育局詞彙
+- long questions too: the HKDSE Paper 2 style, measured on 665 parts of
+  219 HKDSE Paper 2 questions: command words and their marks ("Explain
+  why …", "With the aid of a diagram, …"), "Explain your answer.", marks
+  like "(3 marks)" · 長題目亦可：HKDSE 卷二風格（分析 219 道卷二題目、共
+  665 個分題得出）：指示用語及其分數（「解釋為什麼……」、「以一幅供需圖輔助，
+  ……」）、「解釋你的答案。」、「(3分)」等分數寫法
 - a check on every suggestion: the numbers, the order of the options and
-  statements, the answer and the economics terms never change · 每項建議都
-  經過檢查：數字、選項及陳述的次序、答案和經濟學用語都不會改變
+  statements, the answer and the economics terms never change; in long
+  questions also the parts, labels, marks and command words · 每項建議都
+  經過檢查：數字、選項及陳述的次序、答案和經濟學用語都不會改變；長題目的
+  分題、標號、分數及指示用語亦不會改變
 - you choose: accept all, or only the ones you like, and get the improved
   questions back to paste · 由你決定：全部接受或只選部分，再取回改好的題目
-- the same advice as the Econ Worksheet editor's "Improve wording" ·
-  建議與 Econ Worksheet 編輯器的「改善措辭」相同
+- for MC, the same advice as the Econ Worksheet editor's "Improve wording" ·
+  選擇題的建議與 Econ Worksheet 編輯器的「改善措辭」相同
 
 Sample (questions written for this project, not real exams):
-[English](samples/reports/mock-en.review.md) · [中文](samples/reports/mock-zh.review.md)
+MC [English](samples/reports/mock-en.review.md) · [中文](samples/reports/mock-zh.review.md);
+long questions [English](samples/reports/mock-lq-en.review.md) · [中文](samples/reports/mock-lq-zh.review.md)
 
 ---
 
@@ -62,11 +71,11 @@ Instructions.
 
 ### 3. Use it · 使用
 
-Attach your MC questions (Word, PDF or text) or paste them and say
+Attach your MC or long questions (Word, PDF or text) or paste them and say
 "improve the wording". Then reply "accept all" or "accept 1, 3 and 5".
 
-附上選擇題（Word、PDF 或文字檔）或直接貼上，並說「改善措辭」。之後回覆
-「全部接受」或「接受 1、3、5」。
+附上選擇題或長題目（Word、PDF 或文字檔）或直接貼上，並說「改善措辭」。之後
+回覆「全部接受」或「接受 1、3、5」。
 
 Your questions stay in your chat; nothing is uploaded anywhere else.
 題目只留在你的對話中，不會上載到其他地方。
@@ -77,7 +86,7 @@ Your questions stay in your chat; nothing is uploaded anywhere else.
 
 Unzip `dse-econ-wording.zip` into your agent's skills folder (e.g.
 `~/.claude/skills/`), so you get `<skills>/dse-econ-wording/SKILL.md`. Then
-ask: "improve the wording of the MC questions in test1.docx".
+ask: "improve the wording of the questions in test1.docx".
 
 Or run the tool directly (Python 3.9+, stdlib only):
 
@@ -92,9 +101,11 @@ python dseword.py apply questions.json changes.json --only q1.stem1,q3.A --md im
 ## For developers
 
 Read [`AGENTS.md`](AGENTS.md). Tests: `python -m unittest`. Build:
-`python tools/build.py`. The style check, guards and diff are ports of the
+`python tools/build.py`. The MC style check, guards and diff are ports of the
 Econ Worksheet editor's, pinned by `tests/test_alignment.py`; re-export the
 editor's answers with `DSE_EDITOR=<editor checkout> tools/editor-golden/run.sh`.
+The long-question style is the skill's own, built from the Paper 2
+measurements in `tools/lq-measure.json` (counts and generic templates only).
 
 Licence: MIT ([`LICENSE`](LICENSE)), except the EDB glossary data in
 `edb-terms.json`, which is © the HKSAR Government and not covered by it

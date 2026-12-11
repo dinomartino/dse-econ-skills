@@ -18,17 +18,18 @@ python tools/build.py --check
 
 - **Users: Hong Kong secondary-school economics teachers and their students.** They know
   nothing about code. Never ask them to install, run or edit anything. They share MC
-  questions with their AI and get suggested changes back.
+  or long questions with their AI and get suggested changes back.
 - **AIs:** Claude, ChatGPT, Grok (chat skills / plugins) and coding agents. One SKILL.md
   for all; keep it provider-neutral.
 
 ## The contract with the user
 
-The user shares MC questions. The AI replies with numbered changes (where, before → after,
-one reason), applies only the ones the user accepts, and gives back the improved
+The user shares MC or long questions. The AI replies with numbered changes (where, before →
+after, one reason), applies only the ones the user accepts, and gives back the improved
 questions. Numbers, the order of options and statements, the key and the economics terms
-never change: the script's guards stop any change that breaks one. Every change to this
-repo must keep that true.
+never change; in a long question neither do its parts, labels, marks, command words and
+the number of points asked: the script's guards stop any change that breaks one (for MC a
+dropped term is a note, as in the editor). Every change to this repo must keep that true.
 
 ## How it works
 
@@ -40,8 +41,9 @@ paper ─► dseword.py read ─► questions.json ─► dseword.py check / ter
 | Path | What | Edit? |
 |---|---|---|
 | `dseword.py` | The whole tool, one file, stdlib only, offline. | yes |
-| `SKILL.md` | The guide the AI follows (hand-written). Phrases in `tests/fixtures/facts.json` must stay in it. | yes |
-| `house-style.json` | The editor's finding ids, words, Simplified-character list and deny list. | **never by hand**: `tools/build.py` |
+| `SKILL.md` | The guide the AI follows (hand-written). Phrases in `tests/fixtures/facts.json` must stay in it; its "Long questions" part states the counts of `tools/lq-measure.json`. | yes |
+| `house-style.json` | The editor's finding ids, words, Simplified-character list and deny list; `lq`: the long-question profile. | **never by hand**: `tools/build.py` |
+| `tools/lq-measure.json` | The Paper 2 measurements (16 papers, 219 questions, 665 parts): counts and generic templates, no question text. The `lq` section of `house-style.json` is built from it. | only with a new measurement (see `docs/DECISIONS.md`) |
 | `edb-terms.json` | The EDB glossary as the editor reads it. Not MIT: see `NOTICE.md`. | **never by hand**: `tools/build.py` |
 | `tests/fixtures/editor-golden.json` | The editor's own answers on `editor-cases.json`, its data, and hashes of its rules. | **never by hand**: `tools/editor-golden/run.sh` |
 | `tests/fixtures/editor-cases.json`, `facts.json` | Cases and phrases written for this repo. | yes |
@@ -53,7 +55,7 @@ paper ─► dseword.py read ─► questions.json ─► dseword.py check / ter
 
 ## Rules
 
-1. **Mirror the Econ Worksheet editor.** Its "Improve wording" and HKDSE house style are the
+1. **Mirror the Econ Worksheet editor** for MC. Its "Improve wording" and HKDSE house style are the
    reference: the style check, the finding words, the guards (numbers, order, key), the diff,
    the label strip, the reply format and the glossary data. `check_style`, `numbers_moved`,
    `order_moved`, `digit_groups`, `diff_text`, `option_number`, `STRIP` are ports, pinned by
@@ -77,6 +79,12 @@ paper ─► dseword.py read ─► questions.json ─► dseword.py check / ter
 7. **Tests are the spec.** Never make a check pass by changing the check or the golden.
 8. After any change: `python tools/build.py`, `python -m unittest`, and read the changed
    `samples/reports/*.md`.
+9. **Long questions are measured, not mirrored.** The editor has no long-question wording yet;
+   the skill's long-question check (`check_lq`, `commands_of`, `lq_guards`) reads the `lq`
+   section of `house-style.json`, built from `tools/lq-measure.json`. A new measurement
+   replaces that file whole (counts and generic templates only; no private ids, paths or
+   question numbers: `tools/audit.py` and rule 3), then `python tools/build.py`, re-read
+   SKILL.md's "Long questions" against it, and note it in `docs/DECISIONS.md`.
 
 ## Release (only when the maintainer asks)
 

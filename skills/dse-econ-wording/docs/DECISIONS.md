@@ -1,5 +1,50 @@
 # Decisions
 
+## 2026-12-11: long questions (Paper 2), version 0.2.0
+
+- **Measured, not ported.** The editor's "Improve wording" covers MC only, so the long-question
+  rules are the skill's own. They come from a measurement of every HKDSE Economics Paper 2
+  long question the maintainer holds: 16 papers (Sample, Practice, 2012–2025), English and
+  中文, 219 questions, 665 parts that carry marks (646 with their marks readable). It was made
+  by a separate task from the HKEAA papers (OCR copies), read per question and part, with a
+  second copy of the same papers as a cross-check (its marks are a teacher's, so not used).
+  The 725-question MC profile is still the editor's (`src/dseStyle/profile.ts`, v4).
+- **`tools/lq-measure.json` is the built input**, and `tools/build.py` makes the `lq` section of
+  `house-style.json` from it (command words with the marks each carried, marks per part,
+  set phrasings with counts, part lengths, words never used, 29 generic templates). It holds
+  counts and generic templates only: no question text. The file as delivered (17 665 bytes,
+  sha256 `84cc2dfa74525139922cba0e2f8a71272f686516e7728bbf4288953907d203c7`) named the
+  maintainer's tracker ids, a private folder and the paper and number of a few questions; the
+  public copy rewords exactly `task`, `source`, `coverage.missing` and two `coverage.caveats`
+  (no ids, paths, internal stores or question numbers) and says so in its `note`. Every count and template is as measured.
+- **Caveats carried into SKILL.md**: the 2016 paper is a retyped copy (no section labels,
+  marks unreliable, left out of the question totals); OCR mark slips in 9 questions (the
+  section totals decided); 19 parts without readable marks (mostly 2012–2014); 3 parts of
+  one 2025 question without 中文; no 2026 Paper 2 yet.
+- **Model.** A question with `parts` is a long question: stem blocks, then parts with a label
+  (`a`, `b(i)`, `(i)`) and marks; ids `q7.a`, `q7.b(i)`. The reply format is the editor's.
+- **Guards** (block): marks written into a text, the part labels a text names, the command
+  words of each instruction (the measured command ids: `commands_of`), the number of points
+  asked (ONE / TWO …; 一項 / 兩個 …), the numbers (the editor's guard) and the EDB terms.
+  For long questions a dropped EDB term **blocks** (the task's rule: terms never change); MC
+  keeps the editor's behaviour, a note, so a teacher can still fix a slip in an MC term.
+  A part's own label at the start of a new text, and its own marks at the end, are dropped
+  with a note (as the editor drops "A.").
+- **Checks** (notes, never a block): marks missing / not adding up to the printed total;
+  labels out of order; no instruction; marks outside the measured range of the part's command
+  (only commands seen in at least 10 parts: the rare ones have 4–9 examples); fewer marks than
+  points asked (every count word was measured with at least a mark a point); words Paper 2
+  never uses (count 0); "? Explain." / 「試加解釋」 where recent papers write "Explain your
+  answer." / 「解釋你的答案」; a claim in double quotes (papers: ‘…’, 「…」). Of the editor's MC
+  checks only the ones that hold for any HKDSE text run on long questions (thousands comma,
+  中文 punctuation, Simplified characters, "$" before 百萬元／億元, contractions, spelling);
+  the MC-measured ones (question line, 45-word sentences, filler, paper words) do not.
+- **Not checked by code** (SKILL.md gives the measured figures instead): part and stem
+  length (the 90th percentile would flag one real part in ten), the order of marks within a
+  question, section totals, stimulus openers.
+- **For the editor (later task):** `house-style.json` → `lq` is the data; `commands_of`, the
+  guards in `lq_guards` and the findings in `check_lq` are small and stdlib-only, easy to port.
+
 ## 2026-11-29: first version, a port of the editor's "Improve wording"
 
 - **Pinned to the editor by results, not by copies.** `tools/editor-golden/run.sh` runs the

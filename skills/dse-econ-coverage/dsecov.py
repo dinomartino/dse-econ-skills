@@ -345,12 +345,16 @@ def load_mappings(paths: list[str]) -> dict:
         if isinstance(data, list):
             data = {"papers": [{"name": Path(p).stem, "questions": data}]}
         elif "papers" not in data:
-            data = {"set": data.get("set", ""), "papers": [dict(data, name=data.get("name") or Path(p).stem)]}
+            data = {"set": data.get("set", ""), "scope": data.get("scope") if isinstance(data.get("scope"), str) else None,
+                    "papers": [dict(data, name=data.get("name") or Path(p).stem)]}
         merged["set"] = merged["set"] or data.get("set", "")
         for k in ("lang", "scope"):
-            if data.get(k) and not merged.get(k):
+            if data.get(k) and not merged.get(k) and not (k == "scope" and isinstance(data[k], list)):
                 merged[k] = data[k]
-        merged["papers"].extend(data["papers"])
+        stored = _stored_scope(data)
+        # A file's own topic scope belongs to its papers, so files given together keep theirs.
+        merged["papers"].extend(pp if stored is None or _stored_scope(pp) is not None else dict(pp, topicScope=stored)
+                                for pp in data["papers"])
     return merged
 
 
@@ -443,6 +447,18 @@ def check(mapping: dict, syl: dict) -> tuple[dict, list[str], list[str]]:
                     item[k] = q[k]
             qs.append(item)
         clean["papers"].append({"name": pname, "lang": paper.get("lang"), "questions": qs})
+        if _stored_scope(paper) is not None:
+            clean["papers"][-1]["topicScope"] = _stored_scope(paper)
+    for where, d in [("the mapping", mapping)] + [(str(p.get("name") or f"Paper {i}"), p)
+                                                  for i, p in enumerate(mapping.get("papers", []), 1)]:
+        stored = _stored_scope(d)
+        if stored is not None and not isinstance(stored, (list, str)):
+            warnings.append(f"{where}: topicScope must be a list of topic codes such as [\"C\", \"D.structure\"]; "
+                            "counting all topics")
+        elif isinstance(stored, list):
+            bad = [c for c in stored if not (isinstance(c, str) and TOPIC_CODE.fullmatch(c))]
+            if bad:
+                warnings.append(f"{where}: not topic codes, left out of the topic scope: {', '.join(map(str, bad))}")
     return clean, errors, warnings
 
 
@@ -508,8 +524,10 @@ def _where(result: dict, label: str) -> dict:
 def build_report(results: list[dict], sent: int, syl: dict, choice: str = "auto",
                  scope: set[str] | None = None) -> dict:
     """The coverage report, exactly as the editor builds it (`choice`: 'auto' | 'EL1' |
-    'EL2').  `scope` (this skill only): the key-point codes counted instead of the
-    editor's Compulsory Part + one Elective Part; hours then add up the counted key points."""
+    'EL2').  `scope`: the key-point codes counted instead of the usual Compulsory Part +
+    one Elective Part (the editor's paper topic scope, or this skill's `--scope`); hours
+    then add up the counted key points, and the report also gives `scope` (those key
+    points, in guide order) and `outside` (the places whose main pick falls outside it)."""
     kp_marks: dict = {}
     point_marks: dict = {}
     topic_marks: dict = {}
@@ -611,10 +629,19 @@ def build_report(results: list[dict], sent: int, syl: dict, choice: str = "auto"
     for c in CONFIDENCES:
         confidence[c] = js_round(confidence[c] * 1000) / 1000
     analysed = sum(1 for r in results if r["ok"])
-    return {"syllabus": syl["id"], "questions": sent, "analysed": analysed,
-            "marks": {"total": total, "untagged": untagged}, "missing": max(0, sent - analysed),
-            "elective": {"found": found, "counted": counted}, "breadth": breadth, "bands": bands,
-            "confidence": confidence, "topics": topics, "units": units}
+    out = {"syllabus": syl["id"], "questions": sent, "analysed": analysed,
+           "marks": {"total": total, "untagged": untagged}, "missing": max(0, sent - analysed),
+           "elective": {"found": found, "counted": counted}, "breadth": breadth, "bands": bands,
+           "confidence": confidence, "topics": topics, "units": units}
+    if scope is not None:
+        out["scope"] = [kp["code"] for t in syl["topics"] for kp in t["keyPoints"] if kp["code"] in in_scope]
+        # A place is outside the scope when its main pick (else its first) falls outside it.
+        out["outside"] = []
+        for unit in units:
+            lead = next((p for p in unit["picks"] if p["main"]), unit["picks"][0] if unit["picks"] else None)
+            if lead and lookup(syl, lead["code"])[1]["code"] not in in_scope:
+                out["outside"].append(unit["where"])
+    return out
 
 
 def js_round(x: float) -> int:
@@ -635,6 +662,15 @@ def marks_text(marks: float) -> str:
 
 def share_text(hit, of) -> str:
     return percent(hit / of if of else None)
+
+
+def topic_tally(topic: dict) -> tuple[int, int]:
+    """The editor's `topicTally`: a topic's key points tested, of those counted (only those in
+    the topic scope on a report built with one). A topic wholly outside the scope (shown, not
+    counted) reads like an Elective Part not counted: tested of all of them, never "0/0"."""
+    in_scope = [kp for kp in topic["keyPoints"] if kp.get("counted", True)]
+    counted = in_scope or topic["keyPoints"]
+    return sum(1 for kp in counted if kp["hit"]), len(counted)
 
 
 def gaps(report: dict) -> list[tuple[dict, list[dict]]]:
@@ -700,6 +736,102 @@ def parse_scope(spec: str | None, syl: dict) -> tuple[str, set[str] | None]:
     return "auto", set(chosen)
 
 
+# A paper's topic scope as the editor stores it (src/model/topicScope.ts, `Worksheet.topicScope`):
+# topic codes, `C` = the whole topic, `C.ped` = one key point; absent or empty = all topics.
+TOPIC_CODE = re.compile(r"(?:[A-Z]|EL[0-9]+)(?:\.[a-z0-9-]+)?")
+
+
+def _scope_order(code: str, syl: dict) -> int:
+    coarse = [t["code"] for t in syl["topics"]]
+    letter, _, sub = code.partition(".")
+    base = (coarse.index(letter) if letter in coarse else len(coarse)) * 1000
+    if not sub:
+        return base
+    topic = syl["_topics"].get(letter)
+    kps = [kp["code"] for kp in topic["keyPoints"]] if topic else []
+    return base + 1 + (kps.index(code) if code in kps else 900)
+
+
+def read_topic_scope(raw, syl: dict) -> list[str] | None:
+    """The editor's `normalizeTopicScope`: a stored scope as a list of topic codes, each once,
+    a key point dropped when its whole topic is there, in guide order. Not a list, nothing
+    left, or every topic whole -> None (all topics). A code in the grammar that this syllabus
+    does not list (a later build's) is kept and counts nothing."""
+    if not isinstance(raw, list):
+        return None
+    codes = list(dict.fromkeys(c for c in raw if isinstance(c, str) and TOPIC_CODE.fullmatch(c)))
+    whole = {c for c in codes if "." not in c}
+    kept = [c for c in codes if "." not in c or c.split(".")[0] not in whole]
+    if not kept:
+        return None
+    kept.sort(key=lambda c: (_scope_order(c, syl), c))
+    every = [t["code"] for t in syl["topics"]]
+    return None if all(c in kept for c in every) and all(c in every for c in kept) else kept
+
+
+def scope_key_points(raw, syl: dict) -> set[str] | None:
+    """The editor's `scopeKeyPoints`: the key points a stored scope covers (a whole topic =
+    all its key points); None = all topics. A code this syllabus does not list adds nothing."""
+    codes = read_topic_scope(raw, syl)
+    if codes is None:
+        return None
+    out: set[str] = set()
+    for code in codes:
+        if code in syl["_topics"]:
+            out.update(kp["code"] for kp in syl["_topics"][code]["keyPoints"])
+        elif code in syl["_index"] and syl["_index"][code][2] is None:
+            out.add(code)
+    return out
+
+
+def scope_codes(key_points, syl: dict) -> list[str] | None:
+    """The editor's `scopeFromKeyPoints`: the scope holding exactly these key points, a topic
+    with all of them as its letter; all of them -> None (all topics)."""
+    chosen = set(key_points)
+    codes = []
+    for t in syl["topics"]:
+        picked = [kp["code"] for kp in t["keyPoints"] if kp["code"] in chosen]
+        if picked:
+            codes += [t["code"]] if len(picked) == len(t["keyPoints"]) else picked
+    return read_topic_scope(codes, syl)
+
+
+def scope_codes_text(key_points, syl: dict, codes=()) -> str:
+    """The editor's `scopeCodesText` for the key points a report counted: "A–C, E (2/3), EL1".
+    Runs of three or more whole Compulsory Part topics next to each other read as a range.
+    No key point at all (only a later syllabus's codes): those `codes` as given."""
+    chosen = set(key_points)
+    order = [t["code"] for t in syl["topics"]]
+    pieces: list[str] = []
+    run: list[str] = []
+
+    def flush():
+        pieces.extend([f"{run[0]}–{run[-1]}"] if len(run) >= 3 else run)
+        run.clear()
+
+    for t in syl["topics"]:
+        picked = sum(1 for kp in t["keyPoints"] if kp["code"] in chosen)
+        if not picked:
+            continue
+        whole = picked == len(t["keyPoints"])
+        if whole and t["part"] == "compulsory":
+            if not (run and order.index(t["code"]) == order.index(run[-1]) + 1):
+                flush()
+            run.append(t["code"])
+            continue
+        flush()
+        pieces.append(t["code"] if whole else f"{t['code']} ({picked}/{len(t['keyPoints'])})")
+    flush()
+    return ", ".join(pieces or codes)
+
+
+def _stored_scope(d: dict):
+    """A mapping's or paper's stored topic scope: `topicScope`, else a list given as `scope`."""
+    if "topicScope" in d:
+        return d["topicScope"]
+    return d["scope"] if isinstance(d.get("scope"), list) else None
+
+
 _LATIN = re.compile(r"[A-Za-z]")
 _HAN = re.compile(r"[㐀-鿿豈-﫿]")
 LETTERS_PER_CHARACTER = 3
@@ -721,6 +853,46 @@ def report_language(texts: list[str], fallback: str = "en") -> str:
     return "en"
 
 
+def _scope_of(clean: dict, syl: dict, given: str | None, warnings: list[str]):
+    """-> (spec as given, elective choice, key points counted or None, topic codes or None).
+
+    Which scope counts, first found: `--scope` on the command line; the mapping's stored
+    topic scope (`topicScope`, or a list as `scope`: the editor's codes, `C` / `C.ped`); a
+    set's papers' own stored scopes together (one paper on all topics makes it all, as the
+    editor's whole-set report); a text `scope` in the mapping (this skill's spec); `auto`."""
+    stored = _stored_scope(clean)
+    if stored is None:
+        per = [_stored_scope(p) for p in clean["papers"]]
+        if any(s is not None for s in per):
+            if all(isinstance(s, list) or s is None for s in per):
+                read = [read_topic_scope(s, syl) for s in per]
+                stored = [] if any(r is None for r in read) else [c for r in read for c in r]
+            else:
+                stored = next(s for s in per if isinstance(s, str))
+            if len({json.dumps(s) for s in per}) > 1:
+                warnings.append("the papers have different topic scopes: the set counts them together"
+                                + (" (a paper on all topics makes it all topics)" if stored == [] else ""))
+    if given:
+        if stored is not None:
+            warnings.append(f"--scope {given} is used, not the paper's own topic scope")
+        stored = None
+    elif isinstance(stored, str):
+        given, stored = stored, None
+    elif stored is None:
+        given = clean.get("scope") if isinstance(clean.get("scope"), str) else None
+    if stored is not None:
+        topics = read_topic_scope(stored, syl)
+        if topics is None:
+            return "auto", "auto", None, None
+        unknown = [c for c in topics if scope_key_points([c], syl) == set()]
+        if unknown:
+            warnings.append(f"topic scope codes not in this syllabus, not counted: {', '.join(unknown)}")
+        return ",".join(topics), "auto", scope_key_points(topics, syl), topics
+    spec = given or "auto"
+    choice, counted = parse_scope(spec, syl)
+    return spec, choice, counted, (scope_codes(counted, syl) if counted is not None else None)
+
+
 def coverage(mapping: dict, syl: dict, scope: str | None = None, lang: str | None = None,
              report_lang: str | None = None) -> dict:
     """Everything the report shows (also written as JSON): the editor's CoverageResult.
@@ -736,9 +908,8 @@ def coverage(mapping: dict, syl: dict, scope: str | None = None, lang: str | Non
         texts = [q.get("text", "") + "\n" + q.get("stem", "") for p in clean["papers"] for q in p["questions"]]
         langs = [p.get("lang") for p in clean["papers"] if p.get("lang") in ("en", "zh")]
         lang = report_language(texts, max(set(langs), key=langs.count) if langs else "en")
-    spec = scope or mapping.get("scope") or "auto"
-    choice, counted = parse_scope(spec, syl)
     papers = clean["papers"]
+    spec, choice, counted, topics = _scope_of(clean, syl, scope, warnings)
     multi = len(papers) > 1
     title = clean.get("set") or (papers[0]["name"] if not multi else "")
     if report_lang not in ("en", "zh"):
@@ -746,6 +917,11 @@ def coverage(mapping: dict, syl: dict, scope: str | None = None, lang: str | Non
     out = {"tool": f"dsecov {__version__}", "language": lang, "reportLanguage": report_lang, "title": title,
            "scope": "set" if multi else "paper", "scopeSpec": spec,
            "at": os.environ.get("DSECOV_DATE") or _dt.date.today().isoformat(), "warnings": warnings}
+    if topics:
+        out["topics"] = topics
+    if counted is not None:
+        # how the notes and the glance name the topics counted within (the editor's scopeCodesText)
+        out["scopeText"] = scope_codes_text(counted, syl, topics or ())
     if not multi:
         results, sent = to_results(papers[0])
         out["report"] = build_report(results, sent, syl, choice, counted)
@@ -861,6 +1037,10 @@ WORDS = {
         "subjectSet": "This set",
         "partsCompulsory": "the Compulsory Part",
         "partsWith": lambda name: f"the Compulsory Part and {name}",
+        # a paper's topic scope
+        "partsScope": lambda codes: f"this paper’s topics ({codes})",
+        "scopeCounted": lambda codes: f"Counted within this paper’s topics: {codes}.",
+        "outsideScope": lambda places: f"Outside this paper’s topics: {places}.",
         "glanceCoverage": lambda subject, hit, of, pct, parts:
             f"{subject} tests {hit} of the {of} key points ({pct}) in {parts}.",
         "glanceBest": lambda lst: f"Best covered: {lst}.",
@@ -899,9 +1079,7 @@ WORDS = {
         "runningHead": lambda title: title,
         "footNote": "AI estimates · not an official analysis",
         "sure": lambda word: f"{word} confidence",
-        # this skill only (not in the editor): its own scopes, the chat summary
-        "scopeCustom": lambda spec: f"Chosen part of the syllabus ({spec})",
-        "partsCustom": lambda spec: f"the chosen part of the syllabus ({spec})",
+        # this skill only (not in the editor): the chat summary
         "reportFile": "Full report",
     },
     "zh": {
@@ -977,6 +1155,9 @@ WORDS = {
         "subjectSet": "整套試卷",
         "partsCompulsory": "必修部分",
         "partsWith": lambda name: f"必修部分及{name}",
+        "partsScope": lambda codes: f"這份試卷的課題範圍（{codes}）",
+        "scopeCounted": lambda codes: f"只計算這份試卷的課題範圍：{codes}。",
+        "outsideScope": lambda places: f"在這份試卷的課題範圍以外：{places}。",
         "glanceCoverage": lambda subject, hit, of, pct, parts: f"{subject}考核了{parts} {of} 個學習要點中的 {hit} 個（{pct}）。",
         "glanceBest": lambda lst: f"覆蓋最多：{lst}。",
         "sectionCount": lambda code, nm, hit, of: f"{code} {nm}（{of} 個中的 {hit} 個）",
@@ -1011,13 +1192,11 @@ WORDS = {
         "runningHead": lambda title: title,
         "footNote": "AI 估算 · 並非官方分析",
         "sure": lambda word: f"把握：{word}",
-        "scopeCustom": lambda spec: f"指定的課程範圍（{spec}）",
-        "partsCustom": lambda spec: f"指定的課程範圍（{spec}）",
         "reportFile": "完整報告",
     },
 }
-EDITOR_ONLY_KEYS = ()          # every editor key is here; the last three are this skill's own
-SKILL_ONLY_KEYS = ("scopeCustom", "partsCustom", "reportFile")
+EDITOR_ONLY_KEYS = ()          # every editor key is here; the last one is this skill's own
+SKILL_ONLY_KEYS = ("reportFile",)
 
 
 def T(lang: str) -> dict:
@@ -1049,7 +1228,7 @@ def insights(report: dict, limit: int = 5) -> dict:
     the largest gaps by lesson time and the share of marks the AI was unsure of."""
     sections = []
     for tp in report["topics"]:
-        hit, of = sum(1 for kp in tp["keyPoints"] if kp["hit"]), len(tp["keyPoints"])
+        hit, of = topic_tally(tp)
         sections.append({"topic": tp, "hit": hit, "of": of, "share": hit / of if of else 0})
     counted = [s for s in sections if s["topic"]["counted"]]
     best = sorted((s for s in counted if s["hit"] > 0), key=lambda s: (-s["share"], -s["hit"]))[:2]
@@ -1069,24 +1248,17 @@ def insights(report: dict, limit: int = 5) -> dict:
             "lowConfidence": report["confidence"]["low"] / sure if sure > 0 else 0}
 
 
-def _js_num(x) -> str:
-    """A number as JavaScript's String() prints it (194 -> '194', 12.5 -> '12.5')."""
-    return str(int(x)) if float(x).is_integer() else repr(float(x))
-
-
-def _custom_scope(r: dict) -> bool:
-    return r["scopeSpec"] not in ("auto", "EL1", "EL2")
+def scope_text(r: dict) -> str | None:
+    """The topics a report was counted within, as the editor prints them ("A–C, E (2/3)");
+    None for the usual rule (the Compulsory Part + one Elective Part)."""
+    return r.get("scopeText") if r["report"].get("scope") is not None else None
 
 
 def _scope_value(r: dict) -> str:
     t = T(langs(r)[0])
     if r.get("papers"):
-        scope = t["scopeSet"](t["paperJoin"].join(t["paper"](p["paper"]) for p in r["papers"]))
-    else:
-        scope = t["scopePaper"]
-    if _custom_scope(r):
-        scope += " · " + t["scopeCustom"](r["scopeSpec"])
-    return scope
+        return t["scopeSet"](t["paperJoin"].join(t["paper"](p["paper"]) for p in r["papers"]))
+    return t["scopePaper"]
 
 
 def _scope_text(r: dict) -> str:
@@ -1108,7 +1280,7 @@ def _figures(rep: dict, lang: str) -> list[dict]:
     return [{"label": t["keyPoints"], "value": share_text(kp["hit"], kp["of"]), "detail": t["headline"](kp["hit"], kp["of"]),
              "bar": kp["hit"] / kp["of"] if kp["of"] else 0},
             {"label": t["hours"], "value": share_text(hrs["hit"], hrs["of"]),
-             "detail": t["hoursOf"](marks_text(hrs["hit"]), _js_num(hrs["of"])), "bar": hrs["hit"] / hrs["of"] if hrs["of"] else 0},
+             "detail": t["hoursOf"](marks_text(hrs["hit"]), marks_text(hrs["of"])), "bar": hrs["hit"] / hrs["of"] if hrs["of"] else 0},
             {"label": t["points"], "value": share_text(pts["hit"], pts["of"]), "detail": t["ofN"](str(pts["hit"]), str(pts["of"])),
              "bar": pts["hit"] / pts["of"] if pts["of"] else 0},
             {"label": t["marks"], "value": marks_text(rep["marks"]["total"]), "detail": "", "bar": None}]
@@ -1137,8 +1309,9 @@ def glance(r: dict) -> list[str]:
     hit, of = rep["breadth"]["keyPoints"]["hit"], rep["breadth"]["keyPoints"]["of"]
     subject = t["subjectSet"] if r.get("papers") else t["subjectPaper"]
     counted = rep["elective"]["counted"]
-    if _custom_scope(r):
-        parts = t["partsCustom"](r["scopeSpec"])
+    codes = scope_text(r)
+    if codes is not None:
+        parts = t["partsScope"](codes)
     elif counted:
         parts = t["partsWith"](t["electivePart1"] if counted == "EL1" else t["electivePart2"])
     else:
@@ -1163,14 +1336,20 @@ def _conf(t: dict, conf: str) -> str:
 
 
 def report_notes(r: dict) -> list[str]:
-    """The notes under the gaps: elective counted, unmatched marks, questions not
-    analysed, and a warning when the AI was unsure of a quarter of the marks or more."""
+    """The notes under the gaps: the topics counted within (or the elective counted), the
+    places outside them, unmatched marks, questions not analysed, and a warning when the AI
+    was unsure of a quarter of the marks or more."""
     t, rep = T(langs(r)[0]), r["report"]
     notes = []
-    if not _custom_scope(r):
+    codes = scope_text(r)
+    if codes is not None:
+        notes.append(t["scopeCounted"](codes))
+    else:
         counted = rep["elective"]["counted"]
         notes.append(t["electiveCounted"](t["electivePart1"] if counted == "EL1" else t["electivePart2"])
                      if counted else t["electiveNone"])
+    if rep.get("outside"):
+        notes.append(t["outsideScope"](t["listJoin"].join(t["where"](w) for w in rep["outside"])))
     if rep["marks"]["untagged"] > 0:
         notes.append(t["untagged"](marks_text(rep["marks"]["untagged"])))
     if rep["missing"] > 0:
@@ -1199,8 +1378,7 @@ def _key_point_skills(kp: dict, t: dict) -> str:
 
 
 def _topic_note(tp: dict, t: dict) -> str:
-    hit = sum(1 for kp in tp["keyPoints"] if kp["hit"])
-    note = t["keyPointsOf"](hit, len(tp["keyPoints"])) if tp["counted"] else t["notCounted"]
+    note = t["keyPointsOf"](*topic_tally(tp)) if tp["counted"] else t["notCounted"]
     if tp["marks"] > 0:
         note += f" · {t['unitMarks'](marks_text(tp['marks']))} ({percent(tp['marksShare'])})"
     return note
@@ -1293,7 +1471,7 @@ def report_md(r: dict, syl: dict) -> str:
                 for i, (tp, kp) in enumerate(facts["biggestGaps"], 1)]
         out += ["", f"### {t['allGaps']}", ""]
         for tp, miss in g:
-            out += [f"**{tp['code']} {tp[N]}** · {t['keyPointsOf'](len(tp['keyPoints']) - len(miss), len(tp['keyPoints']))}  ",
+            out += [f"**{tp['code']} {tp[N]}** · {t['keyPointsOf'](*topic_tally(tp))}  ",
                     t["pointsJoin"].join(kp[N] for kp in miss), ""]
         if notes:
             out += [f"**{t['notes']}:** " + " ".join(notes), ""]
@@ -1922,7 +2100,7 @@ def _report_blocks(r: dict, syl: dict, c: _Canvas):
             def gap_topic(x, y, w, tp=tp, miss=miss):
                 h = 4 * PX + c.rich(x, y + 4 * PX, w, [
                     (f"{tp['code']} {tp[N]}", True, _C["ink"]),
-                    (f" · {t['keyPointsOf'](len(tp['keyPoints']) - len(miss), len(tp['keyPoints']))}", False, _C["muted"])], 8.5)
+                    (f" · {t['keyPointsOf'](*topic_tally(tp))}", False, _C["muted"])], 8.5)
                 h += c.para(x + 10 * PX, y + h, w - 10 * PX, t["pointsJoin"].join(kp[N] for kp in miss), 8.5)
                 return h + 2 * PX
             panel(gap_topic, "bottom" if i == len(missing) - 1 and not notes else "middle")
@@ -1948,7 +2126,7 @@ def _report_blocks(r: dict, syl: dict, c: _Canvas):
             return 14 * PX + h + 4 * PX
         add(topic_head, keepWithNext=True)
         for kp in tp["keyPoints"]:
-            def kp_row(y, kp=kp, muted=not tp["counted"]):
+            def kp_row(y, kp=kp, muted=not tp["counted"] or kp.get("counted") is False):
                 dim = muted or not kp["hit"]
                 ink = _C["faint"] if dim else _C["ink"]
                 pad = 6 * PX

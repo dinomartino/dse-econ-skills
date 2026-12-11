@@ -895,7 +895,9 @@ MOVE_MARGIN = 0.15
 
 
 def order_moved(before: list, after: list, sides) -> bool:
-    """True when a list (options or statements) reads reordered."""
+    """True when a list (options or statements) reads reordered. Combination options (every old
+    text names statements, "(1) and (3) only") are short and alike, so similarity cannot tell a
+    reword from a move: there, an option has moved only when the statement numbers it names change."""
     if len(before) != len(after):
         return True
     for side in sides:
@@ -903,24 +905,18 @@ def order_moved(before: list, after: list, sides) -> bool:
         now = [plain(t[side]) for t in after]
         if len([o for o in old if o]) < 2:
             continue
+        combos = all(not o or set_of(o) for o in old)
         for i, n in enumerate(now):
             if not n or n == old[i]:
+                continue
+            if combos:
+                if set_of(n) != set_of(old[i]):
+                    return True
                 continue
             own = similarity(n, old[i])
             if any(j != i and old[j] and similarity(n, old[j]) > own + MOVE_MARGIN for j in range(len(old))):
                 return True
     return False
-
-
-def combo_sets_moved(before: list, after: list, sides):
-    """Combination options (each names statements: "(1) and (3) only"): moved when the statement
-    numbers of any option change, on any side. None when the options are not all statement sets
-    (then the editor's similarity guard decides). The skill's own guard: the editor's similarity
-    test reads "(1) & (2)" → "(1) and (2) only" as moved, since it is closer to "(1) and (3) only"."""
-    used = [s for s in sides if any(t[s].strip() for t in before)]
-    if not used or any(not set_of(plain(t[s])) for t in before for s in used):
-        return None
-    return any([set_of(plain(t[s])) for t in before] != [set_of(plain(t[s])) for t in after] for s in used)
 
 
 STRIP = {
@@ -1295,8 +1291,7 @@ def changes_of(q: dict, item: dict) -> tuple[list[dict], list[dict]]:
     def list_moved(kind):
         lst = [f for f in q["fields"] if f["kind"] == kind]
         now = [next((c["after"] for c in changes if c["id"] == f["key"]), f["text"]) for f in lst]
-        sets = combo_sets_moved([f["text"] for f in lst], now, q["sides"]) if kind == "option" and len(q["statements"]) >= 2 else None
-        return order_moved([f["text"] for f in lst], now, q["sides"]) if sets is None else sets
+        return order_moved([f["text"] for f in lst], now, q["sides"])
     for kind in ("option", "statement"):
         if list_moved(kind):
             for c in changes:

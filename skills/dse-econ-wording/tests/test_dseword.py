@@ -59,11 +59,11 @@ class Review(unittest.TestCase):
     def test_combination_options_put_in_the_usual_form_are_offered(self):
         cs, _ = self.changes(COMBO, [{"id": "q1.A", "en": "(1) and (2) only"}, {"id": "q1.D", "en": "(1), (2) and (3)"}])
         self.assertEqual([c.get("blocked") for c in cs], [None, None])
-        # the editor's similarity guard alone would block it
+        # the editor no longer blocks this either: it compares the statement numbers of combination options
         before = [f["text"] for f in COMBO["fields"] if f["kind"] == "option"]
         after = [dict(t) for t in before]
         after[0]["en"], after[3]["en"] = "(1) and (2) only", "(1), (2) and (3)"
-        self.assertTrue(dseword.order_moved(before, after, ["en"]))
+        self.assertFalse(dseword.order_moved(before, after, ["en"]))
 
     def test_combination_options_naming_other_statements_are_not_offered(self):
         (c,), _ = self.changes(COMBO, [{"id": "q1.A", "en": "(2) and (1) only"}])  # same digits, another set order

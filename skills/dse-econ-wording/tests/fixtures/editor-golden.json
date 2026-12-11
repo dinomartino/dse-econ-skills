@@ -1,12 +1,12 @@
 {
  "note": "Written by tools/editor-golden/run.sh from the Econ Worksheet editor. Never edit by hand.",
- "editorCommit": "9884a2ad",
+ "editorCommit": "3970cf55",
  "sources": {
   "src/dseStyle/profile.ts": "18da256777684bf9e0ed01b3158ff32b0ec9bb04d1353e96e0fd749e7efd74ba",
-  "src/dseStyle/check.ts": "649210f84e9c1370d058a7207051056f74a58c749ab80b668322972313ffd245",
+  "src/dseStyle/check.ts": "0aff76dbca44d4a4f46f03d215389f1a055cd2441881681fe93c682f6c0c5410",
   "src/dseStyle/words.ts": "fe8e21bf7f053b65c78f1882502486ce00c80f69d36a7bd82e96401d1771640a",
   "src/polish/prompt.ts": "91c4179e50fe994627f8f2fa4b56701d28904a3592cff940bb67641eea6bf85d",
-  "src/polish/guard.ts": "bfcc5c51979e334d8ec0aa4b8a339cb54ed92dd30e3f8bf18b80ab9d231cf8ca",
+  "src/polish/guard.ts": "ba2352c8e9ff4ab66dd6db0a8ec1444777987fdd0ed44c78b09165d9864e3cc3",
   "src/polish/diff.ts": "c093b3353fb2054122e14c02b85aa64ad916f3f9e1b03d02b77a4723e66bfde5",
   "src/polish/run.ts": "80e5cf6e5b903a8f9de7e3c8fc05e1ed0d26757c59c8f9f7ea70ce973cf00f60",
   "src/translate/simplified.ts": "d480fabffc51e705a17d14baf31596686a18dfdc47eac093428295cf92f6f4de",
@@ -16191,7 +16191,7 @@
    true,
    true,
    false,
-   true
+   false
   ],
   "diffs": [
    [

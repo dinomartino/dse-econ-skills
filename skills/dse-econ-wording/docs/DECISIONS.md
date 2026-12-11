@@ -71,13 +71,13 @@
 
 ### Where the skill differs on purpose
 
-1. **Combination options: an exact order guard.** The editor's similarity guard reads
-   "(1) & (2)" → "(1) and (2) only" (and 「只有(1)及(2)」 → 「只有 (1)、(2)」) as moved, because
-   the new text is closer to option B "(1) and (3) only" than to its own old text, so the
-   editor blocks exactly the fix its own style check asks for (confirmed: the last order case
-   in `editor-cases.json`, `true` in the golden). When every option names statements, the
-   skill compares the statement numbers of each option instead: moved only if they change.
-   Other lists use the editor's guard unchanged. Worth taking into the editor.
+1. **Combination options: an exact order guard (the editor now does the same).** A
+   similarity guard reads "(1) & (2)" → "(1) and (2) only" as moved, because the new text is
+   closer to option B "(1) and (3) only" than to its own old text, which would block the fix
+   the style check asks for. The editor fixed this (golden: the last order case is now
+   `false`); the skill had done it first. When every option names statements, both compare the
+   statement numbers each option names, in order: moved only if they change, so "(2) and (1)"
+   → "(1) and (2) only" still counts as moved. Other lists use the similarity guard.
 2. **Notes the editor does not give** (shown, never a block): an EDB term a change drops
    (the editor's rule 5 says keep them; the editor does not check it in code), a non-Hong-Kong
    form of an EDB term in 中文 (the editor's deny list, 'wrong' rows only, never inside a

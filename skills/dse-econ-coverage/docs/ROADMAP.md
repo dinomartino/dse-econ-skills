@@ -2,6 +2,12 @@
 
 ## Next
 
+0. **Topic scope (unreleased, on `develop`).** At the next release, its
+   CHANGELOG lines:
+   - en: Papers with their own topics: if the Econ Worksheet editor (or you) says which topics a paper covers, the report counts and lists gaps only within them, and names the questions that fall outside.
+   - zh: 試卷可設定自己的課題範圍：如 Econ Worksheet 編輯器（或你）指明試卷涵蓋哪些課題，報告只會在這些課題內計算覆蓋及列出缺口，並指出哪些題目在範圍以外。
+   Decided: a scope ticking both Elective Parts counts both
+   (`docs/DECISIONS.md` 2026-12-03).
 1. **First release from dse-econ-skills** (`coverage-v0.3.1`, "new home"),
    when the maintainer asks: `python tools/release.py coverage "…"` from the
    repo root. Keep the download file names stable (AGENTS.md rule 4).

@@ -184,8 +184,10 @@ The rules the editor gives its AI. The script checks those marked ✔.
     in (a)") ✔; keep the command word ✔ ("Explain why …" stays "Explain
     why …", "Calculate" stays "Calculate", a question plus "Explain your
     answer." stays a question plus a cue) and the number of points asked
-    ✔ (ONE, TWO, THREE; 一項、兩個). The command and the count set what the
-    answer must do and its marks: changing them writes a new question.
+    ✔ (ONE, TWO, THREE; 一項、兩個). A count is a number the instruction
+    asks for ("Give one reason", 「舉出兩個原因」); "no one" or 「一個國家」
+    is not a count. The command and the count set what the answer must do
+    and its marks: changing them writes a new question.
 
 ## The house style
 
@@ -364,7 +366,9 @@ ones.
 
 Each part has one instruction, at its start (after a lead-in such as
 "With the aid of a diagram," or "In terms of efficiency,"). The usual
-marks are the median; the range is what the papers gave.
+marks are the median; the range is what the papers gave. Parts and
+marks are counted on the English papers; the 中文 column is the form the
+中文 papers use for the same instruction.
 
 | Command | 中文 | Parts | Marks: usual (range) |
 |---|---|---|---|
@@ -383,7 +387,7 @@ marks are the median; the range is what the papers gave.
 | Explain why … | 解釋為什麼…… | 25 | 2 (1–4) |
 | Justify / Defend … | 論證……／為……辯護 | 13 | 3 (2–6) |
 | Explain which … | 解釋哪…… | 10 | 3 (2–5) |
-| Name … | 寫出……名稱 | 10 | 3 (1–4) |
+| Name … | — (not measured: no 中文 part was read as Name) | 10 | 3 (1–4) |
 
 Rare (under 10 parts): List … 8, "Do you agree …?" 7, Evaluate … in
 terms of … 7, Draw … in Figure N 6, Identify … 6, Describe … 5, Define … 4.
@@ -460,7 +464,7 @@ and the economics yourself):
   measurements): marks missing on a part, or parts that do not add up to
   the printed total; parts out of order; a part with no instruction; marks
   outside the range the papers gave its command (for commands seen in at
-  least 10 parts); fewer marks than points asked; words Paper 2 never uses;
+  least 10 English parts, the parts their marks were read from); fewer marks than points asked; words Paper 2 never uses;
   "? Explain." / 「試加解釋」 where recent papers write "Explain your
   answer." / 「解釋你的答案」; a claim in double quotes. Of the MC style
   notes, only those for any HKDSE text apply (thousands comma, 中文

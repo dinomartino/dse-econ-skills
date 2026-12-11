@@ -28,8 +28,8 @@
     {
       "name": "dse-econ-wording",
       "short": "wording",
-      "version": "0.2.0",
-      "tag": "wording-v0.2.0",
+      "version": "0.2.1",
+      "tag": "wording-v0.2.1",
       "folder": "skills/dse-econ-wording",
       "manifest": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-wording/download/manifest.json",
       "zips": [

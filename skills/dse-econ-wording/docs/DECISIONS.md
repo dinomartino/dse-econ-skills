@@ -1,5 +1,31 @@
 # Decisions
 
+## 2026-12-11: four slips in the long-question reading, version 0.2.1
+
+Found while planning the editor's port of the long-question rules; each has a test in
+`tests/test_long.py` (`Slips021`).
+
+1. **A count is what an instruction asks for.** `count_words` took "one / two" in any case
+   anywhere, so "no one", "how one of the reasons …" and 「為什麼一個國家……」 counted as points:
+   a wrong "fewer marks than points" note, and the count guard blocked a reword that dropped
+   "no one". Now: capitals (ONE, TWO) anywhere in an instruction, as the papers print counts;
+   lower case only right after a command word ("Give one reason", "explain one of the
+   effects") or after "and" / "or" following such a count ("one advantage and one
+   disadvantage"). 中文: right after a command word (舉出兩個, 寫出另一項; older 試述 and
+   簡述 count too, so replacing one keeps the count), after 及 / 和 / 、 following such a
+   count, or after 的 when no question word (為什麼, 如何, 是否 …) stands between the command
+   and it (寫出該公司的兩項特點). Quoted claims never count. A lower-case "Give one reason" still
+   counts and may become "Give ONE reason" (0.2.0's behaviour, kept).
+2. **"State-owned …" is not the command State.** Every English command now refuses a hyphen
+   after it (State-owned, Name-brand), so such a sentence reads as no instruction.
+3. **The "at least 10 parts" rule is on English parts.** Each command's marks in
+   `lq-measure.json` were read from its English parts (Identify: 6 marks for 6 English parts,
+   27 中文), so a band is judged only when `n[0]` (English) is 10 or more, as SKILL.md said.
+   0.2.0's code took the larger of the two counts and judged Identify on 6 examples.
+4. **No guessed 中文 form.** Name has 0 中文 parts (`n` = [10, 0]); SKILL.md's table now says
+   "not measured" instead of offering 「寫出……名稱」 as if it were measured. The script's
+   display name for the command (`CMD_NAMES`) keeps that wording as a label only.
+
 ## 2026-12-11: long questions (Paper 2), version 0.2.0
 
 - **Measured, not ported.** The editor's "Improve wording" covers MC only, so the long-question
@@ -32,7 +58,7 @@
   with a note (as the editor drops "A.").
 - **Checks** (notes, never a block): marks missing / not adding up to the printed total;
   labels out of order; no instruction; marks outside the measured range of the part's command
-  (only commands seen in at least 10 parts: the rare ones have 4–9 examples); fewer marks than
+  (only commands seen in at least 10 English parts, the parts their marks were read from: the rare ones have 4–9 examples; see 0.2.1); fewer marks than
   points asked (every count word was measured with at least a mark a point); words Paper 2
   never uses (count 0); "? Explain." / 「試加解釋」 where recent papers write "Explain your
   answer." / 「解釋你的答案」; a claim in double quotes (papers: ‘…’, 「…」). Of the editor's MC

@@ -338,6 +338,66 @@ class Data(unittest.TestCase):
             self.assertIn(phrase, skill)
 
 
+class Slips021(unittest.TestCase):
+    """0.2.1: four slips found while planning the editor's port (docs/DECISIONS.md)."""
+
+    def lq(self, *parts, stem="Suppose the price of eggs rises."):
+        return dseword.norm_question({"q": "1", "stem": [stem] if stem else [], "parts": [
+            {"label": "abcdefgh"[i], "text": t, "marks": m} for i, (t, m) in enumerate(parts)]}, 1)
+
+    def test_ordinary_one_is_not_a_count(self):
+        for text, side in [("Explain why no one would buy the good.", "en"),
+                           ("Explain how one of the reasons affects the price.", "en"),
+                           ("Explain why two firms would not enter the market.", "en"),
+                           ("解釋為什麼一個國家會出口該物品。", "zh"),
+                           ("政府推行一項政策。解釋為什麼該國的一個行業會萎縮。", "zh")]:
+            with self.subTest(text):
+                self.assertEqual(dseword.count_words(text, side), [])
+        for text, side, want in [("Give one reason why the price rises.", "en", ["one"]),
+                                 ("Explain one of the effects of the tax.", "en", ["one"]),
+                                 ("From the viewpoint of firms, explain one advantage and one disadvantage of A over B.", "en", ["one", "one"]),
+                                 ("寫出該公司的兩項特點。", "zh", ["兩"]),
+                                 ("寫出另一項可能導致價格上升的因素。", "zh", ["一"]),
+                                 ("從消費者的角度，解釋一項優點和一項缺點。", "zh", ["一", "一"])]:
+            with self.subTest(text):
+                self.assertEqual(dseword.count_words(text, side), want)
+
+    def test_ordinary_one_gives_no_note_and_blocks_no_change(self):
+        self.assertEqual([f["id"] for f in dseword.findings(self.lq(("Explain why two firms would not enter the market.", 1)))], [])
+        q = self.lq(("Explain why no one would buy the good at this price.", 2))
+        (c,), _ = changes(q, [{"id": "q1.a", "en": "Explain why consumers would not buy the good at this price."}])
+        self.assertNotIn("blocked", c)
+
+    def test_state_owned_is_not_the_command_state(self):
+        self.assertEqual(dseword.commands_of("State-owned enterprises dominate the market. Explain why.", "en"), ["explain_why"])
+        self.assertEqual(dseword.commands_of("Name-brand goods sell at a higher price.", "en"), [])
+        self.assertEqual(dseword.commands_of("State the law of demand.", "en"), ["state"])
+        q = self.lq(("Explain why prices are high.", 2), stem="State-owned enterprises dominate the market.")
+        (c,), _ = changes(q, [{"id": "q1.stem1", "en": "Enterprises owned by the government dominate the market."}])
+        self.assertNotIn("blocked", c)
+
+    def test_marks_are_judged_only_for_commands_with_ten_english_parts(self):
+        lq = dseword.lq_data()["commands"]
+        self.assertLess(lq["identify"]["n"][0], 10)
+        self.assertGreaterEqual(lq["identify"]["n"][1], 10)  # many 中文 parts: still too few marks read to judge
+        self.assertEqual([f["id"] for f in dseword.findings(self.lq(("Identify the problem the firm faces.", 5)))], [])
+        self.assertEqual([f["id"] for f in dseword.findings(self.lq(("指出該公司面對的問題。", 5), stem="假設雞蛋價格上升。"))], [])
+        self.assertEqual([f["id"] for f in dseword.findings(self.lq(("Name the type of market structure.", 6)))], ["lq.commandMarks"])
+
+    def test_unmeasured_chinese_forms_are_said_so(self):
+        measure = json.loads((ROOT / "tools/lq-measure.json").read_text(encoding="utf-8"))
+        cols = measure["commandsCols"]
+        lines = (ROOT / "SKILL.md").read_text(encoding="utf-8").splitlines()
+        unmeasured = [dict(zip(cols, row)) for row in measure["commands"].values()]
+        unmeasured = [r for r in unmeasured if r["nZh"] == 0 and r["nEn"] >= 10]
+        self.assertTrue(unmeasured)
+        for r in unmeasured:
+            row = next(line for line in lines if line.startswith(f"| {r['en']} |"))
+            with self.subTest(r["en"]):
+                self.assertIn("not measured", row)
+                self.assertNotIn(r["zh"].replace("…", "……"), row)
+
+
 class Samples(unittest.TestCase):
     def test_reads_the_samples(self):
         for stem in ("mock-lq-en", "mock-lq-zh"):

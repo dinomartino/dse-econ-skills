@@ -21,7 +21,7 @@
    "description": "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
    "description_zh": "Grok、Claude 或編程 AI 用這個檔案，毋須解壓。",
    "size": 85988,
-   "sha256": "55a63837b2ff7caf94c5028deabf8d4c23cc29e6694041ee68805258fb3f0181"
+   "sha256": "288a4b9ccdf2848b1b64ef8cfbf84d783e377b2bb070452ab1d814fe0d2e7d21"
   },
   {
    "name": "dse-econ-wording-chatgpt.zip",
@@ -30,7 +30,7 @@
    "description": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
    "description_zh": "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。",
    "size": 86535,
-   "sha256": "e35d6059c7a5e6c5119a05d800ecf89e986167f569a07e2010623716ff43e2a4"
+   "sha256": "c330cb56821098c7ee1a9130526dc93d99314e62b4aecf521905592199b08c24"
   },
   {
    "name": "SKILL.md",

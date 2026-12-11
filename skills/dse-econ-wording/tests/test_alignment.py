@@ -194,6 +194,10 @@ class LongQuestionCases(unittest.TestCase):
         self.assertEqual((ROOT / "tools/lq-cases.json").read_text(encoding="utf-8"), build.lq_cases(),
                          "tools/lq-cases.json: run python tools/build.py")
 
+    def test_the_case_file_has_no_simplified_characters(self):
+        """The editor copies tools/lq-cases.json into its source, where no Simplified character may appear."""
+        self.assertEqual(dseword.simplified_chars((ROOT / "tools/lq-cases.json").read_text(encoding="utf-8")), [])
+
 
 if __name__ == "__main__":
     unittest.main()

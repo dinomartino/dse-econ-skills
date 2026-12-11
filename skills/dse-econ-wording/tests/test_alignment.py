@@ -161,5 +161,39 @@ class Data(unittest.TestCase):
                                  "run tools/editor-golden/run.sh and make the tests pass")
 
 
+class LongQuestionCopy(unittest.TestCase):
+    """For long questions the direction is the other way: the skill measured Paper 2 and owns that data, and
+    the editor keeps a copy (src/dseStyle/lq/, written by its scripts/sync-lq-style.mjs) of house-style.json's
+    "lq" section and of tools/lq-cases.json. With an editor checkout, its copy must still be the skill's."""
+
+    COPIES = {"src/dseStyle/lq/lqStyle.json": lambda: dseword.style_data()["lq"],
+              "src/dseStyle/lq/lqCases.json": lambda: json.loads((ROOT / "tools/lq-cases.json").read_text(encoding="utf-8"))}
+
+    def test_the_editors_copy_is_the_skills(self):
+        editor = editor_checkout()
+        if editor is None:
+            self.skipTest("set DSE_EDITOR to an editor checkout to compare with it")
+        ref = os.environ.get("DSE_EDITOR_REF", "origin/develop")
+        found = 0
+        for path, ours in self.COPIES.items():
+            r = subprocess.run(["git", "-C", str(editor), "show", f"{ref}:{path}"], capture_output=True)
+            if r.returncode != 0:
+                continue  # the editor has not taken this file yet
+            found += 1
+            with self.subTest(path):
+                self.assertEqual(json.loads(r.stdout.decode("utf-8")), ours(),
+                                 f"the editor's {path} ({ref}) is not this skill's: run node scripts/sync-lq-style.mjs there")
+        if not found:
+            self.skipTest(f"the editor's {ref} has no copy of the long-question style yet")
+
+
+class LongQuestionCases(unittest.TestCase):
+    def test_the_case_file_is_current(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import build
+        self.assertEqual((ROOT / "tools/lq-cases.json").read_text(encoding="utf-8"), build.lq_cases(),
+                         "tools/lq-cases.json: run python tools/build.py")
+
+
 if __name__ == "__main__":
     unittest.main()

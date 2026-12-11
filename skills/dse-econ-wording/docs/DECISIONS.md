@@ -1,5 +1,20 @@
 # Decisions
 
+## 2026-12-11: the editor takes the long-question rules from here
+
+The Econ Worksheet editor now uses this skill's long-question house style in its own AI actions. For
+long questions the direction is the reverse of MC: **the skill owns the data** (it measured Paper 2)
+and the editor copies it, with a port of `commands_of`, `count_words` and `check_lq`.
+
+- `tools/lq-cases.json` (built by `tools/build.py` from `tests/fixtures/lq-case-inputs.json`, cases
+  written here): dseword's answers on commands, point counts and findings, with the finding words. The
+  editor copies it beside `house-style.json` → `lq` and its port must give the same answers.
+- `tests/test_alignment.py` `LongQuestionCopy`: with an editor checkout, the editor's copies
+  (`src/dseStyle/lq/lqStyle.json`, `lqCases.json` at `origin/develop`) must equal the skill's. A
+  re-measure or a rule change here turns it red until the editor syncs (its
+  `scripts/sync-lq-style.mjs`), on purpose.
+- Not a user-facing change: no new version.
+
 ## 2026-12-11: four slips in the long-question reading, version 0.2.1
 
 Found while planning the editor's port of the long-question rules; each has a test in

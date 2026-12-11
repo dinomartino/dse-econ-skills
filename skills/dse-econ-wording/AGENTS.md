@@ -47,6 +47,8 @@ paper ─► dseword.py read ─► questions.json ─► dseword.py check / ter
 | `edb-terms.json` | The EDB glossary as the editor reads it. Not MIT: see `NOTICE.md`. | **never by hand**: `tools/build.py` |
 | `tests/fixtures/editor-golden.json` | The editor's own answers on `editor-cases.json`, its data, and hashes of its rules. | **never by hand**: `tools/editor-golden/run.sh` |
 | `tests/fixtures/editor-cases.json`, `facts.json` | Cases and phrases written for this repo. | yes |
+| `tests/fixtures/lq-case-inputs.json` | Long-question cases written for this repo (commands, counts, findings). | yes |
+| `tools/lq-cases.json` | dseword's answers on them, for the editor's port of the long-question rules (it copies this file). | **never by hand**: `tools/build.py` |
 | `teacher/instructions.txt` | Text pasted into a ChatGPT / Grok project, < 1600 characters. | yes |
 | `samples/` | Questions written for this repo (never real past papers), the changes an AI might send, and `reports/` (built). | yes, except `reports/` |
 | `tools/build.py` | Writes the data files, `download/` and `samples/reports/`; `--check` for tests. | yes |

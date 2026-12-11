@@ -3,7 +3,7 @@ name: dse-econ-wording
 description: Improve the wording of a teacher's HKDSE Economics questions so they read like real HKDSE papers, in English and/or Traditional Chinese - Paper 1 multiple-choice questions (house style measured on 725 HKDSE Paper 1 questions) and Paper 2 long questions (measured on 665 parts of 219 HKDSE Paper 2 questions). Suggests one change at a time with its reason; a script checks every suggestion so numbers, the order of options and statements, the answer key, marks, part labels, command words and the economics terms never change, and gives a before/after diff, house-style notes and the EDB glossary terms. Use whenever someone shares DSE Economics MC or long / structured questions (a worksheet, test, mock, Word file, PDF or pasted text) and asks to improve, polish, proofread or tidy them, to "make it sound like DSE", or whether they follow the HKDSE style. Not for writing new questions or marking schemes.
 ---
 
-# DSE Economics wording · DSE 經濟科題目措辭
+# DSE Economics question wording · 題目字眼修飾
 
 Make a teacher's own questions read like HKDSE Economics: multiple-choice
 questions like Paper 1, long questions like Paper 2. You reword; the script

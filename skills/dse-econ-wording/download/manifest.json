@@ -4,10 +4,10 @@
  "date": "2026-12-11",
  "whats_new": {
   "en": [
-   "Long questions too: share your Paper 2-style long questions and get the wording improved to the HKDSE style, measured on 665 parts of 219 HKDSE Paper 2 questions (2012–2025, Sample and Practice Papers). The marks, the part labels, the command words (Explain why …, Calculate …) and the number of points asked are checked so they never change. Multiple-choice questions get the same advice as before."
+   "Long questions too: share your Paper 2-style long questions and get the wording improved to the HKDSE style, measured on 665 parts of 219 HKDSE Paper 2 questions (2012–2025, Sample and Practice Papers). The marks, the part labels, the command words (Explain why …, Calculate …) and the number of points asked are checked so they never change. Multiple-choice questions get the same advice as before. The skill is now called \"DSE Economics question wording\" (中文：題目字眼修飾), since it covers both."
   ],
   "zh": [
-   "新增長題目：把卷二式的長題目交給 AI，即可按 HKDSE 風格修飾字眼（分析 219 道 HKDSE 卷二題目、共 665 個分題得出，涵蓋 2012–2025 年、樣本試卷及練習試卷）。分數、分題標號、指示用語（解釋為什麼……、計算……）及要求的要點數目均經檢查，確保不會改變。選擇題的建議與以往相同。"
+   "新增長題目：把卷二式的長題目交給 AI，即可按 HKDSE 風格修飾字眼（分析 219 道 HKDSE 卷二題目、共 665 個分題得出，涵蓋 2012–2025 年、樣本試卷及練習試卷）。分數、分題標號、指示用語（解釋為什麼……、計算……）及要求的要點數目均經檢查，確保不會改變。選擇題的建議與以往相同。技能名稱改為「題目字眼修飾」（英文：DSE Economics question wording），因為現已涵蓋選擇題及長題目。"
   ]
  },
  "house_style": "hkdse-paper1-mc-v4",
@@ -20,8 +20,8 @@
    "title_zh": "dse-econ-wording（完整版，.zip）",
    "description": "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
    "description_zh": "Grok、Claude 或編程 AI 用這個檔案，毋須解壓。",
-   "size": 85082,
-   "sha256": "d37e54652c815ff58e6b61c0759321115f65b0e7eaed6c6015d55e4a3377e6d3"
+   "size": 85081,
+   "sha256": "314897915386f96dc2b5749d357332f0fd5b5ddd61e0021f84eabd10e983d5cb"
   },
   {
    "name": "dse-econ-wording-chatgpt.zip",
@@ -29,8 +29,8 @@
    "title_zh": "dse-econ-wording（ChatGPT 版，.zip）",
    "description": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
    "description_zh": "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。",
-   "size": 85629,
-   "sha256": "7ce27e112a1f4fbe4ad77208e30d50238425022ad9e35f79d58f7fa9ae0aa38b"
+   "size": 85628,
+   "sha256": "cf513c61388cf6037d5d0dfcea3440e29845f68b08533fef51e2dadb4b529bfc"
   },
   {
    "name": "SKILL.md",
@@ -38,8 +38,8 @@
    "title_zh": "指南（SKILL.md）",
    "description": "Only if your AI cannot open the .zip: the guide on its own (also inside the zip).",
    "description_zh": "AI 打不開 .zip 時才需要：單獨的指南（.zip 內已附）。",
-   "size": 29605,
-   "sha256": "6f1eb19863c001132a33c227e8e89b82b9587de44ff7df817db9744390bc1810"
+   "size": 29607,
+   "sha256": "ed260a61159de43ab5390beeab0b0539341e687c873b2d21c5ade57886b24953"
   },
   {
    "name": "instructions.txt",

@@ -1,4 +1,4 @@
-# DSE Economics MC wording · MC 題字眼修飾
+# DSE Economics question wording · 題目字眼修飾
 
 **Give your AI your own DSE Economics questions, multiple-choice or long,
 and get the wording improved to the HKDSE style, one change at a time with

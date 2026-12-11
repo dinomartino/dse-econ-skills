@@ -1,5 +1,5 @@
 {
- "note": "Long-question cases written for this repo (never past-paper text). tools/build.py runs dseword on them and writes tools/lq-cases.json with its answers, which a port of the long-question rules (the Econ Worksheet editor's) must reproduce.",
+ "note": "Long-question cases written for this repo (never past-paper text; no Simplified characters, since the editor copies the answers into its source, where they are not allowed). tools/build.py runs dseword on them and writes tools/lq-cases.json with its answers, which a port of the long-question rules (the Econ Worksheet editor's) must reproduce.",
  "commands": [
   ["en", "Is the policy a tax or a subsidy? Explain your answer."],
   ["en", "Is the policy a tax or a subsidy? Explain."],
@@ -128,7 +128,7 @@
    {"label": "a", "text": {"en": "With the aid of a diagram, explain how the quota affects the price of rice in Country A.", "zh": "以一幅供需圖輔助，解釋該配額會如何影響甲國的米價。"}, "marks": 4},
    {"label": "b", "text": {"en": "Is the quota a tax or a subsidy? Explain your answer.", "zh": "該配額屬稅項，還是補貼？解釋你的答案。"}, "marks": 2}]},
   {"q": "6", "stem": [{"en": "Suppose the price of rice rises.", "zh": "假設米價上升,"}], "parts": [
-   {"label": "a", "text": {"en": "Explain why.", "zh": "解释为什么。"}, "marks": 2}]},
+   {"label": "a", "text": {"en": "Explain why.", "zh": "解釋為什麼。"}, "marks": 2}]},
   {"q": "8", "stem": ["Suppose the market for taxi services is regulated."], "parts": [
    {"label": "a", "text": "Explain whether the regulation is a form of government intervention.", "marks": 9}]}
  ]

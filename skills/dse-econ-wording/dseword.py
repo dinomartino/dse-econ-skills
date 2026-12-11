@@ -29,7 +29,7 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 HERE = Path(__file__).resolve().parent
 LETTERS = "ABCDEFGH"
@@ -251,7 +251,8 @@ def lq_data() -> dict:
 LEAD_EN = re.compile(r"^(?:with the aid of|with reference to|in terms of|apart from|from the (?:viewpoint|perspective|point of view) of|"
                      r"based on|without using|using|under|given|according to|for each of|in each of|briefly)\b[^,]*,\s*", re.I)
 CUE_EN = re.compile(r"^(?:briefly\s+)?explain(?:\s+your\s+answers?)?\s*\.?$", re.I)
-CMD_EN = [(c, re.compile(p, re.I)) for c, p in [
+# (?!-): "State-owned …", "Name-brand …" are words of a sentence, not the commands State, Name.
+CMD_EN = [(c, re.compile(p + r"(?![-\u2010\u2011])", re.I)) for c, p in [
     ("agree", r"(?:do you agree|explain whether you agree)\b"), ("explain_whether", r"(?:briefly )?explain whether\b"),
     ("explain_how", r"(?:briefly )?explain how\b"), ("explain_why", r"(?:briefly )?explain why\b"),
     ("explain_which", r"(?:briefly )?explain which\b"), ("explain", r"(?:briefly )?explain\b"),
@@ -323,11 +324,44 @@ def command_name(command: str, lang: str) -> str:
     return "With the aid of a diagram, " + sub[0].lower() + sub[1:] if lang == "en" else "以圖輔助，" + sub
 
 
+# A count word asks for points only where it is the object of a command: "Give one reason", "State TWO
+# features", "explain one advantage and one disadvantage"; 「舉出兩個原因及一項例子」「寫出該公司的兩項特點」.
+# Elsewhere it is ordinary prose: "no one", "how one of the reasons …", 「為什麼一個國家……」.
+COUNT_VERB_EN = re.compile(r"\b(?:give|giving|state|name|list|identify|suggest|explain|describe|discuss|evaluate|define|justify|"
+                           r"provide|outline|draw|indicate)\s+$", re.I)
+COUNT_AND_EN = re.compile(r"(?:\band|\bor|,)\s+$", re.I)
+COUNT_EN = re.compile(r"\b(one|two|three|four)\b(?![-\u2010\u2011])", re.I)
+# Older and never-used verbs too (試述, 簡述 …): a reword that replaces one must keep its count.
+COUNT_VERB_ZH = r"(?:舉出|寫出|提出|指出|列出|列舉|說出|解釋|討論|描述|說明|評價|論證|試述|簡述|闡述|評述)"
+COUNT_ZH = re.compile(r"[一兩二三四](?=[項個種點])")
+ASK_ZH = re.compile(r"為什麼|為甚麼|為何|如何|是否|會否|能否|可否|哪")
+
+
 def count_words(text: str, side: str) -> list[str]:
-    """The number of points a part asks for: ONE / TWO / THREE (any case), 一項 / 兩個 …"""
-    if side == "zh":
-        return re.findall(r"[一兩二三四](?=[項個種點])", plain_of(text or ""))
-    return [w.lower() for w in re.findall(r"\b(one|two|three|four)\b", plain_of(text or ""), re.I)]
+    """The number of points a part asks for: ONE / TWO / THREE in capitals anywhere in an instruction; in lower
+    case only right after a command word ("Give one reason") or after "and" / "or" following such a count;
+    中文 一項 / 兩個 … right after a command word (舉出兩個, 寫出另一項), after 及 / 和 / 、 following such a
+    count, or after 的 when nothing asks a question between the command and it (寫出該公司的兩項特點)."""
+    out: list[str] = []
+    for sent in _instructions(text, side):
+        counted = False
+        if side == "zh":
+            for m in COUNT_ZH.finditer(sent):
+                before = sent[:m.start()]
+                verb = list(re.finditer(COUNT_VERB_ZH, before))
+                ok = bool(re.search(COUNT_VERB_ZH + r"(?:另|其中)?$", before)) \
+                    or (counted and bool(re.search(r"(?:及|和|與|或|、)$", before))) \
+                    or (before.endswith("的") and bool(verb) and not ASK_ZH.search(before[verb[-1].end():]))
+                if ok:
+                    out.append(m.group(0))
+                    counted = True
+            continue
+        for m in COUNT_EN.finditer(sent):
+            before = sent[:m.start()]
+            if m.group(1).isupper() or COUNT_VERB_EN.search(before) or (counted and COUNT_AND_EN.search(before)):
+                out.append(m.group(1).lower())
+                counted = True
+    return out
 
 
 POINTS = {"one": 1, "two": 2, "three": 3, "four": 4}
@@ -696,7 +730,8 @@ def _command_findings(q: dict, over: dict | None) -> list[dict]:
             nocmd.append(label)
             continue
         info = cmds.get(c)
-        if marks is not None and info and max(info["n"]) >= 10 and not info["range"][0] <= marks <= info["range"][1]:
+        # The marks of each command were read from its English parts (n[0]); judge only those seen in 10 or more.
+        if marks is not None and info and info["n"][0] >= 10 and not info["range"][0] <= marks <= info["range"][1]:
             bands.append({"label": label, "command": c, "marks": marks, "low": info["range"][0], "high": info["range"][1],
                           "median": info["median"] if info["median"] % 1 else int(info["median"])})
         text = (over or {}).get(part["key"], part["text"])[side] if part else " ".join(_stem_texts(q, over, side))

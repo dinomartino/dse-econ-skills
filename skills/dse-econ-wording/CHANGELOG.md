@@ -2,6 +2,11 @@
 
 Top entry = current version. `- en:` / `- zh:` lines are shown to teachers.
 
+## 0.2.1 — 2026-12-11
+
+- en: Long questions: fewer wrong warnings. Words such as "no one" or "one of the reasons" are no longer read as the number of points a question asks for, "State-owned …" is no longer read as the instruction "State", and marks are compared with the papers only for instructions the papers used often enough. Suggestions that were wrongly held back are now offered.
+- zh: 長題目：減少誤報。「no one」、「one of the reasons」或「一個國家」等字眼不再被當作題目要求的要點數目，「State-owned …」不再被當作指示用語「State」，而分數只會與試卷中出現次數足夠多的指示用語比較。以往被誤擋的建議現在會正常提出。
+
 ## 0.2.0 — 2026-12-11
 
 - en: Long questions too: share your Paper 2-style long questions and get the wording improved to the HKDSE style, measured on 665 parts of 219 HKDSE Paper 2 questions (2012–2025, Sample and Practice Papers). The marks, the part labels, the command words (Explain why …, Calculate …) and the number of points asked are checked so they never change. Multiple-choice questions get the same advice as before. The skill is now called "DSE Economics question wording" (中文：題目字眼修飾), since it covers both.

@@ -72,7 +72,27 @@ def _cells(row) -> list:
 
 
 def norm_question(q: dict, n: int) -> dict:
-    """One question in the shape the rest of the script reads (fields keyed like the editor's)."""
+    """One question in the shape the rest of the script reads (fields keyed like the editor's).
+    A question with "parts" (or "type": "lq") is a long question: see norm_lq."""
+    if q.get("parts") is not None or str(q.get("type") or "").lower() == "lq":
+        return norm_lq(q, n)
+    num, key, blocks, fields = _head(q, n)
+    statements = [bi(s) for s in q.get("statements", []) or []]
+    for i, s in enumerate(statements):
+        fields.append({"key": f"{key}.s{i + 1}", "kind": "statement", "text": s})
+    options = [bi(o) for o in q.get("options", []) or []]
+    for i, o in enumerate(options):
+        fields.append({"key": f"{key}.{LETTERS[i] if i < len(LETTERS) else i}", "kind": "option", "text": o})
+    answer = str(q.get("answer") or "").strip().upper()[:1]
+    if answer.isdigit():
+        answer = LETTERS[int(answer)] if int(answer) < len(LETTERS) else ""
+    sides = [s for s in SIDES if any(f["text"][s].strip() for f in fields)]
+    return {"q": num, "key": key, "type": "mc", "answer": answer, "blocks": blocks, "statements": statements,
+            "options": options, "fields": fields, "sides": sides}
+
+
+def _head(q: dict, n: int):
+    """The question's printed number, field-key prefix, stem blocks (texts and tables) and stem fields."""
     num = str(q.get("q", n)).strip() or str(n)
     key = "q" + re.sub(r"\s+", "", num).lstrip("qQ")
     stem_in = q.get("stem", [])
@@ -92,18 +112,7 @@ def norm_question(q: dict, n: int) -> dict:
         if "text" in b:
             stems += 1
             fields.append({"key": f"{key}.stem{stems}", "kind": "stem", "text": b["text"]})
-    statements = [bi(s) for s in q.get("statements", []) or []]
-    for i, s in enumerate(statements):
-        fields.append({"key": f"{key}.s{i + 1}", "kind": "statement", "text": s})
-    options = [bi(o) for o in q.get("options", []) or []]
-    for i, o in enumerate(options):
-        fields.append({"key": f"{key}.{LETTERS[i] if i < len(LETTERS) else i}", "kind": "option", "text": o})
-    answer = str(q.get("answer") or "").strip().upper()[:1]
-    if answer.isdigit():
-        answer = LETTERS[int(answer)] if int(answer) < len(LETTERS) else ""
-    sides = [s for s in SIDES if any(f["text"][s].strip() for f in fields)]
-    return {"q": num, "key": key, "answer": answer, "blocks": blocks, "statements": statements,
-            "options": options, "fields": fields, "sides": sides}
+    return num, key, blocks, fields
 
 
 def load_questions(path) -> list[dict]:
@@ -140,6 +149,91 @@ def style_item(q: dict, fields: dict | None = None) -> dict:
 
 def f_kind(q: dict, key: str) -> str:
     return next(f["kind"] for f in q["fields"] if f["key"] == key)
+
+
+# ---------------------------------------------------------------- long questions (Paper 2): the model
+
+ROMAN = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii")
+_ROMAN_RX = r"(?:viii|vii|vi|iv|v|iii|ii|i)"
+PART_REF = re.compile(r"[(（]\s*([a-h]|" + _ROMAN_RX + r")\s*[)）]")
+MARKS_RX = re.compile(r"[(（]\s*([0-9]{1,2})\s*(?:marks?|分)\s*[)）]", re.I)
+MARKS_END = re.compile(r"\s*" + MARKS_RX.pattern + r"\s*$", re.I)
+
+
+def part_label(raw, parent: str = "") -> str:
+    """A part label in one form: "a", "b(i)", "(i)" (from "(a)", "b.i", "(b)(i)", "（a）", "ii" under "b" ...)."""
+    t = re.sub(r"[\s().（）．]", "", str(raw or "")).lower()
+    letter = t[0] if t[:1] in tuple("abcdefgh") and t[:1] else ""
+    roman = t[len(letter):]
+    if not t or (roman and roman not in ROMAN):
+        return ""
+    if not letter and parent:
+        letter = parent[0] if parent[:1] in tuple("abcdefgh") and parent[:1] else ""
+    return letter + (f"({roman})" if roman else "")
+
+
+def show_label(label: str) -> str:
+    """"b(i)" → "(b)(i)"; "a" → "(a)"; "(i)" → "(i)"."""
+    return re.sub(r"^([a-h])", r"(\1)", label)
+
+
+def _marks(v):
+    try:
+        n = int(str(v).strip())
+    except (TypeError, ValueError):
+        return None
+    return n if n >= 0 else None
+
+
+def norm_lq(q: dict, n: int) -> dict:
+    """A long question: stem blocks (scenario, tables), then parts, each with a label and its marks.
+    Parts may be nested ({"label": "b", "parts": [{"label": "i", ...}]}) or flat ("b(i)").
+    Field keys: q9.stem1, q9.a, q9.b(i). "marks" on the question: its printed total (or the marks of a
+    question with no parts)."""
+    num, key, blocks, fields = _head(q, n)
+    parts = []
+
+    def walk(lst, parent):
+        for i, raw in enumerate(lst or []):
+            p = raw if isinstance(raw, dict) else {"text": raw}
+            label = part_label(p.get("label"), parent) or (
+                f"{parent[:1]}({ROMAN[i]})" if parent and i < len(ROMAN) else (LETTERS[i].lower() if i < len(LETTERS) else str(i + 1)))
+            part = {"label": label, "key": f"{key}.{label}", "marks": _marks(p.get("marks")), "text": bi(p.get("text"))}
+            parts.append(part)
+            fields.append({"key": part["key"], "kind": "part", "label": label, "marks": part["marks"], "text": part["text"]})
+            walk(p.get("parts"), label)
+    walk(q.get("parts"), "")
+    sides = [s for s in SIDES if any(f["text"][s].strip() for f in fields)]
+    return {"q": num, "key": key, "type": "lq", "answer": "", "blocks": blocks, "statements": [], "options": [],
+            "parts": parts, "marks": _marks(q.get("marks")), "fields": fields, "sides": sides}
+
+
+def is_lq(q: dict) -> bool:
+    return q.get("type") == "lq"
+
+
+def leaf_parts(q: dict) -> list[dict]:
+    """The parts that carry marks: those with no sub-part under them."""
+    labels = [p["label"] for p in q["parts"]]
+    return [p for p in q["parts"] if not any(o != p["label"] and o.startswith(p["label"] + "(") for o in labels)]
+
+
+def all_texts(q: dict, over: dict | None, side: str) -> list[str]:
+    """Every text of a question in one language, in paper order (table rows as "a | b")."""
+    if not is_lq(q):
+        item = style_item(q, over)
+        return [t for t in [item["stem"][side], *(x[side] for x in item["statements"]), *(o[side] for o in item["options"])] if t]
+    over = over or {}
+    by = {f["key"]: over.get(f["key"], f["text"]) for f in q["fields"]}
+    out, n = [], 0
+    for b in q["blocks"]:
+        if "text" in b:
+            n += 1
+            out.append(by[f"{q['key']}.stem{n}"][side])
+        else:
+            out.extend(table_lines(b["table"], side))
+    out += [by[p["key"]][side] for p in q["parts"]]
+    return [t for t in out if t]
 
 
 # ---------------------------------------------------------------- house-style check (port of the editor's checkDseStyle)
@@ -394,6 +488,64 @@ def check_style(item: dict, sides) -> list[dict]:
     return [found[i] for i in style_data()["findingIds"] if i in found]
 
 
+# ---------------------------------------------------------------- long questions: the house-style check
+
+# The editor's rules that hold for any HKDSE text (not only Paper 1 MC); the rest are measured on MC.
+LQ_FROM_MC = ("style.thousandsComma", "style.zhPunctuation", "style.zhSimplified", "style.zhMoney", "style.contraction",
+              "style.spelling")
+
+
+def _label_key(label: str):
+    m = re.fullmatch(r"([a-h]?)(?:\(([ivx]+)\))?", label)
+    if not m:
+        return None
+    return (m.group(1), ROMAN.index(m.group(2)) + 1 if m.group(2) in ROMAN else 0)
+
+
+def _labels_in_order(labels: list[str]) -> bool:
+    """(a), (b), (c) … and under each (i), (ii) … with nothing skipped."""
+    last_letter, last_roman = "", 0
+    for label in labels:
+        k = _label_key(label)
+        if k is None:
+            return False
+        letter, roman = k
+        if letter != last_letter:
+            want = chr(ord(last_letter) + 1) if last_letter else "a"
+            if letter and letter != want:
+                return False
+            last_letter, last_roman = letter, 0
+        if roman:
+            if roman != last_roman + 1:
+                return False
+            last_roman = roman
+        elif letter == last_letter and last_roman and label == letter:
+            return False
+    return True
+
+
+def check_lq(q: dict, over: dict | None = None) -> list[dict]:
+    """House-style findings for one long question: the editor's general rules, then the long-question ones."""
+    item = {"stem": {s: "\n".join(all_texts(q, over, s)) for s in SIDES}, "statements": [], "options": []}
+    found = [f for f in check_style(item, q["sides"]) if f["id"] in LQ_FROM_MC]
+    leaves = leaf_parts(q)
+    if not q["parts"] and q["marks"] is None:
+        found.append({"id": "lq.marksMissing", "params": {"label": "—"}})
+    missing = [show_label(p["label"]) for p in leaves if p["marks"] is None]
+    if missing:
+        found.append({"id": "lq.marksMissing", "params": {"label": " ".join(missing)}})
+    if q["parts"] and q["marks"] is not None and not missing and sum(p["marks"] for p in leaves) != q["marks"]:
+        found.append({"id": "lq.marksTotal", "params": {"total": q["marks"], "sum": sum(p["marks"] for p in leaves)}})
+    if q["parts"] and not _labels_in_order([p["label"] for p in q["parts"]]):
+        found.append({"id": "lq.labelOrder", "params": {"labels": " ".join(show_label(p["label"]) for p in q["parts"])}})
+    return found
+
+
+def findings(q: dict, over: dict | None = None) -> list[dict]:
+    """Every house-style finding for one question (MC: the editor's check; long question: check_lq)."""
+    return check_lq(q, over) if is_lq(q) else check_style(style_item(q, over), q["sides"])
+
+
 # ---------------------------------------------------------------- words
 
 # The skill's own notes (terms, labels, blanks, bold): not in the editor's catalogue.
@@ -410,6 +562,9 @@ OWN_WORDS = {
         "blockedNumbers": "Not offered: the numbers changed ({detail}).",
         "blockedOrder": "Not offered: the options or statements read as moved.",
         "blockedKey": "Not offered: the answer changed ({detail}).",
+        "blockedMarks": "Not offered: the marks changed ({detail}).",
+        "blockedLabels": "Not offered: the part labels changed ({detail}).",
+        "blockedTerms": "Not offered: an EDB term is gone ({detail}). Keep the economics terms as written.",
     },
     "zh": {
         "termLost": "{side}少了一個教育局詞彙：「{term}」。請保留原有的經濟學用語（除非原文是筆誤）。",
@@ -423,16 +578,32 @@ OWN_WORDS = {
         "blockedNumbers": "不建議採用：數字改變了（{detail}）。",
         "blockedOrder": "不建議採用：選項或陳述的次序似乎改變了。",
         "blockedKey": "不建議採用：答案改變了（{detail}）。",
+        "blockedMarks": "不建議採用：分數改變了（{detail}）。",
+        "blockedLabels": "不建議採用：分題標號改變了（{detail}）。",
+        "blockedTerms": "不建議採用：少了教育局詞彙（{detail}）。請保留原有的經濟學用語。",
+    },
+}
+# The skill's long-question findings (HKDSE Paper 2, measured by the skill, not the editor's).
+LQ_WORDS = {
+    "en": {
+        "marksMissing": "Give the marks of every part, as HKDSE papers do: “(3 marks)”, “(1 mark)” (missing: {label}).",
+        "marksTotal": "The marks of the parts add up to {sum}, not the {total} printed for the question.",
+        "labelOrder": "The parts should run (a), (b), (c) … and (i), (ii) … under a part, nothing skipped ({labels}).",
+    },
+    "zh": {
+        "marksMissing": "請如 HKDSE 試卷般列出每個分題的分數：「(3分)」（缺少：{label}）。",
+        "marksTotal": "各分題分數合共 {sum} 分，與題目印出的 {total} 分不符。",
+        "labelOrder": "分題應順序排列：(a)、(b)、(c)……，分題之下為 (i)、(ii)……，不可跳號（{labels}）。",
     },
 }
 UI = {
-    "en": {"question": "Question {q}", "stem": "Question text", "statement": "Statement ({n})", "option": "Option {letter}",
+    "en": {"question": "Question {q}", "stem": "Question text", "statement": "Statement ({n})", "option": "Option {letter}", "part": "Part {label}",
            "en": "English", "zh": "中文", "before": "Before", "after": "After", "why": "Why", "changed": "Changed",
            "notes": "Notes", "clean": "In the house style: nothing to improve.", "summary": "{changes} suggested change(s) in {questions} question(s)",
            "styleNotes": "HKDSE style notes {before} → {after}", "blockedCount": "{n} not offered (a guard stopped it)",
            "terms": "EDB terms", "none": "none", "styleTitle": "HKDSE house style", "statementWord": "statement", "optionWord": "option",
            "answer": "Answer", "offered": "Offered", "blocked": "Not offered", "accepted": "{n} change(s) applied", "skipped": "{n} not applied"},
-    "zh": {"question": "第 {q} 題", "stem": "題幹", "statement": "陳述 ({n})", "option": "選項 {letter}",
+    "zh": {"question": "第 {q} 題", "stem": "題幹", "statement": "陳述 ({n})", "option": "選項 {letter}", "part": "分題 {label}",
            "en": "英文", "zh": "中文", "before": "原文", "after": "建議", "why": "原因", "changed": "改動",
            "notes": "備註", "clean": "已符合 HKDSE 風格，毋須修改。", "summary": "{questions} 題共有 {changes} 項建議修改",
            "styleNotes": "HKDSE 風格提示 {before} → {after}", "blockedCount": "{n} 項不建議採用（未通過檢查）",
@@ -461,6 +632,8 @@ def finding_text(f: dict, lang: str) -> str:
         p["side"] = side_word(p["side"], lang)
     if f["id"].startswith("style."):
         return fill(style_data()["words"][lang][_word_key(f["id"])], **p)
+    if f["id"].startswith("lq."):
+        return fill(LQ_WORDS[lang][f["id"].split(".", 1)[1]], **p)
     return fill(OWN_WORDS[lang][f["id"].split(".", 1)[1]], **p)
 
 
@@ -545,6 +718,7 @@ STRIP = {
     "stem": re.compile(r"^\s*(?:Q(?:uestion)?\s*)?[0-9]{1,2}\s*[.)．、]\s*", re.I),
     "option": re.compile(r"^\s*(?:[(（][A-D][)）]|[A-D][.．)])\s*"),
     "statement": re.compile(r"^\s*[(（][1-9][)）]\s*"),
+    "part": re.compile(r"^\s*(?:[(（][a-h][)）]\s*(?:[(（]" + _ROMAN_RX + r"[)）])?|[(（]" + _ROMAN_RX + r"[)）])\s*"),
 }
 
 
@@ -869,6 +1043,12 @@ def changes_of(q: dict, item: dict) -> tuple[list[dict], list[dict]]:
             stripped = new.strip() if strip.search(plain(old)) else strip.sub("", new.strip())
             if stripped != new.strip():
                 notes.append({"id": "own.label", "params": {"label": new.strip()[:len(new.strip()) - len(stripped)].strip()}})
+            if is_lq(q):  # the part's own marks, printed beside it, are not part of its text
+                own = field.get("marks") if field["kind"] == "part" else (q["marks"] if not q["parts"] else None)
+                m = MARKS_END.search(stripped)
+                if m and own is not None and int(m.group(1)) == own and not MARKS_END.search(plain(old)):
+                    notes.append({"id": "own.label", "params": {"label": m.group(0).strip()}})
+                    stripped = stripped[:m.start()].rstrip()
             runs = tidy(stripped, side)
             if runs == old.strip():
                 continue
@@ -878,9 +1058,11 @@ def changes_of(q: dict, item: dict) -> tuple[list[dict], list[dict]]:
             continue
         change = {"id": field["key"], "q": q["q"], "kind": field["kind"], "before": field["text"], "after": after,
                   "sides": sides, "why": raw["why"], "notes": notes}
+        if is_lq(q):
+            lq_guards(change, sides)
         for side in sides:
             moved = numbers_moved(field["text"][side], after[side])
-            if moved:
+            if moved and "blocked" not in change:
                 change["blocked"] = {"reason": "numbers",
                                      "detail": " ".join([f"−{n}" for n in moved["lost"]] + [f"+{n}" for n in moved["added"]])}
                 break
@@ -892,7 +1074,7 @@ def changes_of(q: dict, item: dict) -> tuple[list[dict], list[dict]]:
             if [w for w in _bold(b) if w.strip().upper() not in [x.strip().upper() for x in _bold(a)]]:
                 notes.append({"id": "own.bold", "params": {"side": side, "before": " ".join(_bold(b)) or "—",
                                                             "after": " ".join(_bold(a)) or "—"}})
-            for term in lost_terms(b, a, side):
+            for term in ([] if is_lq(q) else lost_terms(b, a, side)):  # a long question blocks instead (lq_guards)
                 notes.append({"id": "own.termLost", "params": {"side": side, "term": term}})
             if side == "zh":
                 had = {h["form"] for h in hk_forms(b)}
@@ -917,6 +1099,38 @@ def changes_of(q: dict, item: dict) -> tuple[list[dict], list[dict]]:
     return changes, ignored
 
 
+def _multiset_moved(before: list[str], after: list[str]) -> str:
+    lost = list(before)
+    added = []
+    for x in after:
+        if x in lost:
+            lost.remove(x)
+        else:
+            added.append(x)
+    return " ".join([f"−{x}" for x in lost] + [f"+{x}" for x in added])
+
+
+def lq_guards(change: dict, sides) -> None:
+    """A long question's guards, before the numbers guard: the marks printed in the text, the part labels
+    it names ("in (a)", "(b)(i)") and its EDB terms never change. Sets change["blocked"]."""
+    for side in sides:
+        b, a = plain(change["before"][side]), plain(change["after"][side])
+        form = lambda m: fold_width(re.sub(r"\s+", " ", m.group(0))).replace("( ", "(").replace(" )", ")")
+        moved = _multiset_moved([form(m) for m in MARKS_RX.finditer(b)], [form(m) for m in MARKS_RX.finditer(a)])
+        if moved:
+            change["blocked"] = {"reason": "marks", "detail": moved}
+            return
+        moved = _multiset_moved([f"({m.group(1)})" for m in PART_REF.finditer(b)], [f"({m.group(1)})" for m in PART_REF.finditer(a)])
+        if moved:
+            change["blocked"] = {"reason": "labels", "detail": moved}
+            return
+    for side in sides:
+        lost = lost_terms(change["before"][side], change["after"][side], side)
+        if lost:
+            change["blocked"] = {"reason": "terms", "detail": "、".join(lost) if side == "zh" else ", ".join(lost)}
+            return
+
+
 def review(questions: list[dict], items: list[dict]) -> list[dict]:
     by_key = {_nk(i["q"]).lstrip("q"): i for i in items}
     results = []
@@ -925,16 +1139,13 @@ def review(questions: list[dict], items: list[dict]) -> list[dict]:
         changes, ignored = changes_of(q, item) if item else ([], [])
         offered = {c["id"]: c["after"] for c in changes if "blocked" not in c}
         results.append({"q": q["q"], "key": q["key"], "sides": q["sides"], "changes": changes, "ignored": ignored,
-                        "styleBefore": check_style(style_item(q), q["sides"]),
-                        "styleAfter": check_style(style_item(q, offered), q["sides"]),
+                        "styleBefore": findings(q), "styleAfter": findings(q, offered),
                         "termsBefore": hk_forms_of(q, None), "termsAfter": hk_forms_of(q, offered)})
     return results
 
 
 def hk_forms_of(q: dict, over: dict | None) -> list[dict]:
-    item = style_item(q, over)
-    texts = [item["stem"]["zh"], *(s["zh"] for s in item["statements"]), *(o["zh"] for o in item["options"])]
-    return hk_forms("\n".join(t for t in texts if t))
+    return hk_forms("\n".join(all_texts(q, over, "zh")))
 
 
 # ---------------------------------------------------------------- output
@@ -952,6 +1163,8 @@ def where(q: dict, key: str, kind: str, lang: str) -> str:
         part = u["stem"] + (f" {n}" if sum(1 for f in q["fields"] if f["kind"] == "stem") > 1 else "")
     elif kind == "statement":
         part = fill(u["statement"], n=tail[1:])
+    elif kind == "part":
+        part = fill(u["part"], label=show_label(tail))
     else:
         part = fill(u["option"], letter=tail)
     return f"{fill(u['question'], q=q['q'])} · {part}"
@@ -963,6 +1176,8 @@ def block_text(c: dict, lang: str) -> str:
         return fill(OWN_WORDS[lang]["blockedNumbers"], detail=b["detail"])
     if b["reason"] == "order":
         return OWN_WORDS[lang]["blockedOrder"]
+    if b["reason"] in ("marks", "labels", "terms"):
+        return fill(OWN_WORDS[lang]["blocked" + b["reason"].capitalize()], detail=b["detail"])
     return fill(OWN_WORDS[lang]["blockedKey"], detail=b["detail"])
 
 
@@ -970,7 +1185,7 @@ def check_report(questions: list[dict], lang: str) -> str:
     u = UI[lang]
     lines = []
     for q in questions:
-        found = check_style(style_item(q), q["sides"])
+        found = findings(q)
         hk = hk_forms_of(q, None)
         notes = [finding_text(f, lang) for f in found] + [fill(OWN_WORDS[lang]["termHK"], **h) for h in hk]
         lines.append(f"**{fill(u['question'], q=q['q'])}**")
@@ -983,10 +1198,9 @@ def terms_report(questions: list[dict], lang: str) -> str:
     u = UI[lang]
     lines = []
     for q in questions:
-        item = style_item(q)
         found = []
         for side in q["sides"]:
-            texts = "\n".join([item["stem"][side], *(s[side] for s in item["statements"]), *(o[side] for o in item["options"])])
+            texts = "\n".join(all_texts(q, None, side))
             if side == "en":
                 found += [f"{t['text']} ({t['zh']})" for t in terms_en(texts)]
             else:
@@ -1107,6 +1321,12 @@ def to_json_question(q: dict, over: dict | None = None) -> dict:
         else:
             stem.append({"table": [[_flat(c) for c in row] for row in b["table"]]})
     out = {"q": q["q"], "stem": stem}
+    if is_lq(q):
+        out["parts"] = [{"label": p["label"], "text": _flat(over.get(p["key"], p["text"])), **({"marks": p["marks"]} if p["marks"] is not None else {})}
+                        for p in q["parts"]]
+        if q["marks"] is not None:
+            out["marks"] = q["marks"]
+        return out
     st = [_flat(get(f)) for f in q["fields"] if f["kind"] == "statement"]
     if st:
         out["statements"] = st
@@ -1141,12 +1361,42 @@ def paper_md(questions: list[dict], sides=None) -> str:
                     lines.append("   |" + "---|" * len(rows[0]))
                     lines += ["   | " + " | ".join(c[side] for c in row) + " |" for row in rows[1:]]
                     lines.append("")
+            if is_lq(q):
+                if first:
+                    lines.append(f"{q['q']}.")
+                lines += _lq_part_lines(q, side)
+                lines.append("")
+                continue
             for i, s in enumerate(q["statements"]):
                 lines.append(f"   ({i + 1}) {s[side]}")
             for i, o in enumerate(q["options"]):
                 lines.append(f"   {LETTERS[i]}. {o[side]}")
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"
+
+
+def marks_text(n, side: str) -> str:
+    """"(3 marks)", "(1 mark)", "(3分)": the forms HKDSE Paper 2 prints."""
+    if side == "zh":
+        return f"({n}分)"
+    return f"({n} mark)" if n == 1 else f"({n} marks)"
+
+
+def _lq_part_lines(q: dict, side: str) -> list[str]:
+    labels = {p["label"] for p in q["parts"]}
+    out = []
+    if not q["parts"] and q["marks"] is not None:
+        out.append(f"   {marks_text(q['marks'], side)}")
+    for p in q["parts"]:
+        label = p["label"]
+        nested = "(" in label and label[:1] in labels
+        shown = label[label.index("("):] if nested else show_label(label)
+        text = " ".join(x for x in [shown, p["text"][side].replace("\n", " "),
+                                     marks_text(p["marks"], side) if p["marks"] is not None else ""] if x)
+        out.append(("      " if nested else "   ") + text)
+    if q["parts"] and q["marks"] is not None:
+        out.append(f"   {marks_text(q['marks'], side)}")
+    return out
 
 
 # ---------------------------------------------------------------- read (questions out of a paper)
@@ -1156,6 +1406,7 @@ OPT = re.compile(r"^\s*(?:[(（]([A-D])[)）]|([A-D])[.．)])\s*(.*)$")
 STMT = re.compile(r"^\s*[(（]([1-9])[)）]\s*(.*)$")
 ANS = re.compile(r"^\s*(?:answer|ans|key|答案)\s*[:：]?\s*\(?([A-D])\)?\s*$", re.I)
 INLINE_OPT = re.compile(r"\s{2,}(?=(?:[(（][B-D][)）]|[B-D][.．)])\s)")
+PART_LINE = re.compile(r"^\s*(?:[(（]\s*([a-h])\s*[)）]\s*(?:[(（]\s*(" + _ROMAN_RX + r")\s*[)）])?|[(（]\s*(" + _ROMAN_RX + r")\s*[)）])\s*(.*)$")
 
 
 def _ends(text: str) -> bool:
@@ -1164,9 +1415,10 @@ def _ends(text: str) -> bool:
 
 def parse_text(text: str) -> list[dict]:
     """Numbered MC questions out of plain text: stem lines, (1) statements, A–D options, 'Answer: C'.
-    A line ending without a stop runs on into the next one (a wrapped line); '|' rows make a table."""
+    A line ending without a stop runs on into the next one (a wrapped line); '|' rows make a table.
+    Long questions too: no options, but parts "(a)", "(b)(i)", "(ii)" and marks "(3 marks)" / "(3分)"."""
     qs, cur, table = [], None, None
-    last = None  # where a continuation line goes: ('stem', i) / ('st', i) / ('opt', i)
+    last = None  # where a continuation line goes: ('stem', i) / ('st', i) / ('opt', i) / ('part', i)
 
     def add_line(kind, line):
         nonlocal last
@@ -1202,8 +1454,10 @@ def parse_text(text: str) -> list[dict]:
             cur["answer"] = m.group(1).upper()
             continue
         m = Q_START.match(line)
-        if m and (cur is None or cur["options"] or not cur["stem"]):
-            cur = {"q": m.group(1), "stem": [], "statements": [], "options": []}
+        lq_done = cur is not None and (cur["parts"] or MARKS_END.search(_last_text(cur))) \
+            and not re.match(r"\s*[0-9]{1,2}\s*[.．]\s*[0-9]", line)
+        if m and (cur is None or cur["options"] or not cur["stem"] or lq_done):
+            cur = {"q": m.group(1), "stem": [], "statements": [], "options": [], "parts": []}
             qs.append(cur)
             last = None
             if m.group(2).strip():
@@ -1219,6 +1473,18 @@ def parse_text(text: str) -> list[dict]:
                     cur["options"].append(om.group(3).strip())
                     last = ("opt", len(cur["options"]) - 1)
             continue
+        m = PART_LINE.match(line)
+        if m and not cur["options"] and not cur["statements"]:
+            letter, roman = m.group(1) or "", m.group(2) or m.group(3) or ""
+            parent = cur["parts"][-1]["label"] if cur["parts"] else ""
+            cur["parts"].append({"label": part_label(letter + roman, parent), "text": m.group(4).strip()})
+            last = ("part", len(cur["parts"]) - 1)
+            continue
+        if last and last[0] == "part":
+            target = cur["parts"][-1]
+            sep = "" if side_of(target["text"] + line) == "zh" else " "
+            target["text"] = (target["text"] + sep + line.strip()).strip()
+            continue
         m = STMT.match(line)
         if m and not cur["options"]:
             cur["statements"].append(m.group(2).strip())
@@ -1232,7 +1498,45 @@ def parse_text(text: str) -> list[dict]:
         if last and last[0] == "stem-break":
             last = None
         add_line("stem", line)
-    return [q for q in qs if q["options"]]
+    out = []
+    for q in qs:
+        if q["options"]:
+            for part in q.pop("parts"):  # "(a) …" lines in an MC question stay in its stem
+                q["stem"].append(f"{show_label(part['label'])} {part['text']}".strip())
+            out.append(q)
+        elif q["parts"] or MARKS_END.search(_last_text(q)):
+            out.append(_lq_from_text(q))
+    return out
+
+
+def _last_text(q: dict) -> str:
+    if q.get("parts"):
+        return q["parts"][-1]["text"]
+    texts = [b for b in q["stem"] if isinstance(b, str)]
+    return texts[-1] if texts else ""
+
+
+def _lq_from_text(q: dict) -> dict:
+    """A long question read from text: the marks at the end of a part (or of the question) moved into "marks"."""
+    out = {"q": q["q"], "stem": q["stem"]}
+    parts = []
+    for p in q["parts"]:
+        m = MARKS_END.search(p["text"])
+        part = {"label": p["label"], "text": p["text"][:m.start()].rstrip() if m else p["text"]}
+        if m:
+            part["marks"] = int(m.group(1))
+        parts.append(part)
+    if parts:
+        out["parts"] = parts
+    else:
+        i = max(i for i, b in enumerate(q["stem"]) if isinstance(b, str))
+        m = MARKS_END.search(q["stem"][i])
+        out["stem"] = list(q["stem"])
+        out["stem"][i] = q["stem"][i][:m.start()].rstrip()
+        out["stem"] = [b for b in out["stem"] if b != ""]
+        out["parts"] = []
+        out["marks"] = int(m.group(1))
+    return out
 
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -1403,7 +1707,7 @@ def main(argv=None) -> int:
     lang = _lang(args, questions)
     if args.cmd == "check":
         if args.json:
-            res = [{"q": q["q"], "findings": check_style(style_item(q), q["sides"]), "hk": hk_forms_of(q, None)} for q in questions]
+            res = [{"q": q["q"], "findings": findings(q), "hk": hk_forms_of(q, None)} for q in questions]
             out.write(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
         else:
             out.write(check_report(questions, lang))
@@ -1412,10 +1716,9 @@ def main(argv=None) -> int:
         if args.json:
             res = []
             for q in questions:
-                item = style_item(q)
                 t = {}
                 for side in q["sides"]:
-                    texts = "\n".join([item["stem"][side], *(s[side] for s in item["statements"]), *(o[side] for o in item["options"])])
+                    texts = "\n".join(all_texts(q, None, side))
                     t[side] = terms_en(texts) if side == "en" else terms_zh(texts)
                 res.append({"q": q["q"], "terms": t})
             out.write(json.dumps(res, ensure_ascii=False, indent=1) + "\n")

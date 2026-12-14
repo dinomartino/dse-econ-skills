@@ -14,7 +14,7 @@ import { POLISH_PROMPT_VERSION, POLISH_RULES, POLISH_SCHEMA } from '@/polish/pro
 import { numbersMoved, orderMoved } from '@/polish/guard';
 import { diffText } from '@/polish/diff';
 import { OPTION_LETTER, STATEMENT_NUMBER, STEM_NUMBER, toRuns } from '@/generate/validate';
-import { digitGroups } from '@/translate/wire';
+import { digitGroups, spacesAsBlanks } from '@/translate/wire';
 import { SIMPLIFIED_PAIRS, simplifiedChars } from '@/translate/simplified';
 import { DENY } from '@/glossary/deny';
 import { parseGlossary, type RawGlossary } from '@/glossary/parse';
@@ -95,6 +95,7 @@ test('export editor golden', () => {
       strips: (CASES.strips as [string, string][]).map(([k, s]) => strip(k, s)),
       optionNumbers: (CASES.optionNumbers as string[]).map(optionNumber),
       simplified: (CASES.simplified as string[]).map(simplifiedChars),
+      spacedBlanks: (CASES.spacedBlanks as string[]).map(spacesAsBlanks),
     },
   };
   writeFileSync(OUT, JSON.stringify(golden, null, 1) + '\n');

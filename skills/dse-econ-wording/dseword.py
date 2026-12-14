@@ -1242,6 +1242,29 @@ def dollars_lost_of(q: dict, over: dict | None) -> list[dict]:
     return dollars_lost("\n".join(all_texts(q, over, "zh"))) if "zh" in q["sides"] else []
 
 
+# ---------------------------------------------------------------- blanks written as spaces (port of the editor's spacesAsBlanks)
+
+SPACED_BLANK = re.compile(r"(?:[ \u00a0]|&nbsp;){4,}")
+WORDISH = re.compile(r"[^\W_]")
+
+
+def _is_cjk(ch: str) -> bool:
+    return bool(re.match(r"[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]", ch))  # the editor's isCjk
+
+
+def spaces_as_blanks(text: str, blank: str = "________") -> str:
+    """A blank an AI wrote as spaces ("the product is            ."): four or more spaces in a row
+    (no-break ones too) are the blank it meant, so it stays a blank and is not tidied away.
+    English keeps a space between a word and the blank; 中文 none."""
+    def one(m):
+        before = text[m.start() - 1] if m.start() > 0 else ""
+        after = text[m.end()] if m.end() < len(text) else ""
+        lead = " " if before and (WORDISH.match(before) or before == ">") and not _is_cjk(before) else ""
+        trail = " " if after and (WORDISH.match(after) or after == "<") and not _is_cjk(after) else ""
+        return f"{lead}{blank}{trail}"
+    return SPACED_BLANK.sub(one, text)
+
+
 # ---------------------------------------------------------------- tidy (light: the editor's studio tidy does more)
 
 def tidy(text: str, side: str) -> str:
@@ -1318,7 +1341,7 @@ def changes_of(q: dict, item: dict) -> tuple[list[dict], list[dict]]:
                 if m and own is not None and int(m.group(1)) == own and not MARKS_END.search(plain(old)):
                     notes.append({"id": "own.label", "params": {"label": m.group(0).strip()}})
                     stripped = stripped[:m.start()].rstrip()
-            runs = tidy(stripped, side)
+            runs = tidy(spaces_as_blanks(stripped), side)
             if runs == old.strip():
                 continue
             after[side] = runs

@@ -94,6 +94,9 @@ class Guards(unittest.TestCase):
     def test_labels_the_paper_prints_are_stripped(self):
         same(self, GOLDEN["results"]["strips"], [dseword.STRIP[k].sub("", s, count=1) for k, s in CASES["strips"]])
 
+    def test_blanks_written_as_spaces_are_blanks(self):
+        same(self, GOLDEN["results"]["spacedBlanks"], [dseword.spaces_as_blanks(s, "<blank/>") for s in CASES["spacedBlanks"]])
+
     def test_diff(self):
         same(self, GOLDEN["results"]["diffs"], [dseword.diff_text(a, b) for a, b in CASES["diffs"]])
 

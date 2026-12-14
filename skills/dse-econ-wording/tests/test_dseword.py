@@ -107,6 +107,12 @@ class Review(unittest.TestCase):
         (c,), _ = self.changes(q, [{"id": "q1.stem1", "zh": "每支筆的價格由 $5 升至 $8。下列哪項正確？"}])
         self.assertEqual(c["notes"], [])
 
+    def test_a_blank_written_as_spaces_stays_a_blank(self):
+        q = Q(stem=["The demand for the product is ________. Which of the following is correct?"], options=["a", "b", "c", "d"], answer="A")
+        (c,), _ = self.changes(q, [{"id": "q1.stem1", "en": "The demand for this product is            . Which of the following is correct?"}])
+        self.assertEqual(c["after"]["en"], "The demand for this product is ________. Which of the following is correct?")
+        self.assertNotIn("own.blanks", [n["id"] for n in c["notes"]])
+
     def test_lost_blanks_and_bold_are_noted(self):
         q = Q(stem=["Which of the following is **NOT** correct? The price will ________."], options=["a", "b", "c", "d"], answer="A")
         (c,), _ = self.changes(q, [{"id": "q1.stem1", "en": "Which of the following is not correct? The price will change."}])

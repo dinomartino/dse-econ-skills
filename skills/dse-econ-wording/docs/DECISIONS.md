@@ -1,5 +1,18 @@
 # Decisions
 
+## 2026-12-14: golden re-recorded; a blank written as spaces stays a blank
+
+- **The editor's Improve wording reads a blank an AI wrote as spaces as the blank it meant**
+  (four or more spaces, no-break ones too; English keeps a space between a word and the
+  blank, 中文 none). The skill does the same before its tidy (`spaces_as_blanks`), so such a
+  change keeps its `________` and no longer shows a "blanks changed" note.
+  `editor-cases.json` → `spacedBlanks` holds cases written here; the golden records the
+  editor's own answers and `test_alignment.py` pins the port to them.
+- **Golden re-recorded** from the editor's current `develop`. The style, guard and diff answers
+  on the existing cases did not change; only the source hash of the editor's wording run did.
+- **萬元 stays as it is (the maintainer's decision).** `style.zhMoney` keeps 萬 beside 百萬 and
+  億 ("$300萬元" → "300萬元"), and the skill's lost-"$" note never reads 300萬元 as a lost "$".
+
 ## 2026-12-11: the editor takes the long-question rules from here
 
 The Econ Worksheet editor now uses this skill's long-question house style in its own AI actions. For
@@ -128,8 +141,7 @@ Found while planning the editor's port of the long-question rules; each has a te
    editor's translation check asks the same of a translation against its English, the skill
    on any 中文 text). Amounts in millions or billions keep the house style's 百萬元／億元
    with no "$" (`style.zhMoney`). 萬元 is left alone: `style.zhMoney` treats "$300萬元" →
-   "300萬元" as right, so calling 300萬元 a lost "$" would contradict it until that rule
-   changes in the editor.
+   "300萬元" as right (kept on purpose, see 2026-12-14).
 3. **A lighter 中文 tidy.** The editor tidies a reply with its translator's normaliser (Hong
    Kong forms, full-width punctuation). The skill converts the editor's Simplified-only
    characters and half-width ，？：；！ beside Chinese; the style check flags the rest.

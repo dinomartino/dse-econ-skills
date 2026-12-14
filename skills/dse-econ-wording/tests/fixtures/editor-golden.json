@@ -1,6 +1,6 @@
 {
  "note": "Written by tools/editor-golden/run.sh from the Econ Worksheet editor. Never edit by hand.",
- "editorCommit": "ed5a17a5",
+ "editorCommit": "a21c4741",
  "sources": {
   "src/dseStyle/profile.ts": "59114268fa907b286233c50b6b0fe9355ee0efaf92c7eea8b1e7448d2a86ff1a",
   "src/dseStyle/check.ts": "363baa965a52605870513466b4ba37545c1853a877ae1c49766047d567f0d653",
@@ -8,7 +8,7 @@
   "src/polish/prompt.ts": "91c4179e50fe994627f8f2fa4b56701d28904a3592cff940bb67641eea6bf85d",
   "src/polish/guard.ts": "ba2352c8e9ff4ab66dd6db0a8ec1444777987fdd0ed44c78b09165d9864e3cc3",
   "src/polish/diff.ts": "c093b3353fb2054122e14c02b85aa64ad916f3f9e1b03d02b77a4723e66bfde5",
-  "src/polish/run.ts": "80e5cf6e5b903a8f9de7e3c8fc05e1ed0d26757c59c8f9f7ea70ce973cf00f60",
+  "src/polish/run.ts": "1d57c124e91c57cc31da3606c1e7678f40df32dec817d27ff2d2a3a833669ba0",
   "src/translate/simplified.ts": "d480fabffc51e705a17d14baf31596686a18dfdc47eac093428295cf92f6f4de",
   "src/glossary/deny.ts": "80a49d1efa5fcf6f61974a81fde8392ca2078a61f4e8db3098055edddaa216e9",
   "src/glossary/data/edb-economics-2020.json": "ac3af2bb1ee24392a27a85c8ac9c574c184d8192f02be944ed8941c9a135114d"
@@ -16346,6 +16346,15 @@
     "币",
     "应"
    ]
+  ],
+  "spacedBlanks": [
+   "The demand for the product is <blank/>.",
+   "Output falls by <blank/> units.",
+   "The price <blank/> rises.",
+   "Only   three spaces.",
+   "該產品的需求是<blank/>。",
+   "價格上升，<blank/>下降。",
+   "<blank/> is the answer."
   ]
  }
 }

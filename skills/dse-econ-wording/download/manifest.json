@@ -20,8 +20,8 @@
    "title_zh": "dse-econ-wording（完整版，.zip）",
    "description": "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
    "description_zh": "Grok、Claude 或編程 AI 用這個檔案，毋須解壓。",
-   "size": 85988,
-   "sha256": "288a4b9ccdf2848b1b64ef8cfbf84d783e377b2bb070452ab1d814fe0d2e7d21"
+   "size": 86844,
+   "sha256": "7009bd2244cba3cb68289d962f1f4a2ef131fe6b61c69af150a60ee98a740453"
   },
   {
    "name": "dse-econ-wording-chatgpt.zip",
@@ -29,8 +29,8 @@
    "title_zh": "dse-econ-wording（ChatGPT 版，.zip）",
    "description": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
    "description_zh": "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。",
-   "size": 86535,
-   "sha256": "c330cb56821098c7ee1a9130526dc93d99314e62b4aecf521905592199b08c24"
+   "size": 87391,
+   "sha256": "0778c1cbc37b0e74b3c4f1385d470ba92e395bb3786e44c55fd574c5d672b711"
   },
   {
    "name": "SKILL.md",
@@ -38,8 +38,8 @@
    "title_zh": "指南（SKILL.md）",
    "description": "Only if your AI cannot open the .zip: the guide on its own (also inside the zip).",
    "description_zh": "AI 打不開 .zip 時才需要：單獨的指南（.zip 內已附）。",
-   "size": 29962,
-   "sha256": "b5a4432131ae9b3e3c3f0a5f68efc7395ed08ac7db9767fe0fb1b216ff7fdbed"
+   "size": 30274,
+   "sha256": "2c9638355176ca4fb6692065fa441649c019103843076d7bfddb8718ea42e7a6"
   },
   {
    "name": "instructions.txt",

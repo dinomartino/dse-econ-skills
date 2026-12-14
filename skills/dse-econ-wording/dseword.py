@@ -757,6 +757,7 @@ OWN_WORDS = {
     "en": {
         "termLost": "An EDB term is gone from the {side}: “{term}”. Keep the economics terms as written (unless this was a slip).",
         "termHK": "Hong Kong schools write “{fix}” (EDB glossary), not “{form}”.",
+        "dollarLost": "HKDSE papers keep “$” before an amount written as a number: “{fix}”, not “{form}” (an amount in millions or billions is written 百萬元 or 億元, with no “$”).",
         "blanks": "The number of blanks (________) in the {side} changed: {before} → {after}.",
         "bold": "The bold words in the {side} changed: {before} → {after}.",
         "label": "A label the paper prints (“{label}”) was dropped from the new text.",
@@ -776,6 +777,7 @@ OWN_WORDS = {
     "zh": {
         "termLost": "{side}少了一個教育局詞彙：「{term}」。請保留原有的經濟學用語（除非原文是筆誤）。",
         "termHK": "香港學校用「{fix}」（教育局詞彙），而非「{form}」。",
+        "dollarLost": "HKDSE 試卷以數字寫出的金額前保留「$」：寫「{fix}」，而非「{form}」（以百萬或十億計的金額則寫作百萬元或億元，前面不加「$」）。",
         "blanks": "{side}的空格（________）數目改變了：{before} → {after}。",
         "bold": "{side}的粗體字改變了：{before} → {after}。",
         "label": "新文字刪去了試卷印出的標號（「{label}」）。",
@@ -1213,6 +1215,33 @@ def hk_forms(text: str) -> list[dict]:
     return out
 
 
+# A whole number written with 元 ("3 000 000元", "5 元"): HKDSE 中文 papers write "$3 000 000",
+# "$5". Not 百萬元／億元 (a scale word sits before 元: the house style's own form), not 港元／美元
+# (a word sits before 元), and not an amount after 人民幣 or another currency's name.
+DOLLAR_LOST = re.compile(r"(?<![\d$.,])(\d{1,3}(?:[ ,]\d{3})+|\d+)(\.\d+)?\s?元")
+OTHER_CURRENCY = re.compile(r"(?:人民幣|港幣|美金|澳門幣|台幣|日圓|歐羅)\s*$")
+
+
+def dollars_lost(text: str) -> list[dict]:
+    """Whole-number amounts in a Chinese text written with 元 where the papers keep "$" (the
+    editor's translation check asks the same of a translation; the skill on any 中文 text)."""
+    folded = fold_width(plain(text))
+    out, seen = [], set()
+    for m in DOLLAR_LOST.finditer(folded):
+        if folded[:m.start()].rstrip().endswith("$") or OTHER_CURRENCY.search(folded[:m.start()]):
+            continue
+        number = m.group(1) + (m.group(2) or "")
+        form = m.group(0)
+        if form not in seen:
+            seen.add(form)
+            out.append({"form": form, "fix": "$" + number})
+    return out
+
+
+def dollars_lost_of(q: dict, over: dict | None) -> list[dict]:
+    return dollars_lost("\n".join(all_texts(q, over, "zh"))) if "zh" in q["sides"] else []
+
+
 # ---------------------------------------------------------------- tidy (light: the editor's studio tidy does more)
 
 def tidy(text: str, side: str) -> str:
@@ -1321,6 +1350,10 @@ def changes_of(q: dict, item: dict) -> tuple[list[dict], list[dict]]:
                 for h in hk_forms(a):
                     if h["form"] not in had:
                         notes.append({"id": "own.termHK", "params": {"form": h["form"], "fix": h["fix"]}})
+                lost = {d["form"] for d in dollars_lost(b)}
+                for d in dollars_lost(a):
+                    if d["form"] not in lost:
+                        notes.append({"id": "own.dollarLost", "params": {"form": d["form"], "fix": d["fix"]}})
         changes.append(change)
 
     def list_moved(kind):
@@ -1391,7 +1424,8 @@ def review(questions: list[dict], items: list[dict]) -> list[dict]:
         offered = {c["id"]: c["after"] for c in changes if "blocked" not in c}
         results.append({"q": q["q"], "key": q["key"], "sides": q["sides"], "changes": changes, "ignored": ignored,
                         "styleBefore": findings(q), "styleAfter": findings(q, offered),
-                        "termsBefore": hk_forms_of(q, None), "termsAfter": hk_forms_of(q, offered)})
+                        "termsBefore": hk_forms_of(q, None), "termsAfter": hk_forms_of(q, offered),
+                        "moneyBefore": dollars_lost_of(q, None), "moneyAfter": dollars_lost_of(q, offered)})
     return results
 
 
@@ -1438,7 +1472,8 @@ def check_report(questions: list[dict], lang: str) -> str:
     for q in questions:
         found = findings(q)
         hk = hk_forms_of(q, None)
-        notes = [finding_text(f, lang) for f in found] + [fill(OWN_WORDS[lang]["termHK"], **h) for h in hk]
+        notes = ([finding_text(f, lang) for f in found] + [fill(OWN_WORDS[lang]["termHK"], **h) for h in hk]
+                 + [fill(OWN_WORDS[lang]["dollarLost"], **d) for d in dollars_lost_of(q, None)])
         lines.append(f"**{fill(u['question'], q=q['q'])}**")
         lines += [f"- {n}" for n in notes] if notes else [f"- {u['clean']}"]
         lines.append("")
@@ -1466,8 +1501,8 @@ def review_report(questions: list[dict], results: list[dict], lang: str) -> str:
     qmap = {q["key"]: q for q in questions}
     changes = [c for r in results for c in r["changes"]]
     blocked = [c for c in changes if "blocked" in c]
-    before = sum(len(r["styleBefore"]) + len(r["termsBefore"]) for r in results)
-    after = sum(len(r["styleAfter"]) + len(r["termsAfter"]) for r in results)
+    before = sum(len(r["styleBefore"]) + len(r["termsBefore"]) + len(r["moneyBefore"]) for r in results)
+    after = sum(len(r["styleAfter"]) + len(r["termsAfter"]) + len(r["moneyAfter"]) for r in results)
     head = [fill(u["summary"], changes=len(changes) - len(blocked), questions=len({c["q"] for c in changes if "blocked" not in c}))]
     if before != after:
         head.append(fill(u["styleNotes"], before=before, after=after))
@@ -1494,7 +1529,8 @@ def review_report(questions: list[dict], results: list[dict], lang: str) -> str:
             for note in c["notes"]:
                 lines.append(f"- {u['notes']}: {finding_text(note, lang)}")
             lines.append("")
-        left = [finding_text(f, lang) for f in r["styleAfter"]] + [fill(OWN_WORDS[lang]["termHK"], **h) for h in r["termsAfter"]]
+        left = ([finding_text(f, lang) for f in r["styleAfter"]] + [fill(OWN_WORDS[lang]["termHK"], **h) for h in r["termsAfter"]]
+                + [fill(OWN_WORDS[lang]["dollarLost"], **d) for d in r["moneyAfter"]])
         if r["changes"] and left:
             lines.append(f"{fill(u['question'], q=q['q'])} · {u['notes']}: " + " ".join(left))
             lines.append("")
@@ -1959,7 +1995,8 @@ def main(argv=None) -> int:
     lang = _lang(args, questions)
     if args.cmd == "check":
         if args.json:
-            res = [{"q": q["q"], "findings": findings(q), "hk": hk_forms_of(q, None)} for q in questions]
+            res = [{"q": q["q"], "findings": findings(q), "hk": hk_forms_of(q, None), "money": dollars_lost_of(q, None)}
+                   for q in questions]
             out.write(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
         else:
             out.write(check_report(questions, lang))

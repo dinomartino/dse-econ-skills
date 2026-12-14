@@ -284,7 +284,9 @@ the full set. 中文 joins two statements with 「、」, not 「及」.
   space (10 000; 1 500), never a comma. "%" for percentages. A table
   heading carries the unit ("$ million", "Price ($)", "(units)").
 - 中文: $120、1 500 百萬元、30 億元 (no "$" before 百萬元 or 億元)、10%、
-  「2020 年」.
+  「2020 年」. An amount written as a number keeps its "$", never 元:
+  $3 000 000, not 3 000 000元; $5, not 5 元. Only an amount in millions
+  or billions drops the "$" (百萬元、億元).
 
 ### F. 中文 text
 
@@ -460,6 +462,8 @@ and the economics yourself):
   (中文 90 characters); American spelling.
 - **EDB terms**: a non-Hong-Kong form of an EDB term in 中文, with the EDB
   form; a term that a change drops.
+- **Money in 中文** (this skill's own note): a number written with 元
+  where the papers keep "$" (3 000 000元 → $3 000 000).
 - **Long questions** (this skill's own check, from the Paper 2
   measurements): marks missing on a part, or parts that do not add up to
   the printed total; parts out of order; a part with no instruction; marks

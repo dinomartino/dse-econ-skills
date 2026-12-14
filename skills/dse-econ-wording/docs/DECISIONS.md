@@ -123,7 +123,13 @@ Found while planning the editor's port of the long-question rules; each has a te
    (the editor's rule 5 says keep them; the editor does not check it in code), a non-Hong-Kong
    form of an EDB term in 中文 (the editor's deny list, 'wrong' rows only, never inside a
    longer glossary term; the editor's Check terms runs these only against an English source,
-   the skill on any 中文 text), a blank or a bold word that disappears.
+   the skill on any 中文 text), a blank or a bold word that disappears, and a whole-number
+   amount written with 元 where HKDSE 中文 papers keep "$" (3 000 000元 → $3 000 000; the
+   editor's translation check asks the same of a translation against its English, the skill
+   on any 中文 text). Amounts in millions or billions keep the house style's 百萬元／億元
+   with no "$" (`style.zhMoney`). 萬元 is left alone: `style.zhMoney` treats "$300萬元" →
+   "300萬元" as right, so calling 300萬元 a lost "$" would contradict it until that rule
+   changes in the editor.
 3. **A lighter 中文 tidy.** The editor tidies a reply with its translator's normaliser (Hong
    Kong forms, full-width punctuation). The skill converts the editor's Simplified-only
    characters and half-width ，？：；！ beside Chinese; the style check flags the rest.

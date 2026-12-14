@@ -97,6 +97,16 @@ class Review(unittest.TestCase):
         (c,), _ = self.changes(q, [{"id": "q1.A", "zh": "供給增加。"}])
         self.assertIn("own.termHK", [n["id"] for n in c["notes"]])
 
+    def test_a_dollar_lost_by_a_change_is_noted(self):
+        q = Q(stem=["每支筆的價格由 $5 上升至 $8。下列哪項正確？"], options=["需求量下降。", "需求下降。", "供應增加。", "供應減少。"], answer="A")
+        (c,), _ = self.changes(q, [{"id": "q1.stem1", "zh": "每支筆的價格由 5 元上升至 $8。下列哪項正確？"}])
+        self.assertIn({"id": "own.dollarLost", "params": {"form": "5 元", "fix": "$5"}}, c["notes"])
+        self.assertIn("“$5”, not “5 元”", dseword.finding_text(c["notes"][0], "en"))
+        self.assertIn("寫「$5」，而非「5 元」", dseword.finding_text(c["notes"][0], "zh"))
+        # Kept "$", or millions / billions in 百萬元／億元: no note.
+        (c,), _ = self.changes(q, [{"id": "q1.stem1", "zh": "每支筆的價格由 $5 升至 $8。下列哪項正確？"}])
+        self.assertEqual(c["notes"], [])
+
     def test_lost_blanks_and_bold_are_noted(self):
         q = Q(stem=["Which of the following is **NOT** correct? The price will ________."], options=["a", "b", "c", "d"], answer="A")
         (c,), _ = self.changes(q, [{"id": "q1.stem1", "en": "Which of the following is not correct? The price will change."}])
@@ -192,6 +202,22 @@ class Terms(unittest.TestCase):
         self.assertEqual([t["en"] for t in dseword.terms_en("The quantity demanded falls and consumer surplus falls.")],
                          ["quantity demanded", "consumer surplus"])
         self.assertEqual([t["zh"] for t in dseword.terms_zh("需求量減少，消費者盈餘下降。")], ["需求量", "消費者盈餘"])
+
+    def test_a_whole_number_with_yuan_keeps_its_dollar(self):
+        lost = dseword.dollars_lost
+        self.assertEqual(lost("該單位價值 3 000 000元。"), [{"form": "3 000 000元", "fix": "$3 000 000"}])
+        self.assertEqual(lost("每支筆 5 元，每本書 12.5元"), [{"form": "5 元", "fix": "$5"}, {"form": "12.5元", "fix": "$12.5"}])
+        self.assertEqual(lost("每支筆 ＄5 元"), [])
+        # The papers' own forms: "$" kept, millions and billions, other currencies.
+        for text in ["每支筆 $5", "$3 000 000", "1 500 百萬元", "30 億元", "500港元", "20美元", "人民幣 500 元", "2020 年", "10%"]:
+            self.assertEqual(lost(text), [], text)
+
+    def test_check_lists_a_lost_dollar_in_both_languages(self):
+        q = Q(stem=["該單位價值 3 000 000元。下列哪項正確？"], options=["甲", "乙", "丙", "丁"], answer="A")
+        self.assertIn("“$3 000 000”, not “3 000 000元”", dseword.check_report([q], "en"))
+        self.assertIn("寫「$3 000 000」，而非「3 000 000元」", dseword.check_report([q], "zh"))
+        en = Q(stem=["The flat is worth 3 000 000 dollars. Which of the following is correct?"], options=["a", "b", "c", "d"], answer="A")
+        self.assertEqual(dseword.dollars_lost_of(en, None), [])
 
     def test_hk_forms_skip_longer_terms_and_reversals(self):
         self.assertEqual([h["fix"] for h in dseword.hk_forms("消費者剩餘下降，市場失靈")], ["消費者盈餘", "市場失效"])

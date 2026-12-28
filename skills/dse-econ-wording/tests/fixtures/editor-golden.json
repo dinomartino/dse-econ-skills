@@ -1,11 +1,11 @@
 {
  "note": "Written by tools/editor-golden/run.sh from the Econ Worksheet editor. Never edit by hand.",
- "editorCommit": "a21c4741",
+ "editorCommit": "7392b9a4",
  "sources": {
   "src/dseStyle/profile.ts": "59114268fa907b286233c50b6b0fe9355ee0efaf92c7eea8b1e7448d2a86ff1a",
   "src/dseStyle/check.ts": "363baa965a52605870513466b4ba37545c1853a877ae1c49766047d567f0d653",
   "src/dseStyle/words.ts": "fe8e21bf7f053b65c78f1882502486ce00c80f69d36a7bd82e96401d1771640a",
-  "src/polish/prompt.ts": "91c4179e50fe994627f8f2fa4b56701d28904a3592cff940bb67641eea6bf85d",
+  "src/polish/prompt.ts": "eb7dd0c24e0983c07ed06b457e9101b0717d2df5319aac7332e09c5c9990a3b9",
   "src/polish/guard.ts": "ba2352c8e9ff4ab66dd6db0a8ec1444777987fdd0ed44c78b09165d9864e3cc3",
   "src/polish/diff.ts": "c093b3353fb2054122e14c02b85aa64ad916f3f9e1b03d02b77a4723e66bfde5",
   "src/polish/run.ts": "1d57c124e91c57cc31da3606c1e7678f40df32dec817d27ff2d2a3a833669ba0",

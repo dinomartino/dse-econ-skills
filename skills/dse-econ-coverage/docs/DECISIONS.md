@@ -3,6 +3,11 @@
 Why things are the way they are. Newest first: what was decided, why,
 what we rejected.
 
+## 2026-12-28 — Released as 0.4.0: a paper's topic scope
+
+- The topic scope below (2026-12-03) goes out as 0.4.0, a new feature; no code
+  change since then.
+
 ## 2026-12-03 — A paper's topic scope, as the editor stores it
 
 - **Decided:** mirror the Econ Worksheet editor's paper topic scope (develop

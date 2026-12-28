@@ -2,10 +2,12 @@
 
 Top entry = current version. `- en:` / `- zh:` lines are shown to teachers.
 
-## 0.2.1 — 2026-12-11
+## 0.2.1 — 2026-12-28
 
-- en: Long questions: fewer wrong warnings. Words such as "no one" or "one of the reasons" are no longer read as the number of points a question asks for, "State-owned …" is no longer read as the instruction "State", and marks are compared with the papers only for instructions the papers used often enough. Suggestions that were wrongly held back are now offered.
-- zh: 長題目：減少誤報。「no one」、「one of the reasons」或「一個國家」等字眼不再被當作題目要求的要點數目，「State-owned …」不再被當作指示用語「State」，而分數只會與試卷中出現次數足夠多的指示用語比較。以往被誤擋的建議現在會正常提出。
+- en: Now for long questions too: share your Paper 2-style long questions and get the wording improved to the HKDSE style. The marks, part labels, instructions (Explain why …, Calculate …) and number of points asked never change. Multiple-choice questions work as before.
+- en: Chinese questions: an amount written as a number with 元 is pointed out where HKDSE papers keep the "$" (3 000 000元 → $3 000 000), and a blank to fill in stays a blank after a change.
+- zh: 現已支援長題目：把卷二式的長題目交給 AI，即可按 HKDSE 風格修飾字眼。分數、分題標號、指示用語（解釋為什麼……、計算……）及要求的要點數目均不會改變。選擇題的用法與以往相同。
+- zh: 中文題目：如金額以數字加「元」表示，而 HKDSE 試卷會用「$」，AI 會加以提示（3 000 000元 → $3 000 000）；填充用的橫線在修改後亦會保留。
 
 ## 0.2.0 — 2026-12-11
 

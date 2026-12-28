@@ -76,6 +76,76 @@ class Read(unittest.TestCase):
         (q,) = dseword.parse_text("1. Explain one effect.\n(a) Explain. (2 marks)\n(b) The rate is\n2.5 per cent. Explain. (2 marks)\n")
         self.assertEqual(q["parts"][1]["text"], "The rate is 2.5 per cent. Explain.")
 
+    TABLE = ("1. A farm in Country C grows melons.\n"
+             "(a) Define total product. (2 marks)\n"
+             "(b) Study the table below.\n"
+             "| Workers | Melons |\n| 1 | 40 |\n| 2 | 90 |\n"
+             "Calculate the marginal product of the second worker.\nShow your workings. (2 marks)\n"
+             "(c) Explain ONE reason why the farm may hire more workers. (2 marks)\n")
+
+    def test_a_table_inside_a_part_stays_in_that_part(self):
+        (q,) = dseword.parse_text(self.TABLE)
+        self.assertEqual(q["stem"], ["A farm in Country C grows melons."])
+        self.assertEqual(q["parts"][1], {"label": "b", "marks": 2, "text": [
+            "Study the table below.", {"table": [["Workers", "Melons"], ["1", "40"], ["2", "90"]]},
+            "Calculate the marginal product of the second worker. Show your workings."]})
+        self.assertEqual([(p["label"], p["marks"]) for p in q["parts"]], [("a", 2), ("b", 2), ("c", 2)])
+        self.assertEqual(q["parts"][2]["text"], "Explain ONE reason why the farm may hire more workers.")
+        n = dseword.norm_question(q, 1)
+        self.assertEqual([f["key"] for f in n["fields"]], ["q1.stem1", "q1.a", "q1.b", "q1.b.2", "q1.c"])
+        self.assertEqual(dseword.findings(n), [])
+
+    def test_a_table_inside_a_part_is_printed_in_its_place(self):
+        n = dseword.norm_question(dseword.parse_text(self.TABLE)[0], 1)
+        paper = dseword.paper_md([n])
+        order = [paper.index(x) for x in ("(a) Define", "(b) Study", "| Workers | Melons |", "| 2 | 90 |", "Calculate the marginal", "(c) Explain")]
+        self.assertEqual(order, sorted(order), paper)
+        self.assertIn("Show your workings. (2 marks)", paper)
+        self.assertEqual(dseword.parse_text(paper), dseword.parse_text(self.TABLE))  # read again: the same question
+        (c,), ignored = changes(n, [{"id": "q1.b.2", "en": "Calculate the marginal product of the second worker. Show your workings clearly. (2 marks)"}])
+        self.assertEqual(ignored, [])
+        self.assertNotIn("blocked", c)
+        out, applied, _ = dseword.apply_changes([n], [{"changes": [c]}])
+        self.assertEqual(applied, 1)
+        self.assertEqual(out[0]["parts"][1]["text"][2], "Calculate the marginal product of the second worker. Show your workings clearly.")
+        self.assertEqual(out[0]["parts"][1]["text"][1], {"table": [["Workers", "Melons"], ["1", "40"], ["2", "90"]]})
+
+    def test_the_command_after_a_table_is_guarded(self):
+        n = dseword.norm_question(dseword.parse_text(self.TABLE)[0], 1)
+        (c,), _ = changes(n, [{"id": "q1.b.2", "en": "Explain the marginal product of the second worker. Show your workings."}])
+        self.assertEqual(c["blocked"]["reason"], "command")
+
+    def test_a_table_before_the_sub_parts_and_one_after_a_finished_part(self):
+        (q,) = dseword.parse_text("4. 甲國只生產稻米。\n(a) 參考下表。\n| 年份 | 產量 |\n| 1 | 50 |\n"
+                                  "(i) 計算產量的轉變。（2分）\n(ii) 解釋一個原因。（2分）\n| 年份 | 價格 |\n| 1 | $6 |\n(b) 描述上表顯示的趨勢。（1分）\n")
+        self.assertEqual(q["stem"], ["甲國只生產稻米。"])
+        self.assertEqual([(p["label"], p.get("marks")) for p in q["parts"]], [("a", None), ("a(i)", 2), ("a(ii)", 2), ("b", 1)])
+        self.assertEqual(q["parts"][0]["text"], ["參考下表。", {"table": [["年份", "產量"], ["1", "50"]]}])
+        self.assertEqual(q["parts"][2]["text"], ["解釋一個原因。", {"table": [["年份", "價格"], ["1", "$6"]]}])
+        paper = dseword.paper_md([dseword.norm_question(q, 1)])
+        self.assertLess(paper.index("解釋一個原因。(2分)"), paper.index("價格"))
+        self.assertLess(paper.index("價格"), paper.index("(b) 描述"))
+
+    def test_a_table_before_the_parts_stays_in_the_stem(self):
+        (q,) = dseword.parse_text("2. The table below shows the output of a farm.\n| Year | Melons |\n| 1 | 40 |\n(a) Explain. (2 marks)\n")
+        self.assertEqual(q["stem"], ["The table below shows the output of a farm.", {"table": [["Year", "Melons"], ["1", "40"]]}])
+        self.assertEqual(q["parts"], [{"label": "a", "text": "Explain.", "marks": 2}])
+
+    def test_the_first_part_on_the_number_line(self):
+        (q1, q2) = dseword.parse_text("1. (a) Define total product. (2 marks)\n\n(b) The wage rises by\n2.5 per cent. Explain why. (2 marks)\n\n"
+                                      "2. (a)(i) 寫出機會成本的定義。（2分）\n(ii) 解釋一個原因。（2分）\n")
+        self.assertEqual(q1, {"q": "1", "stem": [], "parts": [
+            {"label": "a", "text": "Define total product.", "marks": 2},
+            {"label": "b", "text": "The wage rises by 2.5 per cent. Explain why.", "marks": 2}]})
+        self.assertEqual([(p["label"], p["marks"]) for p in q2["parts"]], [("a(i)", 2), ("a(ii)", 2)])
+        for q in (q1, q2):
+            self.assertEqual(dseword.findings(dseword.norm_question(q, 1)), [])
+
+    def test_an_mc_question_that_opens_with_a_label_keeps_its_stem(self):
+        (q,) = dseword.parse_text("1. (a) Wages rise.\n(b) Rents fall.\n| X | Y |\n| 1 | 2 |\nA. a\nB. b\nC. c\nD. d\nAnswer: A\n")
+        self.assertEqual(q["stem"], ["(a) Wages rise.", "(b) Rents fall.", {"table": [["X", "Y"], ["1", "2"]]}])
+        self.assertEqual(q["options"], ["a", "b", "c", "d"])
+
 
 class Guards(unittest.TestCase):
     def test_an_offered_change_drops_its_own_label_and_marks(self):

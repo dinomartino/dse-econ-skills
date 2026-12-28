@@ -114,7 +114,9 @@ A long question has `parts` instead of `options`: each part has its
 `label`, its `text` and its `marks` (a part that only leads into (i), (ii)
 has no marks). Sub-parts may be nested or written flat (`"label": "b(i)"`).
 `marks` on the question is its printed total, or the marks of a question
-with no parts. Never put labels or marks in the texts.
+with no parts. Never put labels or marks in the texts. A table inside a
+part stays in that part: its `text` is then a list, as a stem is
+(`["Study the table below.", {"table": [...]}, "Calculate …"]`).
 
 ```json
 {"q": "7",
@@ -130,7 +132,8 @@ with no parts. Never put labels or marks in the texts.
 
 The editor's reply format. Text ids: `q3.stem1`, `q3.stem2` (stem
 paragraphs), `q3.s1` (statement (1)), `q3.A` (option A); in a long
-question `q7.a` (part (a)), `q7.b(i)` (part (b)(i)). A long question has
+question `q7.a` (part (a)), `q7.b(i)` (part (b)(i)), and for a part with
+a table inside, `q7.b.2` (its second text). A long question has
 no answer: leave `answer` as `""`.
 
 ```json

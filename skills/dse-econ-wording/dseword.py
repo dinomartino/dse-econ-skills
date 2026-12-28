@@ -192,7 +192,8 @@ def _marks(v):
 def norm_lq(q: dict, n: int) -> dict:
     """A long question: stem blocks (scenario, tables), then parts, each with a label and its marks.
     Parts may be nested ({"label": "b", "parts": [{"label": "i", ...}]}) or flat ("b(i)").
-    Field keys: q9.stem1, q9.a, q9.b(i). "marks" on the question: its printed total (or the marks of a
+    A part's "text" may be a list, as a stem is: texts and {"table": rows} in paper order.
+    Field keys: q9.stem1, q9.a, q9.b(i); a part's later texts q9.a.2, q9.a.3. "marks" on the question: its printed total (or the marks of a
     question with no parts)."""
     num, key, blocks, fields = _head(q, n)
     parts = []
@@ -202,14 +203,34 @@ def norm_lq(q: dict, n: int) -> dict:
             p = raw if isinstance(raw, dict) else {"text": raw}
             label = part_label(p.get("label"), parent) or (
                 f"{parent[:1]}({ROMAN[i]})" if parent and i < len(ROMAN) else (LETTERS[i].lower() if i < len(LETTERS) else str(i + 1)))
-            part = {"label": label, "key": f"{key}.{label}", "marks": _marks(p.get("marks")), "text": bi(p.get("text"))}
+            part = {"label": label, "key": f"{key}.{label}", "marks": _marks(p.get("marks")), "blocks": _part_blocks(p.get("text"), f"{key}.{label}")}
+            texts = [b for b in part["blocks"] if "text" in b]
+            part["text"] = {s: " ".join(b["text"][s] for b in texts if b["text"][s]) for s in SIDES}
             parts.append(part)
-            fields.append({"key": part["key"], "kind": "part", "label": label, "marks": part["marks"], "text": part["text"]})
+            fields.extend({"key": b["key"], "kind": "part", "label": label, "marks": part["marks"], "text": b["text"]} for b in texts)
             walk(p.get("parts"), label)
     walk(q.get("parts"), "")
     sides = [s for s in SIDES if any(f["text"][s].strip() for f in fields)]
     return {"q": num, "key": key, "type": "lq", "answer": "", "blocks": blocks, "statements": [], "options": [],
             "parts": parts, "marks": _marks(q.get("marks")), "fields": fields, "sides": sides}
+
+
+def _part_blocks(raw, key: str) -> list[dict]:
+    """A part's texts (each with its field key) and tables, in paper order; always at least one text."""
+    blocks, n = [], 0
+    for b in raw if isinstance(raw, list) else [raw]:
+        if isinstance(b, dict) and "table" in b:
+            blocks.append({"table": [[bi(c) for c in _cells(r)] for r in b["table"]]})
+        else:
+            n += 1
+            blocks.append({"text": bi(b), "key": key if n == 1 else f"{key}.{n}"})
+    return blocks if n else [{"text": bi(""), "key": key}, *blocks]
+
+
+def part_text(p: dict, over: dict | None, side: str) -> str:
+    """A part's words in one language, its texts joined (tables left out)."""
+    over = over or {}
+    return " ".join(t for t in (over.get(b["key"], b["text"])[side] for b in p["blocks"] if "text" in b) if t)
 
 
 def is_lq(q: dict) -> bool:
@@ -236,7 +257,9 @@ def all_texts(q: dict, over: dict | None, side: str) -> list[str]:
             out.append(by[f"{q['key']}.stem{n}"][side])
         else:
             out.extend(table_lines(b["table"], side))
-    out += [by[p["key"]][side] for p in q["parts"]]
+    for p in q["parts"]:
+        for b in p["blocks"]:
+            out.extend([by[b["key"]][side]] if "text" in b else table_lines(b["table"], side))
     return [t for t in out if t]
 
 
@@ -701,12 +724,12 @@ def part_command(q: dict, part: dict | None, over: dict | None, side: str):
     """The command a leaf part carries out: its own first instruction, else its parent part's, else the stem's last."""
     over = over or {}
     if part is not None:
-        own = commands_of(over.get(part["key"], part["text"])[side], side)
+        own = commands_of(part_text(part, over, side), side)
         if own:
             return own[0]
         parent = next((p for p in q["parts"] if "(" in part["label"] and p["label"] == part["label"][:1]), None)
         if parent:
-            up = commands_of(over.get(parent["key"], parent["text"])[side], side)
+            up = commands_of(part_text(parent, over, side), side)
             if up:
                 return up[0]
     stem = [c for t in _stem_texts(q, over, side) for c in commands_of(t, side)]
@@ -734,7 +757,7 @@ def _command_findings(q: dict, over: dict | None) -> list[dict]:
         if marks is not None and info and info["n"][0] >= 10 and not info["range"][0] <= marks <= info["range"][1]:
             bands.append({"label": label, "command": c, "marks": marks, "low": info["range"][0], "high": info["range"][1],
                           "median": info["median"] if info["median"] % 1 else int(info["median"])})
-        text = (over or {}).get(part["key"], part["text"])[side] if part else " ".join(_stem_texts(q, over, side))
+        text = part_text(part, over, side) if part else " ".join(_stem_texts(q, over, side))
         n = sum(POINTS[w] for w in count_words(text, "en")) if side == "en" else sum(ZH_POINTS[w] for w in count_words(text, "zh"))
         if marks is not None and n > marks:
             points.append({"label": label, "points": n, "marks": marks})
@@ -837,13 +860,13 @@ LQ_WORDS = {
     },
 }
 UI = {
-    "en": {"question": "Question {q}", "stem": "Question text", "statement": "Statement ({n})", "option": "Option {letter}", "part": "Part {label}",
+    "en": {"question": "Question {q}", "stem": "Question text", "statement": "Statement ({n})", "option": "Option {letter}", "part": "Part {label}", "partText": "text {n}",
            "en": "English", "zh": "中文", "before": "Before", "after": "After", "why": "Why", "changed": "Changed",
            "notes": "Notes", "clean": "In the house style: nothing to improve.", "summary": "{changes} suggested change(s) in {questions} question(s)",
            "styleNotes": "HKDSE style notes {before} → {after}", "blockedCount": "{n} not offered (a guard stopped it)",
            "terms": "EDB terms", "none": "none", "styleTitle": "HKDSE house style", "statementWord": "statement", "optionWord": "option",
            "answer": "Answer", "offered": "Offered", "blocked": "Not offered", "accepted": "{n} change(s) applied", "skipped": "{n} not applied"},
-    "zh": {"question": "第 {q} 題", "stem": "題幹", "statement": "陳述 ({n})", "option": "選項 {letter}", "part": "分題 {label}",
+    "zh": {"question": "第 {q} 題", "stem": "題幹", "statement": "陳述 ({n})", "option": "選項 {letter}", "part": "分題 {label}", "partText": "第 {n} 段",
            "en": "英文", "zh": "中文", "before": "原文", "after": "建議", "why": "原因", "changed": "改動",
            "notes": "備註", "clean": "已符合 HKDSE 風格，毋須修改。", "summary": "{questions} 題共有 {changes} 項建議修改",
            "styleNotes": "HKDSE 風格提示 {before} → {after}", "blockedCount": "{n} 項不建議採用（未通過檢查）",
@@ -1472,7 +1495,8 @@ def where(q: dict, key: str, kind: str, lang: str) -> str:
     elif kind == "statement":
         part = fill(u["statement"], n=tail[1:])
     elif kind == "part":
-        part = fill(u["part"], label=show_label(tail))
+        label, _, n = tail.partition(".")
+        part = fill(u["part"], label=show_label(label)) + (f" · {fill(u['partText'], n=n)}" if n else "")
     else:
         part = fill(u["option"], letter=tail)
     return f"{fill(u['question'], q=q['q'])} · {part}"
@@ -1632,8 +1656,12 @@ def to_json_question(q: dict, over: dict | None = None) -> dict:
             stem.append({"table": [[_flat(c) for c in row] for row in b["table"]]})
     out = {"q": q["q"], "stem": stem}
     if is_lq(q):
-        out["parts"] = [{"label": p["label"], "text": _flat(over.get(p["key"], p["text"])), **({"marks": p["marks"]} if p["marks"] is not None else {})}
-                        for p in q["parts"]]
+        out["parts"] = []
+        for p in q["parts"]:
+            texts = [_flat(over.get(b["key"], b["text"])) if "text" in b else {"table": [[_flat(c) for c in row] for row in b["table"]]}
+                     for b in p["blocks"]]
+            out["parts"].append({"label": p["label"], "text": texts[0] if len(texts) == 1 else texts,
+                                 **({"marks": p["marks"]} if p["marks"] is not None else {})})
         if q["marks"] is not None:
             out["marks"] = q["marks"]
         return out
@@ -1665,16 +1693,12 @@ def paper_md(questions: list[dict], sides=None) -> str:
                     lines.append(f"{q['q']}. {text}" if first else f"   {text}")
                     first = False
                 else:
-                    rows = b["table"]
-                    lines.append("")
-                    lines.append("   | " + " | ".join(c[side] for c in rows[0]) + " |")
-                    lines.append("   |" + "---|" * len(rows[0]))
-                    lines += ["   | " + " | ".join(c[side] for c in row) + " |" for row in rows[1:]]
-                    lines.append("")
+                    lines += _table_md(b["table"], side)
             if is_lq(q):
-                if first:
-                    lines.append(f"{q['q']}.")
-                lines += _lq_part_lines(q, side)
+                part_lines = _lq_part_lines(q, side)
+                if first:  # no stem: the first part sits on the number's line, as the papers print it
+                    lines.append(f"{q['q']}. {part_lines.pop(0).strip()}" if part_lines else f"{q['q']}.")
+                lines += part_lines
                 lines.append("")
                 continue
             for i, s in enumerate(q["statements"]):
@@ -1683,6 +1707,11 @@ def paper_md(questions: list[dict], sides=None) -> str:
                 lines.append(f"   {LETTERS[i]}. {o[side]}")
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _table_md(rows, side: str) -> list[str]:
+    return ["", "   | " + " | ".join(c[side] for c in rows[0]) + " |", "   |" + "---|" * len(rows[0]),
+            *("   | " + " | ".join(c[side] for c in row) + " |" for row in rows[1:]), ""] if rows else []
 
 
 def marks_text(n, side: str) -> str:
@@ -1701,10 +1730,15 @@ def _lq_part_lines(q: dict, side: str) -> list[str]:
         label = p["label"]
         nested = "(" in label and label[:1] in labels
         shown = label[label.index("("):] if nested else show_label(label)
-        text = " ".join(x for x in [shown, p["text"][side].replace("\n", " ")] if x)
-        if p["marks"] is not None:
-            text += ("" if side == "zh" else " ") + marks_text(p["marks"], side)
-        out.append(("      " if nested else "   ") + text)
+        texts = [i for i, b in enumerate(p["blocks"]) if "text" in b]
+        for i, b in enumerate(p["blocks"]):
+            if "table" in b:
+                out += _table_md(b["table"], side)
+                continue
+            text = " ".join(x for x in [shown if i == texts[0] else "", b["text"][side].replace("\n", " ")] if x)
+            if p["marks"] is not None and i == texts[-1]:
+                text += ("" if side == "zh" else " ") + marks_text(p["marks"], side)
+            out.append(("      " if nested else "   ") + text)
     if q["parts"] and q["marks"] is not None:
         out.append(f"   {marks_text(q['marks'], side)}")
     return out
@@ -1727,7 +1761,8 @@ def _ends(text: str) -> bool:
 def parse_text(text: str) -> list[dict]:
     """Numbered MC questions out of plain text: stem lines, (1) statements, A–D options, 'Answer: C'.
     A line ending without a stop runs on into the next one (a wrapped line); '|' rows make a table.
-    Long questions too: no options, but parts "(a)", "(b)(i)", "(ii)" and marks "(3 marks)" / "(3分)"."""
+    Long questions too: no options, but parts "(a)", "(b)(i)", "(ii)" and marks "(3 marks)" / "(3分)".
+    A table under a part belongs to that part, with the lines after it (a list of texts and tables)."""
     qs, cur, table = [], None, None
     last = None  # where a continuation line goes: ('stem', i) / ('st', i) / ('opt', i) / ('part', i)
 
@@ -1741,11 +1776,18 @@ def parse_text(text: str) -> list[dict]:
             target.append(line.strip())
         last = (kind, len(target) - 1)
 
+    def add_part(m):
+        nonlocal last
+        letter, roman = m.group(1) or "", m.group(2) or m.group(3) or ""
+        parent = cur["parts"][-1]["label"] if cur["parts"] else ""
+        cur["parts"].append({"label": part_label(letter + roman, parent), "text": [m.group(4).strip()]})
+        last = ("part", len(cur["parts"]) - 1)
+
     for raw in text.splitlines():
         line = raw.rstrip()
         if not line.strip():
             table = None
-            last = None if not cur or not cur["stem"] else last
+            last = None if not cur or not (cur["stem"] or cur["parts"]) else last
             if last and last[0] == "stem":
                 last = ("stem-break", 0)
             continue
@@ -1755,9 +1797,10 @@ def parse_text(text: str) -> list[dict]:
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if table is None:
                 table = []
-                cur["stem"].append({"table": table})
+                in_part = bool(cur["parts"]) and not cur["options"]
+                (cur["parts"][-1]["text"] if in_part else cur["stem"]).append({"table": table})
+                last = ("part", len(cur["parts"]) - 1) if in_part else None
             table.append(cells)
-            last = None
             continue
         table = None
         m = ANS.match(line)
@@ -1767,11 +1810,13 @@ def parse_text(text: str) -> list[dict]:
         m = Q_START.match(line)
         lq_done = cur is not None and (cur["parts"] or MARKS_END.search(_last_text(cur))) \
             and not re.match(r"\s*[0-9]{1,2}\s*[.．]\s*[0-9]", line)
-        if m and (cur is None or cur["options"] or not cur["stem"] or lq_done):
+        if m and (cur is None or cur["options"] or not (cur["stem"] or cur["parts"]) or lq_done):
             cur = {"q": m.group(1), "stem": [], "statements": [], "options": [], "parts": []}
             qs.append(cur)
             last = None
-            if m.group(2).strip():
+            if PART_LINE.match(m.group(2)):  # "1. (a) …": no stem, the first part on the number's line
+                add_part(PART_LINE.match(m.group(2)))
+            elif m.group(2).strip():
                 add_line("stem", m.group(2))
             continue
         if cur is None:
@@ -1786,15 +1831,15 @@ def parse_text(text: str) -> list[dict]:
             continue
         m = PART_LINE.match(line)
         if m and not cur["options"] and not cur["statements"]:
-            letter, roman = m.group(1) or "", m.group(2) or m.group(3) or ""
-            parent = cur["parts"][-1]["label"] if cur["parts"] else ""
-            cur["parts"].append({"label": part_label(letter + roman, parent), "text": m.group(4).strip()})
-            last = ("part", len(cur["parts"]) - 1)
+            add_part(m)
             continue
         if last and last[0] == "part":
-            target = cur["parts"][-1]
-            sep = "" if side_of(target["text"] + line) == "zh" else " "
-            target["text"] = (target["text"] + sep + line.strip()).strip()
+            texts = cur["parts"][-1]["text"]
+            if isinstance(texts[-1], str):
+                sep = "" if side_of(texts[-1] + line) == "zh" else " "
+                texts[-1] = (texts[-1] + sep + line.strip()).strip()
+            else:  # the first line under a table
+                texts.append(line.strip())
             continue
         m = STMT.match(line)
         if m and not cur["options"]:
@@ -1813,7 +1858,7 @@ def parse_text(text: str) -> list[dict]:
     for q in qs:
         if q["options"]:
             for part in q.pop("parts"):  # "(a) …" lines in an MC question stay in its stem
-                q["stem"].append(f"{show_label(part['label'])} {part['text']}".strip())
+                q["stem"] += [f"{show_label(part['label'])} {part['text'][0]}".strip(), *part["text"][1:]]
             out.append(q)
         elif q["parts"] or MARKS_END.search(_last_text(q)):
             out.append(_lq_from_text(q))
@@ -1821,9 +1866,7 @@ def parse_text(text: str) -> list[dict]:
 
 
 def _last_text(q: dict) -> str:
-    if q.get("parts"):
-        return q["parts"][-1]["text"]
-    texts = [b for b in q["stem"] if isinstance(b, str)]
+    texts = [b for b in (q["parts"][-1]["text"] if q.get("parts") else q["stem"]) if isinstance(b, str)]
     return texts[-1] if texts else ""
 
 
@@ -1832,8 +1875,14 @@ def _lq_from_text(q: dict) -> dict:
     out = {"q": q["q"], "stem": q["stem"]}
     parts = []
     for p in q["parts"]:
-        m = MARKS_END.search(p["text"])
-        part = {"label": p["label"], "text": p["text"][:m.start()].rstrip() if m else p["text"]}
+        texts = list(p["text"])
+        i = max(i for i, b in enumerate(texts) if isinstance(b, str))
+        m = MARKS_END.search(texts[i])
+        if m:
+            texts[i] = texts[i][:m.start()].rstrip()
+            if i and not texts[i]:  # only the marks stood under the table
+                del texts[i]
+        part = {"label": p["label"], "text": texts[0] if len(texts) == 1 else texts}
         if m:
             part["marks"] = int(m.group(1))
         parts.append(part)

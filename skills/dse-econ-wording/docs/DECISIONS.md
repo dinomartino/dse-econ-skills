@@ -1,5 +1,18 @@
 # Decisions
 
+## 2026-12-28: released as 0.2.1
+
+- **0.2.0 and the first 0.2.1 (2026-12-11) were never published**, so 0.2.1 keeps its number and
+  takes in the two 中文 changes made after it (whole amounts written with 元, blanks written as
+  spaces). The website and the release page show only the top CHANGELOG entry, so 0.2.1's entry
+  now says what a teacher on 0.1.1 gets (long questions); its four fixes are listed below.
+- **A version bump alone changes `tools/lq-cases.json`** (it carries the version), and the editor
+  keeps an exact copy of that file: after the next bump, the editor runs its
+  `scripts/sync-lq-style.mjs`, or `test_the_editors_copy_is_the_skills` fails.
+- **Golden re-recorded** from the editor's `develop`: only how much room its AI request leaves
+  for thinking changed in `src/polish/prompt.ts`, no wording rule; every recorded answer is
+  the same.
+
 ## 2026-12-14: golden re-recorded; a blank written as spaces stays a blank
 
 - **The editor's Improve wording reads a blank an AI wrote as spaces as the blank it meant**

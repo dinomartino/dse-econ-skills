@@ -1,13 +1,15 @@
 {
  "name": "dse-econ-wording",
  "version": "0.2.1",
- "date": "2026-12-11",
+ "date": "2026-12-28",
  "whats_new": {
   "en": [
-   "Long questions: fewer wrong warnings. Words such as \"no one\" or \"one of the reasons\" are no longer read as the number of points a question asks for, \"State-owned …\" is no longer read as the instruction \"State\", and marks are compared with the papers only for instructions the papers used often enough. Suggestions that were wrongly held back are now offered."
+   "Now for long questions too: share your Paper 2-style long questions and get the wording improved to the HKDSE style. The marks, part labels, instructions (Explain why …, Calculate …) and number of points asked never change. Multiple-choice questions work as before.",
+   "Chinese questions: an amount written as a number with 元 is pointed out where HKDSE papers keep the \"$\" (3 000 000元 → $3 000 000), and a blank to fill in stays a blank after a change."
   ],
   "zh": [
-   "長題目：減少誤報。「no one」、「one of the reasons」或「一個國家」等字眼不再被當作題目要求的要點數目，「State-owned …」不再被當作指示用語「State」，而分數只會與試卷中出現次數足夠多的指示用語比較。以往被誤擋的建議現在會正常提出。"
+   "現已支援長題目：把卷二式的長題目交給 AI，即可按 HKDSE 風格修飾字眼。分數、分題標號、指示用語（解釋為什麼……、計算……）及要求的要點數目均不會改變。選擇題的用法與以往相同。",
+   "中文題目：如金額以數字加「元」表示，而 HKDSE 試卷會用「$」，AI 會加以提示（3 000 000元 → $3 000 000）；填充用的橫線在修改後亦會保留。"
   ]
  },
  "house_style": "hkdse-paper1-mc-v4",
@@ -20,8 +22,8 @@
    "title_zh": "dse-econ-wording（完整版，.zip）",
    "description": "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
    "description_zh": "Grok、Claude 或編程 AI 用這個檔案，毋須解壓。",
-   "size": 87271,
-   "sha256": "e2dcbf6edda86fc4ffb11aeccf51944782be3aaca24cf5744948de192eede911"
+   "size": 87272,
+   "sha256": "ae54f7d71d3fcb8e4dae38180924cebc472424caf98a880ad4ae39aee0d40b61"
   },
   {
    "name": "dse-econ-wording-chatgpt.zip",
@@ -29,8 +31,8 @@
    "title_zh": "dse-econ-wording（ChatGPT 版，.zip）",
    "description": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
    "description_zh": "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。",
-   "size": 87818,
-   "sha256": "37b93c4b622f0b68ac83360ccff53a5bb8dd924247d1e9c9831e4c92a953e619"
+   "size": 87819,
+   "sha256": "234d0cd38f201304aade6593cb36ad212293a5894d2e3c4785d851881f1c40e1"
   },
   {
    "name": "SKILL.md",

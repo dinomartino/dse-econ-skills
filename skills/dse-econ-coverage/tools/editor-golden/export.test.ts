@@ -12,6 +12,7 @@ import { reportFileName, reportText } from '@/coverage/reportText';
 import { excludedList, syllabusList, systemCoverage } from '@/coverage/promptText';
 import { PROMPT_VERSION } from '@/coverage/prompt';
 import { SYLLABUS } from '@/syllabus';
+import { normalizeTopicScope, scopeCodesText, scopeKeyPoints } from '@/model/topicScope';
 
 const CASES = process.env.GOLDEN_CASES!;
 const OUT = process.env.GOLDEN_OUT!;
@@ -47,7 +48,18 @@ const CALLS: Record<string, unknown[][]> = {
   checkLow: [['12%']],
   runningHead: [['Mock A']],
   sure: [['high']],
+  // a paper's topic scope
+  partsScope: [['A–E']],
+  scopeCounted: [['C']],
+  outsideScope: [['P2 Q1, Q3(b)(ii)']],
 };
+
+/** Stored topic scopes (Worksheet.topicScope) as the editor reads them: kept codes, key points counted, the summary. */
+const SCOPES: unknown[] = [
+  undefined, [], 'C', ['junk', 7], ['C.ped', 'C'], ['C.ped', 'C.pes', 'C.ped'], ['E.policy', 'A'], ['EL2', 'C.ped', 'C.pes'],
+  ['K.later'], ['C', 'K.later'], ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'], ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'EL1', 'EL2'],
+  ['A', 'B', 'C', 'E', 'F', 'H', 'EL1'], ['A', 'B', 'D'], ['D', 'C', 'B', 'A'], ['EL1', 'EL2'],
+];
 
 /** Report file names (in the language picked for the report's words). */
 const FILE_TITLES = ['Mock A', 'Mock 2026: P1/P2', '  ', '卷二 "模擬"?'];
@@ -89,7 +101,9 @@ const PACKS = [
 ];
 
 test('export editor golden', () => {
-  const cases = JSON.parse(readFileSync(CASES, 'utf8')).cases as Array<{ name: string; results: never[]; sent: number; choice?: 'auto' | 'EL1' | 'EL2' }>;
+  const cases = JSON.parse(readFileSync(CASES, 'utf8')).cases as Array<{ name: string; results: never[]; sent: number; choice?: 'auto' | 'EL1' | 'EL2'; topicScope?: string[] }>;
+  // A case with a topic scope counts within it, as the editor's coverage check does (coverage/result.ts).
+  const report = (c: (typeof cases)[number]) => buildReport(c.results, c.sent, c.choice ?? 'auto', scopeKeyPoints(c.topicScope) ?? undefined);
   const golden = {
     note: 'Written by tools/editor-golden/run.sh from the worksheet editor. Never edit by hand.',
     promptVersion: PROMPT_VERSION,
@@ -99,8 +113,12 @@ test('export editor golden', () => {
     system: { en: systemCoverage('en'), zh: systemCoverage('zh') },
     words: { en: words('en'), zh: words('zh') },
     fileNames: { en: FILE_TITLES.map((t) => reportFileName(t, 'en')), zh: FILE_TITLES.map((t) => reportFileName(t, 'zh')) },
-    reports: Object.fromEntries(cases.map((c) => [c.name, buildReport(c.results, c.sent, c.choice ?? 'auto')])),
-    insights: Object.fromEntries(cases.map((c) => [c.name, facts(buildReport(c.results, c.sent, c.choice ?? 'auto'))])),
+    reports: Object.fromEntries(cases.map((c) => [c.name, report(c)])),
+    insights: Object.fromEntries(cases.map((c) => [c.name, facts(report(c))])),
+    scopes: SCOPES.map((given) => {
+      const keyPoints = scopeKeyPoints(given as string[]);
+      return { given: given ?? null, kept: normalizeTopicScope(given) ?? null, keyPoints: keyPoints ? [...keyPoints] : null, text: scopeCodesText(given as string[]) ?? null };
+    }),
     packs: PACKS.map((c) => ({ ...c, pages: packBlocks(c.blocks, c.heights, c.heads, c.room) })),
   };
   writeFileSync(OUT, JSON.stringify(golden, null, 1) + '\n');

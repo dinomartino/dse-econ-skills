@@ -4,8 +4,8 @@
     {
       "name": "dse-econ-coverage",
       "short": "coverage",
-      "version": "0.3.2",
-      "tag": "coverage-v0.3.2",
+      "version": "0.4.0",
+      "tag": "coverage-v0.4.0",
       "folder": "skills/dse-econ-coverage",
       "manifest": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-coverage/download/manifest.json",
       "zips": [
@@ -28,8 +28,8 @@
     {
       "name": "dse-econ-wording",
       "short": "wording",
-      "version": "0.1.1",
-      "tag": "wording-v0.1.1",
+      "version": "0.2.1",
+      "tag": "wording-v0.2.1",
       "folder": "skills/dse-econ-wording",
       "manifest": "https://raw.githubusercontent.com/dinomartino/dse-econ-skills/main/skills/dse-econ-wording/download/manifest.json",
       "zips": [

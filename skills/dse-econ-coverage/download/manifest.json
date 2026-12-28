@@ -1,13 +1,13 @@
 {
   "name": "dse-econ-coverage",
-  "version": "0.3.2",
-  "date": "2026-11-30",
+  "version": "0.4.0",
+  "date": "2026-12-28",
   "whats_new": {
     "en": [
-      "Chinese wording only: the Chinese file notes now read more naturally, and the skill's Chinese name is now 試卷課題分佈分析. The reports are the same; no need to download it again."
+      "Papers with their own topics: if the Econ Worksheet editor (or you) says which topics a paper covers, the report counts and lists gaps only within them, and names the questions that fall outside."
     ],
     "zh": [
-      "只更新中文字眼：中文檔案說明改寫得更通順，中文名稱改為「試卷課題分佈分析」。報告內容不變，毋須重新下載。"
+      "試卷可設定自己的課題範圍：如 Econ Worksheet 編輯器（或你）指明試卷涵蓋哪些課題，報告只會在這些課題內計算覆蓋及列出缺口，並指出哪些題目在範圍以外。"
     ]
   },
   "syllabus": "hkdse-econ-2025",
@@ -19,8 +19,8 @@
       "title_zh": "dse-econ-coverage（完整版，.zip）",
       "description": "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
       "description_zh": "Grok、Claude 或編程 AI 用這個檔案，毋須解壓。",
-      "size": 60834,
-      "sha256": "b8b0c66ee9b5bba307874948e9267c8afb28f6fc4cd53ed3af055326ff1abfc8"
+      "size": 63778,
+      "sha256": "c356c9abeb0007e52087d997290f45edc7fe64c91fb20fc5b9b7b2820c4c37a8"
     },
     {
       "name": "dse-econ-coverage-chatgpt.zip",
@@ -28,8 +28,8 @@
       "title_zh": "dse-econ-coverage（ChatGPT 版，.zip）",
       "description": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
       "description_zh": "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。",
-      "size": 61317,
-      "sha256": "feed5bee4d159497ca3183dbf86b4ba46c07eb16cd5c15bd0699e670eaa1dc86"
+      "size": 64261,
+      "sha256": "6844bab01bc1baeebabf75dcea58c66a2f285d507b2f2ca12c884de5497838ba"
     },
     {
       "name": "SKILL.md",
@@ -37,8 +37,8 @@
       "title_zh": "指南（SKILL.md）",
       "description": "Only if your AI cannot open the .zip: the guide on its own (also inside the zip).",
       "description_zh": "AI 打不開 .zip 時才需要：單獨的指南（.zip 內已附）。",
-      "size": 31217,
-      "sha256": "b8e2dc6bb1fafeea73053649839143656fc4b3699735225d91fe72e15eba980d"
+      "size": 32210,
+      "sha256": "483f4fbb112e98d5006023bf293f052c9e133367176fa38db3482c720ebfc12b"
     },
     {
       "name": "instructions.txt",

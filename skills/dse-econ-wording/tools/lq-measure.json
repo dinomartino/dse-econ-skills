@@ -1,0 +1,1265 @@
+{
+ "v": 1,
+ "task": "Measured for the long-question section of dse-econ-wording (Step A)",
+ "measured": "2026-12-11",
+ "note": "Counts and generic templates only; no question text. Leaf part = a part that carries marks (a, b, (i), (ii) ...). Command = first instruction in the part (or in its stem when the part is a bare condition). Public copy: 'task', 'source', 'coverage.missing' and two caveats are reworded (no private ids, paths or question numbers); every count and template is as measured.",
+ "source": {
+  "main": "The HKEAA HKDSE Economics Paper 2 papers (OCR copies), English and 中文, read per question and part",
+  "crossCheck": "A second copy of the same 16 papers; its marks are a teacher's class marks, so not used",
+  "mc725": "The Paper 1 MC profile comes from the Econ Worksheet editor (house-style profile v4: 725 HKDSE Paper 1 questions, 2012-2026, Practice and Sample papers)"
+ },
+ "coverage": {
+  "papers": [
+   "SP",
+   "PP",
+   "2012",
+   "2013",
+   "2014",
+   "2015",
+   "2016",
+   "2017",
+   "2018",
+   "2019",
+   "2020",
+   "2021",
+   "2022",
+   "2023",
+   "2024",
+   "2025"
+  ],
+  "nPapers": 16,
+  "questions": 219,
+  "leafParts": 665,
+  "leafPartsWithMarks": 646,
+  "missing": [
+   "2026 Paper 2 (not yet available to measure; 2026 Paper 1 only)"
+  ],
+  "caveats": [
+   "2016 is a retyped copy, not the HKEAA print: no section labels (inferred Q1-9 A, Q10-13 B, Q14-15 C), marks unreliable, excluded from question totals",
+   "OCR mark slips: 9 questions (2013, 2017, 2019, 2020, 2021) where printed total and part sum differ; the section headers decided which is right",
+   "19 leaf parts have no marks (2012-2014 mostly); 3 parts of one 2025 question lack 中文 text"
+  ]
+ },
+ "paperStructure": {
+  "SP,PP,2012-2018": {
+   "A": [
+    50,
+    "8-10 Q, answer all"
+   ],
+   "B": [
+    54,
+    "3-4 Q, answer all"
+   ],
+   "C": [
+    16,
+    "elective, 2 Q, answer ONE (Elective 1 market structure/monopoly; Elective 2 trade theory)"
+   ]
+  },
+  "2019-2020": {
+   "A": [
+    44,
+    "8 Q"
+   ],
+   "B": [
+    60,
+    "3-4 Q incl. a data-based question"
+   ],
+   "C": [
+    16,
+    "answer ONE of 2"
+   ]
+  },
+  "2021-2023": {
+   "A": [
+    44,
+    "8-9 Q"
+   ],
+   "B": [
+    60,
+    "3 Q incl. data-based question"
+   ],
+   "C": [
+    0,
+    "no section C"
+   ]
+  },
+  "2024": {
+   "A": [
+    50,
+    "9 Q"
+   ],
+   "B": [
+    70,
+    "4 Q incl. data-based question"
+   ],
+   "C": [
+    0,
+    "no section C"
+   ]
+  },
+  "2025": {
+   "A": [
+    44,
+    "8 Q"
+   ],
+   "B": [
+    60,
+    "3 Q incl. data-based question"
+   ],
+   "C": [
+    16,
+    "answer ONE of 2"
+   ]
+  },
+  "markNotation": {
+   "en": "(N marks) right of the part; (1 mark) for one (611 vs 48)",
+   "zh": "(N分) (650) / （N分） (26)",
+   "sectionHead": {
+    "en": "Section A (44 marks)",
+    "zh": "甲部（44分）/ 乙部 / 丙部"
+   }
+  }
+ },
+ "sections": {
+  "A": {
+   "n": 137,
+   "qMarks": {
+    "e1": {
+     "3": 8,
+     "4": 20,
+     "5": 7,
+     "6": 10,
+     "7": 8,
+     "8": 9,
+     "9": 2,
+     "10": 2,
+     "11": 1,
+     "12": 2
+    },
+    "e2": {
+     "3": 6,
+     "4": 17,
+     "5": 7,
+     "6": 18,
+     "7": 6,
+     "8": 3,
+     "9": 1,
+     "10": 1
+    }
+   },
+   "leafPartsPerQ": {
+    "1": 46,
+    "2": 56,
+    "3": 28,
+    "4": 7
+   },
+   "singlePartPct": 34,
+   "romanSubpartsPct": 13,
+   "stimulus": {
+    "nonePct": 41,
+    "kinds": "none:56 text:34 quote:2 table:38 figure:7 statements:1",
+    "wordsMedP90": [
+     34,
+     53
+    ],
+    "zhCharsMedP90": [
+     40,
+     79
+    ],
+    "sentencesMedMax": [
+     1,
+     3
+    ]
+   },
+   "shapes": {
+    "one explain/judge part": 25,
+    "one recall/list part": 12,
+    "explain > explain": 10,
+    "question > explain": 5,
+    "recall > explain": 5,
+    "explain > calculate": 5,
+    "calculate > calculate": 5,
+    "3 explain parts": 4,
+    "explain > judge": 4
+   }
+  },
+  "B": {
+   "n": 58,
+   "regular": {
+    "qMarks": {
+     "9": 1,
+     "10": 4,
+     "11": 2,
+     "12": 3,
+     "13": 7,
+     "14": 7,
+     "15": 9,
+     "16": 5,
+     "17": 6,
+     "18": 2,
+     "22": 1
+    },
+    "leafParts": {
+     "1": 1,
+     "2": 1,
+     "3": 14,
+     "4": 15,
+     "5": 10,
+     "6": 3,
+     "7": 3
+    },
+    "romanSubpartsPct": 48,
+    "stimWordsMed": 37
+   },
+   "dbq": {
+    "years": "2019-2025, one per paper, always the last B question",
+    "marks": [
+     22,
+     26,
+     28,
+     28,
+     28,
+     29,
+     30
+    ],
+    "leafParts": [
+     4,
+     5,
+     5,
+     6,
+     6,
+     6,
+     7
+    ],
+    "sources": "4-6 (Source A-F): mix of tables (4-8), charts (2-6) and short texts",
+    "stimWords": [
+     224,
+     380
+    ],
+    "stimZhChars": [
+     330,
+     474
+    ],
+    "shape": "short source-based parts first (2-4 marks: phase/function/claim, often \"Refer to Source X.\"), then a 13-14 mark essay comparing two strategies/schemes/proposals set out in a two-row table, against 2-3 bulleted variables, objectives or stakeholders, ending \"With reference to the above sources and your own knowledge in Economics, discuss …\""
+   }
+  },
+  "C": {
+   "n": 24,
+   "qMarks": 16,
+   "leafPartsPerQ": {
+    "4": 2,
+    "5": 4,
+    "6": 8,
+    "7": 8,
+    "8": 1,
+    "9": 1
+   },
+   "romanSubpartsPct": 92,
+   "figurePct": 54,
+   "genericNamesPct": 50,
+   "shape": "a figure (cost/revenue curves or PPF/CPF of Country A/B) + many 1-4 mark parts: indicate/draw on Figure N, explain whether, name, suggest; marks 16 every time"
+  }
+ },
+ "partMarks": {
+  "all": "1:54 2:222 3:157 4:129 5:32 6:18 7:14 8:9 9:2 10:2 13:1 14:6",
+  "bySection": {
+   "A": "1:31 2:94 3:73 4:52 5:9 6:7 7:2 8:1 9:1",
+   "B": "1:11 2:79 3:53 4:51 5:14 6:9 7:11 8:8 9:1 10:2 13:1 14:6",
+   "C": "1:12 2:49 3:31 4:26 5:9 6:2 7:1"
+  },
+  "le4Pct": 87,
+  "byPosition": {
+   "only": 4,
+   "first": 2.0,
+   "middle": 3.0,
+   "last": 3
+  },
+  "order": {
+   "multi_part_questions": 172,
+   "non_decreasing_pct": 49,
+   "last_is_max_pct": 60
+  },
+  "pointRule": "about 2 marks per point asked: ONE … → 2 (36 of 60), TWO … → 4 (37 of 79); calculation 1-4; indicate 1-2; diagram + explain 4-8; DBQ essay 13-14",
+  "countWords": {
+   "ONE": "1:3 2:36 3:7 4:11 6:1 14:2",
+   "TWO": "2:25 3:14 4:37 6:1",
+   "THREE": "3:3 4:5 5:1"
+  }
+ },
+ "commandsCols": [
+  "en",
+  "zh",
+  "nEn",
+  "nZh",
+  "marks",
+  "median",
+  "sections"
+ ],
+ "commands": {
+  "question_explain": [
+   "closed or wh- question + \"Explain your answer.\" / \"Explain.\"",
+   "…？解釋你的答案。 / …？試加解釋。 / …？試加以解釋。",
+   82,
+   82,
+   "2:28 3:29 4:17 5:3 6:1 7:2 8:1",
+   3,
+   "A35B34C13"
+  ],
+  "explain_whether": [
+   "Explain whether …",
+   "解釋…是否／會否…",
+   72,
+   66,
+   "2:32 3:33 4:3 5:2",
+   3.0,
+   "A30B17C25"
+  ],
+  "question": [
+   "wh- question, no explain cue (What is …? How would …? Which …?)",
+   "…是什麼／哪…／如何…／為什麼…？",
+   63,
+   60,
+   "1:16 2:16 3:9 4:12 5:2 6:2 7:3 8:1",
+   2,
+   "A24B27C12"
+  ],
+  "explain": [
+   "Explain … / Explain ONE/TWO …",
+   "解釋…",
+   60,
+   35,
+   "2:25 3:13 4:19 5:1 9:1",
+   3,
+   "A24B27C9"
+  ],
+  "calculate": [
+   "Calculate … (Show your workings.) / Find …",
+   "計算…。列示你的計算。 (also 找出…)",
+   51,
+   46,
+   "1:12 2:19 3:12 4:8",
+   2,
+   "A43B8"
+  ],
+  "diagram_explain": [
+   "With the aid of a (supply-demand) diagram / Figure N, explain …",
+   "以(一幅)供需圖輔助，解釋… / 以圖 N 輔助，解釋…",
+   46,
+   53,
+   "2:2 3:3 4:9 5:12 6:6 7:8 8:4 9:1 10:1",
+   5.0,
+   "A7B31C8"
+  ],
+  "indicate": [
+   "Indicate … as X in Figure N.",
+   "在圖 N 以 X 標示…",
+   37,
+   33,
+   "1:12 2:12 3:6 4:2 5:1",
+   2,
+   "A5B4C28"
+  ],
+  "state": [
+   "State …",
+   "寫出… (also 舉出、指出)",
+   35,
+   33,
+   "1:2 2:19 3:5 4:3 5:3 6:2",
+   2.0,
+   "A20B9C6"
+  ],
+  "explain_how": [
+   "Explain how …",
+   "解釋…會如何…",
+   29,
+   27,
+   "2:8 3:11 4:9 5:1",
+   3,
+   "A8B17C4"
+  ],
+  "give": [
+   "Give ONE/TWO …",
+   "舉出… (also 提出)",
+   28,
+   36,
+   "1:1 2:10 3:4 4:12 6:1",
+   3.0,
+   "A15B6C7"
+  ],
+  "discuss": [
+   "Discuss …",
+   "討論… / 提出正反論點各一以討論…",
+   27,
+   15,
+   "2:3 3:5 4:5 5:3 6:3 8:1 13:1 14:6",
+   5,
+   "A2B24C1"
+  ],
+  "suggest": [
+   "Suggest ONE/TWO …",
+   "提出… (also 舉出)",
+   27,
+   44,
+   "1:2 2:13 3:2 4:7 6:2",
+   2.0,
+   "A8B11C8"
+  ],
+  "explain_why": [
+   "Explain why …",
+   "解釋為什麼…",
+   25,
+   29,
+   "1:2 2:11 3:6 4:5",
+   2.0,
+   "A10B9C6"
+  ],
+  "justify": [
+   "Justify / Defend … (statement)",
+   "論證… / 為…辯護",
+   13,
+   6,
+   "2:5 3:2 4:5 6:1",
+   3,
+   "A5B7C1"
+  ],
+  "explain_which": [
+   "Explain which …",
+   "解釋哪…",
+   10,
+   17,
+   "2:4 3:3 4:1 5:1",
+   3,
+   "A6C4"
+  ],
+  "name": [
+   "Name …",
+   "寫出…名稱",
+   10,
+   0,
+   "1:2 2:1 3:3 4:1",
+   3,
+   "A3C7"
+  ],
+  "list": [
+   "List TWO/THREE …",
+   "列出…",
+   8,
+   7,
+   "2:5 3:2 4:1",
+   2.0,
+   "A6B1C1"
+  ],
+  "agree": [
+   "Do you agree …? / Explain whether you agree …",
+   "你同意…嗎？試加解釋。",
+   7,
+   8,
+   "2:1 3:2 4:2 5:1 8:1",
+   4,
+   "A4B3"
+  ],
+  "evaluate": [
+   "Evaluate … in terms of …",
+   "評價…",
+   7,
+   6,
+   "2:1 4:4 7:1 8:1",
+   4,
+   "A4B3"
+  ],
+  "draw": [
+   "Draw / Construct … in Figure N.",
+   "在圖 N 畫出…",
+   6,
+   5,
+   "1:1 3:2 4:3",
+   3.5,
+   "B1C5"
+  ],
+  "identify": [
+   "Identify …",
+   "指出…",
+   6,
+   27,
+   "1:4 3:1 4:1",
+   1.0,
+   "A6"
+  ],
+  "describe": [
+   "Describe …",
+   "描述…",
+   5,
+   5,
+   "2:3 3:1 5:1",
+   2,
+   "B5"
+  ],
+  "define": [
+   "Define …",
+   "寫出…的定義 / 定義…",
+   4,
+   1,
+   "2:3 3:1",
+   2.0,
+   "A2B1C1"
+  ]
+ },
+ "commandMixByMarks": {
+  "1": "question:16 calculate:12 indicate:12 identify:4",
+  "2": "explain_whether:32 question_explain:28 explain:25 state:19",
+  "3": "explain_whether:33 question_explain:29 explain:13 calculate:12",
+  "4": "explain:19 question_explain:17 give:12 question:12",
+  "5-6": "diagram_explain:18 discuss:6 state:5 question:4",
+  "7-8": "diagram_explain:12 question:4 question_explain:3 evaluate:2",
+  "9+": "discuss:7 diagram_explain:2 explain:1 None:1"
+ },
+ "commandByPosition": {
+  "only": "question_explain:10 explain:7 give:5 state:4",
+  "first": "question:25 calculate:22 question_explain:21 explain_whether:17",
+  "middle": "explain_whether:40 explain:30 question:29 indicate:28",
+  "last": "question_explain:24 calculate:18 suggest:16 explain_how:14"
+ },
+ "phrases": {
+  "explain_ans": "50/16p | 2:22 3:10 4:8 5:3 6:2 7:2 8:2",
+  "q_explain_bare": "45/14p | 2:11 3:20 4:11 5:1 8:1",
+  "briefly": "8/6p | 2:5 3:1 4:1 5:1",
+  "aid_diagram": "25/14p | 4:3 5:5 6:3 7:6 8:6 9:1 10:1",
+  "aid_figure": "35/15p | 2:2 3:3 4:7 5:10 6:6 7:5 8:1 9:1",
+  "without_diag": "7/6p | 3:2 4:4 5:1",
+  "show_work": "28/13p | 2:8 3:10 4:9",
+  "quoted": "41/16p | 1:1 2:12 3:9 4:10 5:2 6:2 7:4 8:1",
+  "agree": "15/10p | 2:2 3:9 4:1 5:2 6:1",
+  "suppose": "55/16p | 1:3 2:7 3:17 4:13 5:3 6:3 7:2 9:1 14:5",
+  "short_long": "21/15p | 2:1 3:4 4:2 5:4 6:1 7:1 8:4 9:1 10:2 14:1",
+  "in_terms_of": "22/12p | 2:3 3:5 4:8 7:2 8:2 14:1",
+  "viewpoint": "13/9p | 2:9 3:1 4:3",
+  "apart_from": "17/11p | 1:1 2:10 3:1 4:4 14:1",
+  "ref_prev": "27/14p | 1:1 2:10 3:6 4:7 5:2",
+  "refer_source": "15/8p | 2:4 3:5 4:4 5:1 7:1",
+  "based_on": "8/6p | 1:1 2:2 3:4 4:1",
+  "under_cond": "10/10p | 2:1 3:1 4:1 5:2 7:4 8:1",
+  "own_knowledge": "7/7p | 13:1 14:6",
+  "hint": "6/5p | 3:2 4:1 14:2",
+  "NOT_caps": "13/8p | 2:2 3:4 4:7",
+  "each_caps": "4/3p | 4:1 14:3"
+ },
+ "zhPhrases": {
+  "試加解釋": [
+   37,
+   9
+  ],
+  "試加以解釋": [
+   18,
+   5
+  ],
+  "解釋你的答案": [
+   37,
+   15
+  ],
+  "簡單解釋": [
+   7,
+   5
+  ],
+  "以…圖輔助": [
+   57,
+   16
+  ],
+  "以供需圖輔助": [
+   11,
+   9
+  ],
+  "以圖N輔助": [
+   29,
+   12
+  ],
+  "列示你的計算": [
+   19,
+   9
+  ],
+  "寫出你的計算步驟": [
+   5,
+   2
+  ],
+  "參考資料X": [
+   22,
+   10
+  ],
+  "根據以上資料": [
+   7,
+   5
+  ],
+  "你同意嗎": [
+   15,
+   10
+  ],
+  "你是否同意": [
+   2,
+   2
+  ],
+  "假設": [
+   61,
+   16
+  ],
+  "從…角度": [
+   13,
+   9
+  ],
+  "以…為依據": [
+   13,
+   8
+  ],
+  "毋須運用圖表": [
+   6,
+   5
+  ],
+  "提示：": [
+   5,
+   4
+  ],
+  "就你對經濟學的認識": [
+   7,
+   7
+  ],
+  "正反論點各一": [
+   4,
+   4
+  ],
+  "優點和缺點各一": [
+   9,
+   7
+  ]
+ },
+ "byYear": {
+  "keys": [
+   "leaves",
+   "mean_marks",
+   "pct_le4",
+   "pct_diagram",
+   "pct_figure_task",
+   "pct_calc",
+   "pct_quote",
+   "pct_explain_whether",
+   "pct_sources",
+   "stim_words_median"
+  ],
+  "SP": [
+   38,
+   3.58,
+   79,
+   8,
+   8,
+   0,
+   8,
+   8,
+   0,
+   26.5
+  ],
+  "PP": [
+   38,
+   3.46,
+   81,
+   11,
+   8,
+   5,
+   11,
+   18,
+   0,
+   25
+  ],
+  "2012": [
+   45,
+   3.24,
+   90,
+   9,
+   0,
+   9,
+   2,
+   11,
+   0,
+   20
+  ],
+  "2013": [
+   39,
+   3.88,
+   79,
+   10,
+   3,
+   8,
+   8,
+   0,
+   0,
+   37.5
+  ],
+  "2014": [
+   46,
+   3.24,
+   81,
+   9,
+   2,
+   4,
+   2,
+   11,
+   0,
+   34
+  ],
+  "2015": [
+   46,
+   2.96,
+   91,
+   11,
+   7,
+   11,
+   2,
+   15,
+   0,
+   36
+  ],
+  "2016": [
+   45,
+   3.19,
+   84,
+   7,
+   13,
+   9,
+   4,
+   7,
+   7,
+   29.0
+  ],
+  "2017": [
+   47,
+   3,
+   89,
+   6,
+   15,
+   6,
+   4,
+   17,
+   0,
+   30.5
+  ],
+  "2018": [
+   44,
+   3.09,
+   91,
+   5,
+   16,
+   9,
+   9,
+   5,
+   0,
+   27
+  ],
+  "2019": [
+   42,
+   3.4,
+   88,
+   10,
+   10,
+   7,
+   5,
+   17,
+   7,
+   34.0
+  ],
+  "2020": [
+   48,
+   2.96,
+   89,
+   8,
+   15,
+   10,
+   4,
+   4,
+   10,
+   17.0
+  ],
+  "2021": [
+   29,
+   3.59,
+   83,
+   10,
+   7,
+   10,
+   7,
+   21,
+   17,
+   40
+  ],
+  "2022": [
+   31,
+   3.35,
+   87,
+   10,
+   0,
+   10,
+   19,
+   3,
+   16,
+   39.5
+  ],
+  "2023": [
+   35,
+   2.97,
+   91,
+   9,
+   6,
+   6,
+   9,
+   17,
+   14,
+   40.0
+  ],
+  "2024": [
+   42,
+   2.86,
+   90,
+   10,
+   0,
+   7,
+   5,
+   14,
+   10,
+   32.0
+  ],
+  "2025": [
+   50,
+   2.72,
+   92,
+   4,
+   20,
+   10,
+   10,
+   8,
+   10,
+   36
+  ],
+  "variants": {
+   "en_explainYourAnswer": [
+    3,
+    1,
+    0,
+    0,
+    5,
+    5,
+    2,
+    4,
+    1,
+    1,
+    1,
+    1,
+    2,
+    3,
+    3,
+    4
+   ],
+   "en_qExplainBare": [
+    6,
+    1,
+    7,
+    7,
+    2,
+    3,
+    2,
+    2,
+    4,
+    2,
+    3,
+    2,
+    2,
+    0,
+    2,
+    0
+   ],
+   "zh_試加解釋": [
+    7,
+    0,
+    8,
+    7,
+    0,
+    1,
+    0,
+    0,
+    4,
+    0,
+    4,
+    2,
+    2,
+    0,
+    2,
+    0
+   ],
+   "zh_試加以解釋": [
+    0,
+    0,
+    0,
+    0,
+    7,
+    5,
+    2,
+    2,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "zh_解釋你的答案": [
+    3,
+    2,
+    1,
+    1,
+    0,
+    1,
+    2,
+    7,
+    1,
+    1,
+    2,
+    1,
+    2,
+    4,
+    4,
+    5
+   ],
+   "en_referTo": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    0,
+    1,
+    3,
+    5,
+    3,
+    5,
+    2,
+    1
+   ],
+   "en_basedOnAbove": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    2,
+    2
+   ]
+  }
+ },
+ "style": {
+  "partLength": {
+   "enWords": {
+    "n": 578,
+    "min": 3,
+    "p10": 9,
+    "median": 22.0,
+    "p90": 44,
+    "max": 155
+   },
+   "zhChars": {
+    "n": 591,
+    "min": 4,
+    "p10": 14,
+    "median": 31,
+    "p90": 59,
+    "max": 228
+   },
+   "enWordsMedianByMarks": "1:11 2:17.0 3:23 4:28.0 5:29 6:38 7:35 8:31 9:46.0 10:71.5 13:32 14:120.0"
+  },
+  "stimOpeners": {
+   "A": "none:56 | other:28 | generic name:13 | read/study/refer to:11",
+   "B": "other:33 | Hong Kong / the government:6 | in [year] / since [year] / recently:5 | the table below/following table shows:5"
+  },
+  "stimMentionsHongKongPct": {
+   "A": 15,
+   "B": 47,
+   "C": 24
+  },
+  "stimMentionsYearPct": {
+   "A": 14,
+   "B": 37,
+   "C": 0
+  },
+  "genericNamesPct": {
+   "A": 19,
+   "B": 10,
+   "C": 50
+  },
+  "recent": [
+   "\"Explain your answer.\" / 「解釋你的答案。」 replaced \"? Explain.\" / 「試加(以)解釋。」 (0 bare \"Explain.\" in 2023 and 2025)",
+   "\"Refer to Source X.\" and \"Based on the above information,\" grow after 2019",
+   "bold caps for counts (**TWO**) printed in some years only; plain caps ONE/TWO/THREE always",
+   "a quoted claim (EN single quotes ‘…’, 中文 「…」) then \"Do you agree?\" or \"Justify / Defend / Explain whether this statement …\""
+  ],
+  "absent": "count 0: ceteris paribus, outline, examine, assess, comment on, to what extent, elaborate, critically, in detail, contractions, 闡述, 評述, 簡述, 試述, 何謂; rare: analyse/分析 (2018 only, 2 parts), other things being equal/constant (2)",
+  "modality": {
+   "would": 105,
+   "will": 69,
+   "may": 72,
+   "possible": 31,
+   "should": 15,
+   "could": 19,
+   "might": 1,
+   "likely": 1
+  }
+ },
+ "templatesCols": [
+  "id",
+  "sections",
+  "marks",
+  "basisCount",
+  "en",
+  "zh"
+ ],
+ "templates": [
+  [
+   "claim_agree",
+   "A,B",
+   "2-4 (mode 3)",
+   15,
+   "'[Claim about a concept or policy].' Do you agree? Explain your answer.",
+   "「[論述]。」你同意嗎？解釋你的答案。"
+  ],
+  [
+   "closed_choice",
+   "A,B,C",
+   "2-3",
+   82,
+   "Is [X] a [category 1] or a [category 2]? Explain your answer.",
+   "[X] 屬 [類別一]，還是 [類別二]？解釋你的答案。"
+  ],
+  [
+   "which_illustrated",
+   "A,B",
+   "2-3",
+   82,
+   "Which [type / function / principle] of [concept] is illustrated by the above [situation]? Explain your answer.",
+   "上述 [情況] 說明了 [概念] 的哪一 [種類]？解釋你的答案。"
+  ],
+  [
+   "whether_cases_stem",
+   "A,C",
+   "(a) 2 + (b) 3",
+   17,
+   "Stem: Explain whether [variable] will change if / in each of the following cases. Parts: (a) [condition]. (b) [condition].",
+   "題幹：解釋在以下情況，[變量] 會否改變：(a) [情況]。(b) [情況]。"
+  ],
+  [
+   "explain_whether",
+   "A,B,C",
+   "2-3",
+   72,
+   "Explain whether [the arrangement / change] [constitutes / is] [concept].",
+   "解釋 [安排] 是否構成 [概念]。"
+  ],
+  [
+   "explain_how",
+   "A,B",
+   "2-4",
+   29,
+   "Explain how [event] would affect [variable] (in the short run / in the long run).",
+   "解釋 [事件] 會如何影響 [變量]（短期而言／長期而言）。"
+  ],
+  [
+   "explain_why",
+   "A,B,C",
+   "2-4",
+   25,
+   "Explain why [observed outcome].",
+   "解釋為什麼 [現象]。"
+  ],
+  [
+   "two_reasons",
+   "A,B",
+   "4 (2 per reason)",
+   36,
+   "Give TWO reasons to explain why [outcome].",
+   "舉出兩個原因解釋為什麼 [現象]。"
+  ],
+  [
+   "adv_disadv",
+   "A,B",
+   "2 or 4",
+   12,
+   "From the viewpoint of [stakeholder], explain ONE advantage and ONE disadvantage of [option A] over [option B].",
+   "從 [持份者] 的角度，解釋 [甲] 相對於 [乙] 的一項優點和一項缺點。"
+  ],
+  [
+   "diagram_explain",
+   "B,A,C",
+   "4-8 (median 5)",
+   25,
+   "With the aid of a [supply-demand] diagram, explain how [event] would affect [price and quantity transacted].",
+   "以一幅供需圖輔助，解釋 [事件] 會如何影響 [價格和交易量]。"
+  ],
+  [
+   "figure_explain",
+   "B,C",
+   "4-7",
+   35,
+   "With the aid of Figure [N], explain [whether / why] [outcome].",
+   "以圖 [N] 輔助，解釋 [結果] [是否／為什麼]……。"
+  ],
+  [
+   "under_condition",
+   "B,C",
+   "5-8",
+   10,
+   "(With the aid of [diagram],) explain under what condition(s) [claim] is correct.",
+   "（以 [圖] 輔助，）解釋在什麼情況下 [論述] 是正確的。"
+  ],
+  [
+   "indicate",
+   "C,B",
+   "1-2",
+   37,
+   "Indicate [the equilibrium price] as [P1] in Figure [N].",
+   "在圖 [N] 以 [P1] 標示 [均衡價格]。"
+  ],
+  [
+   "draw",
+   "C",
+   "3-4",
+   6,
+   "Draw [the curve] of [Country A] in Figure [N].",
+   "在圖 [N] 畫出 [甲國] 的 [曲線]。"
+  ],
+  [
+   "calculate",
+   "A",
+   "1-4 (median 2)",
+   51,
+   "Calculate [quantity]. Show your workings.",
+   "計算 [數值]。列示你的計算。"
+  ],
+  [
+   "state_n",
+   "A",
+   "2",
+   35,
+   "State TWO [features / reasons] of [concept].",
+   "寫出 [概念] 的兩項 [特點]。"
+  ],
+  [
+   "name_type",
+   "A,C",
+   "1-3",
+   10,
+   "Name the type of [business ownership / market structure] of [entity].",
+   "寫出 [機構] 的 [商業所有權] 種類名稱。"
+  ],
+  [
+   "identify",
+   "A",
+   "1",
+   6,
+   "Identify the [phase / type] that [point A / the case] is in.",
+   "指出 [A 點] 處於哪個 [時期]。"
+  ],
+  [
+   "apart_from",
+   "A,B",
+   "2",
+   17,
+   "Apart from [given factor], state ONE other [factor] that [may cause the outcome].",
+   "除了 [已知因素] 外，寫出另一項可能 [導致結果] 的 [因素]。"
+  ],
+  [
+   "suggest",
+   "A,B,C",
+   "2-4",
+   27,
+   "Suggest ONE [policy] that [the government] may adopt to [objective]. Briefly explain your answer.",
+   "提出一項 [政府] 可採取以 [目標] 的 [政策]。簡單解釋你的答案。"
+  ],
+  [
+   "for_against",
+   "B",
+   "4",
+   4,
+   "Discuss [the suggestion] by giving ONE argument FOR and ONE argument AGAINST it.",
+   "提出正反論點各一以討論該建議。"
+  ],
+  [
+   "evaluate_principle",
+   "A,B",
+   "4",
+   7,
+   "Evaluate [the change] in terms of ONE [principle].",
+   "依據一項 [原則]，評價 [轉變]。"
+  ],
+  [
+   "justify_statement",
+   "A,B",
+   "2-4",
+   13,
+   "'[Claim].' Justify this statement (WITHOUT using a diagram).",
+   "「[論述]。」（毋須運用圖表，）論證以上陳述。"
+  ],
+  [
+   "in_terms_of",
+   "A,B",
+   "3-4",
+   22,
+   "In terms of [concept], explain [claim / outcome].",
+   "以 [概念] 為依據，解釋 [論述／結果]。"
+  ],
+  [
+   "refer_source",
+   "B (DBQ)",
+   "2-4",
+   15,
+   "Refer to Source [B]. [Question about the source]? Explain your answer.",
+   "參考資料 [B]。[問題]？解釋你的答案。"
+  ],
+  [
+   "based_on_above",
+   "A,B,C",
+   "2-3",
+   8,
+   "Based on the above information, explain whether [claim].",
+   "根據以上資料，解釋 [論述] 是否……。"
+  ],
+  [
+   "ref_prev_part",
+   "B,C",
+   "2-4",
+   27,
+   "With reference to your answer in (a)(i), explain why [outcome].",
+   "參考題 (a)(i) 的答案，解釋為什麼 [結果]。"
+  ],
+  [
+   "question_then_task",
+   "A,B",
+   "2-4",
+   234,
+   "Which [concept] is [shown / involved]? List TWO possible [motives / reasons] for [it].",
+   "[情況] 屬於哪一 [概念]？列出兩個可能的 [動機／原因]。"
+  ],
+  [
+   "dbq_essay",
+   "B last Q (2019-2025, every year)",
+   "13-14",
+   7,
+   "Suppose [the Government] has two [strategies] to [objective]: [table: Strategy I | …; Strategy II | …]. With reference to the above sources and your own knowledge in Economics, discuss [the effects of EACH strategy on: - variable 1, - variable 2, - variable 3 / which strategy each group would prefer / how EACH strategy may achieve EACH objective]. (Hint: …)",
+   "假設 [政府] 有兩項 [策略] 以 [目標]：[表：策略 I｜…；策略 II｜…]。參考以上各項資料並就你對經濟學的認識，討論 [每項策略對以下各項的影響：- 變量一 - 變量二 - 變量三]。（提示：……）"
+  ]
+ ]
+}

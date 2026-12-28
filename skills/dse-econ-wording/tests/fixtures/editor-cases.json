@@ -2072,5 +2072,14 @@
   "假设物品 X 的价格上升",
   "這是繁體字",
   "经济学与货币供应"
+ ],
+ "spacedBlanks": [
+  "The demand for the product is            .",
+  "Output falls by       units.",
+  "The price      rises.",
+  "Only   three spaces.",
+  "該產品的需求是            。",
+  "價格上升，      下降。",
+  "            is the answer."
  ]
 }

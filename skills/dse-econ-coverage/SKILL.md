@@ -98,6 +98,12 @@ the language). `marks` may be missing (then 0). `questions.json` from
 step 1 already has this shape; you only fill `picks`. Shorthand:
 `"topics": ["C.ped#arc", "C.ped#revenue"]` = first main, the rest also.
 
+If the paper says which topics it covers (an Econ Worksheet editor file
+keeps it as `topicScope`, or the user tells you), add
+`"topicScope": ["C", "D.structure"]` to the mapping or to that paper
+(`C` = the whole topic, `D.structure` = one key point; missing or `[]` =
+all topics). See "Scope" below.
+
 ### Tagging
 
 The same rules the worksheet editor gives its AI. Tag what the item
@@ -153,6 +159,17 @@ Marks are split among an item's picks, main 2 : also 1. Easy to confuse:
 | `C.ped,C.pes` | these key points only |
 
 Topics outside the scope that the paper still tests show as "not counted".
+
+**The paper's own topics (`topicScope`).** A mapping (or one paper in
+it) may carry the topics the paper is meant to cover, as the Econ
+Worksheet editor stores them: `"topicScope": ["A", "B", "C.ped"]` (a
+letter = the whole topic, `C.ped` = that key point; `"scope": [...]` is
+read the same). Missing, `[]` or every topic = the default above. The
+counts and gaps are then made only within those topics, the report says
+"Counted within this paper's topics: A, B, C (1/11)", and lists the
+questions whose main pick falls outside them. For a set, every paper's
+topics count together; a paper without any makes it all topics. **If
+both are given, `--scope` wins** (the script prints a warning).
 
 ### What the report counts
 

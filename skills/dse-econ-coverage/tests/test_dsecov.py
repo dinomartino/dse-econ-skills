@@ -209,6 +209,126 @@ class Scope(unittest.TestCase):
             dsecov.parse_scope("Z", SYL)
 
 
+class TopicScope(unittest.TestCase):
+    """A paper's topic scope as the Econ Worksheet editor stores it (`topicScope`: `C` = the
+    whole topic, `C.ped` = one key point); the counts and gaps stay within it."""
+
+    @staticmethod
+    def paper(**extra):
+        return dict({"name": "P", "questions": [
+            {"q": "1", "marks": 2, "topics": ["A.scarcity#choice-cost"]},
+            {"q": "2", "marks": 4, "topics": ["C.ped#arc"]},
+            {"q": "3", "marks": 3, "topics": ["E.efficiency#externalities"]}]}, **extra)
+
+    def test_counts_within_the_stored_scope(self):
+        r = dsecov.coverage({"topicScope": ["C"], "papers": [self.paper()]}, SYL)
+        rep = r["report"]
+        c = [kp["code"] for kp in SYL["_topics"]["C"]["keyPoints"]]
+        self.assertEqual((r["topics"], r["scopeSpec"], rep["scope"]), (["C"], "C", c))
+        self.assertEqual(rep["breadth"]["keyPoints"], {"hit": 1, "of": 11})
+        self.assertEqual(rep["outside"], [{"at": "1"}, {"at": "3"}])
+        self.assertEqual([(t["code"], t["counted"]) for t in rep["topics"]], [("A", False), ("C", True), ("E", False)])
+
+    def test_scope_as_a_list_and_on_the_paper(self):
+        want = dsecov.coverage({"topicScope": ["C"], "papers": [self.paper()]}, SYL)["report"]
+        for m in ({"scope": ["C"], "papers": [self.paper()]}, {"papers": [self.paper(topicScope=["C"])]},
+                  {"papers": [self.paper(scope=["C"])]}):
+            with self.subTest(m):
+                self.assertEqual(dsecov.coverage(m, SYL)["report"], want)
+
+    def test_command_line_scope_wins(self):
+        r = dsecov.coverage({"topicScope": ["C"], "papers": [self.paper()]}, SYL, scope="A")
+        self.assertEqual(r["report"]["breadth"]["keyPoints"], {"hit": 1, "of": 6})
+        self.assertTrue(any("--scope A" in w for w in r["warnings"]), r["warnings"])
+        r = dsecov.coverage({"topicScope": ["C"], "papers": [self.paper()]}, SYL, scope="auto")
+        self.assertNotIn("scope", r["report"])
+
+    def test_empty_missing_or_every_topic_is_all_topics(self):
+        every = [t["code"] for t in SYL["topics"]]
+        for stored in ([], None, ["junk"], every):
+            with self.subTest(stored):
+                m = {"papers": [self.paper()]} if stored is None else {"topicScope": stored, "papers": [self.paper()]}
+                r = dsecov.coverage(m, SYL)
+                self.assertNotIn("scope", r["report"])
+                self.assertNotIn("topics", r)
+                self.assertEqual(r["report"]["breadth"]["keyPoints"]["of"], 49)
+
+    def test_a_set_counts_its_papers_scopes_together(self):
+        p2 = {"name": "Paper 2", "questions": [{"q": "1", "marks": 6, "topics": ["E.policy"]}]}
+        r = dsecov.coverage({"papers": [self.paper(name="Paper 1", topicScope=["C"]), dict(p2, topicScope=["E.policy"])]}, SYL)
+        self.assertEqual(r["topics"], ["C", "E.policy"])
+        self.assertEqual(r["report"]["breadth"]["keyPoints"], {"hit": 2, "of": 12})
+        self.assertEqual([p["report"]["breadth"]["keyPoints"]["of"] for p in r["papers"]], [12, 12])
+        self.assertEqual(r["report"]["outside"], [{"paper": 1, "at": "1"}, {"paper": 1, "at": "3"}])
+        # one paper on all topics makes the whole set all topics, as the editor's whole-set report
+        r = dsecov.coverage({"papers": [self.paper(name="Paper 1", topicScope=["C"]), p2]}, SYL)
+        self.assertNotIn("scope", r["report"])
+        self.assertTrue(any("different topic scopes" in w for w in r["warnings"]), r["warnings"])
+
+    def test_files_given_together_keep_their_own_scopes(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "p1.json").write_text(json.dumps({"topicScope": ["C"], "papers": [self.paper(name="Paper 1")]}), encoding="utf-8")
+            Path(d, "p2.json").write_text(json.dumps(self.paper(name="Paper 2", topicScope=["A"])), encoding="utf-8")
+            m = dsecov.load_mappings([f"{d}/p1.json", f"{d}/p2.json"])
+            self.assertEqual([p["topicScope"] for p in m["papers"]], [["C"], ["A"]])
+            self.assertEqual(dsecov.coverage(m, SYL)["topics"], ["A", "C"])
+
+    def test_report_words_en_and_zh(self):
+        m = {"topicScope": ["C"], "papers": [self.paper()]}
+        r = dsecov.coverage(m, SYL, report_lang="en")
+        notes, glance = dsecov.report_notes(r), " ".join(dsecov.glance(r))
+        self.assertEqual(notes[:2], ["Counted within this paper’s topics: C.", "Outside this paper’s topics: Q1, Q3."])
+        self.assertIn("in this paper’s topics (C).", glance)
+        self.assertNotIn(dsecov.WORDS["en"]["electiveNone"], dsecov.report_md(r, SYL))
+        zh = dsecov.coverage(m, SYL, report_lang="zh")
+        self.assertEqual(dsecov.report_notes(zh)[:2], ["只計算這份試卷的課題範圍：C。", "在這份試卷的課題範圍以外：第 1 題、第 3 題。"])
+        self.assertIn("這份試卷的課題範圍（C）", "".join(dsecov.glance(zh)))
+        self.assertIn("Counted within this paper’s topics: C (2/11).",
+                      dsecov.summary_md(dsecov.coverage(dict(m, topicScope=["C.ped", "C.pes"]), SYL)))
+
+    def test_a_topic_outside_shows_its_full_count(self):
+        """Section lines count only the key points in scope; a topic wholly outside reads like an
+        Elective Part not counted (tested of all its key points), never "0 / 0"."""
+        r = dsecov.coverage({"topicScope": ["C.ped", "C.pes"], "papers": [self.paper()]}, SYL)
+        lines = {s["topic"]["code"]: (s["hit"], s["of"]) for s in dsecov.insights(r["report"])["sections"]}
+        self.assertEqual(lines, {"A": (1, 6), "C": (1, 2), "E": (1, 3)})
+        md = dsecov.report_md(r, SYL)
+        self.assertIn("| A | ", md)
+        self.assertIn(" | 1 / 6 | ", md)
+        self.assertNotIn("0 / 0", md)
+
+    def test_hours_are_rounded(self):
+        r = dsecov.coverage({"topicScope": ["C.ped", "C.pes"], "papers": [self.paper()]}, SYL)
+        self.assertAlmostEqual(r["report"]["breadth"]["hours"]["of"], 32 * 5 / 28)    # 5.714…
+        self.assertEqual(dsecov._figures(r["report"], "en")[1]["detail"], "3.4 of 5.7 hours")
+        for text in (dsecov.report_md(r, SYL), dsecov.summary_md(r)):
+            self.assertIsNone(re.search(r"\d\.\d{3,}", text))
+
+    def test_check_warns_about_codes_it_leaves_out(self):
+        _, errors, warnings = dsecov.check({"topicScope": ["C", "junk"], "papers": [self.paper(topicScope=5)]}, SYL)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("junk" in w for w in warnings), warnings)
+        self.assertTrue(any("P: topicScope must be a list" in w for w in warnings), warnings)
+        r = dsecov.coverage({"topicScope": ["C", "K.later"], "papers": [self.paper()]}, SYL)
+        self.assertEqual(r["topics"], ["C", "K.later"])           # a later syllabus's code is kept, counts nothing
+        self.assertEqual(r["report"]["breadth"]["keyPoints"]["of"], 11)
+        self.assertTrue(any("K.later" in w for w in r["warnings"]), r["warnings"])
+
+    def test_cli_reads_the_stored_scope(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "m.json").write_text(json.dumps(self.paper(topicScope=["C"])), encoding="utf-8")
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                code = dsecov.main(["report", f"{d}/m.json", "--json", f"{d}/r.json", "--lang", "en"])
+            self.assertEqual(code, 0, err.getvalue())
+            self.assertIn("Counted within this paper’s topics: C.", out.getvalue())
+            data = json.loads(Path(d, "r.json").read_text(encoding="utf-8"))
+            self.assertEqual((data["topics"], len(data["report"]["scope"])), (["C"], 11))
+            with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                self.assertEqual(dsecov.main(["report", f"{d}/m.json", "--scope", "A"]), 0)
+            self.assertIn("--scope A is used", err.getvalue())
+
+
 class Coverage(unittest.TestCase):
     def test_counts_and_mark_split(self):
         m = {"papers": [{"name": "P1", "questions": [

@@ -2,6 +2,11 @@
 
 Top entry = current version. `- en:` / `- zh:` lines are shown to teachers.
 
+## 0.4.0 — 2026-12-28
+
+- en: Papers with their own topics: if the Econ Worksheet editor (or you) says which topics a paper covers, the report counts and lists gaps only within them, and names the questions that fall outside.
+- zh: 試卷可設定自己的課題範圍：如 Econ Worksheet 編輯器（或你）指明試卷涵蓋哪些課題，報告只會在這些課題內計算覆蓋及列出缺口，並指出哪些題目在範圍以外。
+
 ## 0.3.2 — 2026-11-30
 
 - en: Chinese wording only: the Chinese file notes now read more naturally, and the skill's Chinese name is now 試卷課題分佈分析. The reports are the same; no need to download it again.

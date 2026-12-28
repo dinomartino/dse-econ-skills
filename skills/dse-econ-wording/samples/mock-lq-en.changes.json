@@ -1,0 +1,14 @@
+{"items": [
+ {"q": "q1", "answer": "", "fields": [
+  {"id": "q1.stem1", "en": "Suppose the government of Country A sets a minimum wage of $60 an hour.", "zh": "", "why": {"en": "Set-up with \"Suppose\"; no \"imagine a scenario\".", "zh": "以「Suppose」交代情境；刪去「試想情境」。"}},
+  {"id": "q1.a", "en": "With the aid of a diagram, explain how the minimum wage would affect the number of workers hired.", "zh": "", "why": {"en": "Plainer words.", "zh": "用詞較淺白。"}},
+  {"id": "q1.b", "en": "Is the minimum wage a price ceiling or a price floor? Explain your answer.", "zh": "", "why": {"en": "\"Explain your answer.\" after a question, as in recent papers.", "zh": "問句後寫「Explain your answer.」，與近年試卷相同。"}},
+  {"id": "q1.c", "en": "Refer to your answer in (a). Explain whether the total wage income of workers will rise.", "zh": "", "why": {"en": "\"To what extent\" is not used in HKDSE Paper 2; \"Explain whether\" is.", "zh": "HKDSE 卷二不用「To what extent」，而用「Explain whether」。"}}
+ ]},
+ {"q": "q2", "answer": "", "fields": [
+  {"id": "q2.stem1", "en": "A cafe sells 1 200 cups of coffee a day at $30 a cup.", "zh": "", "why": {"en": "Thousands separated by a space.", "zh": "千位以空格分隔。"}},
+  {"id": "q2.a", "en": "Calculate the cafe's daily total revenue. Show your workings.", "zh": "", "why": {"en": "\"Show your workings.\" after \"Calculate\".", "zh": "「Calculate」後加「Show your workings.」。"}},
+  {"id": "q2.b", "en": "Give THREE reasons why the cafe may lower its price.", "zh": "", "why": {"en": "Counts in capitals.", "zh": "數目以大楷書寫。"}},
+  {"id": "q2.c", "en": "'Lowering the price always raises total revenue.' Do you agree? Explain your answer.", "zh": "", "why": {"en": "A quoted claim in single quotes, as in the papers.", "zh": "引述的論述用單引號，與試卷相同。"}}
+ ]}
+]}

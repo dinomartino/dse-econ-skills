@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -188,6 +189,46 @@ class ReadAndApply(unittest.TestCase):
                 for a, b in zip(old["fields"], new["fields"]):
                     for side in dseword.SIDES:
                         self.assertIsNone(dseword.numbers_moved(a["text"][side], b["text"][side]), (stem, a["key"]))
+
+    def test_a_garbled_two_column_question_is_flagged_not_a_crash(self):
+        # two columns read across: the next question's number is lost and its options join this one
+        text = "1. Which of the following is a free good?\n" + \
+            "A. sea water at a beach    B. tap water at home\nC. a library book    D. a school lunch\n" * 3
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "p.txt").write_text(text, encoding="utf-8")
+            (d / "c.json").write_text('{"items": []}', encoding="utf-8")
+
+            def run(*args):
+                r = subprocess.run([sys.executable, str(ROOT / "dseword.py"), *args], cwd=tmp, capture_output=True,
+                                   encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+                self.assertEqual(r.returncode, 0, r.stderr)
+                return r
+
+            read = run("read", "p.txt", "-o", "q.json")
+            run("apply", "q.json", "c.json", "-o", "i.json", "--md", "i.md")
+            self.assertIn("12 options", read.stderr)
+            self.assertIn("12 options", run("check", "q.json").stdout)
+            self.assertIn("12 個選項", run("check", "q.json", "--lang", "zh").stdout)
+            paper = (d / "i.md").read_text(encoding="utf-8")
+            self.assertIn("I. sea water at a beach", paper)  # every option kept, lettered on past H
+            self.assertIn("L. a school lunch", paper)
+        q = Q(stem=["Which one?"], options=[str(i) for i in range(30)])
+        self.assertEqual(len({f["key"] for f in q["fields"]}), 31)
+
+    def test_more_than_four_options_is_a_warning_that_keeps_them_all(self):
+        flagged = lambda q: [f["params"]["n"] for f in dseword.findings(q) if f["id"] == "own.tooManyOptions"]
+        options = ["an apple", "a pear", "a plum", "a fig", "a lime", "a melon", "a peach", "a mango", "a kiwi"]
+        for n in range(2, 10):
+            q = Q(stem=["Which one is a free good?"], options=options[:n])
+            self.assertEqual(flagged(q), [n] if n > 4 else [], n)
+            paper = dseword.paper_md([q])
+            for letter, text in zip("ABCDEFGHI", options[:n]):
+                self.assertIn(f"   {letter}. {text}\n", paper)
+        for path in sorted((ROOT / "samples").glob("*.questions.json")):
+            for q in dseword.load_questions(path):
+                if not dseword.is_lq(q):
+                    self.assertEqual(flagged(q), [], (path.name, q["q"]))
 
     def test_cli(self):
         run = lambda *a: subprocess.run([sys.executable, str(ROOT / "dseword.py"), *a], capture_output=True, text=True, encoding="utf-8")

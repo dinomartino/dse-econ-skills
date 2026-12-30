@@ -2,6 +2,13 @@
 
 Top entry = current version. `- en:` / `- zh:` lines are shown to teachers.
 
+## 0.2.3 — 2026-12-31
+
+- en: Numbers written as words are now protected too: a suggestion that would turn "two firms" into "three firms", or "half" into "a quarter", is not offered. Writing the same number another way (two → 2) is still fine.
+- en: If a multiple-choice question is read with more than four options, you are told that it was probably read wrongly, and every option is kept. Before, a badly misread question could stop the improved paper from being made.
+- zh: 以文字寫出的數目現在同樣受到保護：如修改會把「兩間廠商」變成「三間廠商」，或把「一半」變成「三分之一」，便不會列為建議。同一數目換個寫法（兩 → 2）則沒有問題。
+- zh: 如選擇題讀出多於四個選項，AI 會提示該題很可能讀取有誤，並保留所有選項。以往若題目讀取嚴重有誤，可能無法製作修飾後的試卷。
+
 ## 0.2.2 — 2026-12-30
 
 - en: Long questions: a table inside a part stays in that part, and a question that starts "1. (a) …" on one line no longer gets a wrong note about its part labels.

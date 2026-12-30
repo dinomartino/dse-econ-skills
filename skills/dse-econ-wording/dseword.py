@@ -30,7 +30,7 @@ from fractions import Fraction
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-__version__ = "0.2.2"
+__version__ = "0.2.3"
 
 HERE = Path(__file__).resolve().parent
 LETTERS = "ABCDEFGH"

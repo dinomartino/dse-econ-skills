@@ -1,6 +1,6 @@
 # Decisions
 
-## 2026-12-30: numbers in words, and tables inside parts in the port's cases
+## 2026-12-30: numbers in words, and tables inside parts in the port's cases (released as 0.2.3)
 
 - **The numbers guard also reads numbers written as words** (`numbers_changed`): "two firms" → "three
   firms", 兩間 → 三間, half → a quarter, 雙倍 → 三倍, "$3 million" → "$3 billion" are not offered.

@@ -1,13 +1,15 @@
 {
  "name": "dse-econ-wording",
- "version": "0.2.2",
- "date": "2026-12-30",
+ "version": "0.2.3",
+ "date": "2026-12-31",
  "whats_new": {
   "en": [
-   "Long questions: a table inside a part stays in that part, and a question that starts \"1. (a) …\" on one line no longer gets a wrong note about its part labels."
+   "Numbers written as words are now protected too: a suggestion that would turn \"two firms\" into \"three firms\", or \"half\" into \"a quarter\", is not offered. Writing the same number another way (two → 2) is still fine.",
+   "If a multiple-choice question is read with more than four options, you are told that it was probably read wrongly, and every option is kept. Before, a badly misread question could stop the improved paper from being made."
   ],
   "zh": [
-   "長題目：分題內的表格會保留在該分題內；以「1. (a) ……」同一行開始的題目，不再出現分題標號次序有誤的提示。"
+   "以文字寫出的數目現在同樣受到保護：如修改會把「兩間廠商」變成「三間廠商」，或把「一半」變成「三分之一」，便不會列為建議。同一數目換個寫法（兩 → 2）則沒有問題。",
+   "如選擇題讀出多於四個選項，AI 會提示該題很可能讀取有誤，並保留所有選項。以往若題目讀取嚴重有誤，可能無法製作修飾後的試卷。"
   ]
  },
  "house_style": "hkdse-paper1-mc-v4",
@@ -20,8 +22,8 @@
    "title_zh": "dse-econ-wording（完整版，.zip）",
    "description": "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
    "description_zh": "Grok、Claude 或編程 AI 用這個檔案，毋須解壓。",
-   "size": 95301,
-   "sha256": "4f4172edb175a6b62dae01454be657c53bd768035dc00a1b052c75abd7ae5e8c"
+   "size": 95302,
+   "sha256": "c49c3f0c3d76e06baf8e85cfa775ce659157e6807baee64b9eb067ad1a54d24f"
   },
   {
    "name": "dse-econ-wording-chatgpt.zip",
@@ -29,8 +31,8 @@
    "title_zh": "dse-econ-wording（ChatGPT 版，.zip）",
    "description": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
    "description_zh": "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。",
-   "size": 95848,
-   "sha256": "6809ca7e20a70a1a37f8040d9f5f4ab9477588d9dd5add1c6d154695c33cb47b"
+   "size": 95850,
+   "sha256": "86fc91699595ebdce4985633c3b271bcb1c9e5961c4ecf483076ba9f03ace202"
   },
   {
    "name": "SKILL.md",

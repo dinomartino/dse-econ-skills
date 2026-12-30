@@ -7,7 +7,7 @@ its reason.** English or Traditional Chinese. No coding.
 **把自擬的 DSE 經濟科選擇題或長題目交給 AI，就能按 HKDSE 試卷的風格逐項修飾
 字眼，每項修改都附上原因。** 中英文均可，毋須編程。
 
-> Version 0.2.1. · 版本 0.2.1。
+> Version 0.2.2. · 版本 0.2.2。
 
 What you get · 你會得到：
 

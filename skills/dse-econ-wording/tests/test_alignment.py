@@ -197,6 +197,25 @@ class LongQuestionCases(unittest.TestCase):
         self.assertEqual((ROOT / "tools/lq-cases.json").read_text(encoding="utf-8"), build.lq_cases(),
                          "tools/lq-cases.json: run python tools/build.py")
 
+    def test_a_table_inside_a_part_is_in_its_case(self):
+        """Every word the check reads must be in the case's model, or a port that skips it would still agree."""
+        inputs = json.loads((ROOT / "tests/fixtures/lq-case-inputs.json").read_text(encoding="utf-8"))["findings"]
+        cases = json.loads((ROOT / "tools/lq-cases.json").read_text(encoding="utf-8"))["findings"]
+        self.assertEqual(len(inputs), len(cases))
+        tables = 0
+        for i, (raw, case) in enumerate(zip(inputs, cases)):
+            q, model = dseword.norm_question(raw, i + 1), case["model"]
+            for part, p in zip(q["parts"], model["parts"]):
+                has_table = any("table" in b for b in part["blocks"])
+                self.assertEqual("blocks" in p, has_table, (i, part["label"]))
+                tables += has_table
+            for side in dseword.SIDES:
+                texts = []
+                for b in model["blocks"] + [b for p in model["parts"] for b in p.get("blocks", [{"text": p["text"]}])]:
+                    texts += [b["text"][side]] if "text" in b else b["lines"][side]
+                self.assertEqual([t for t in texts if t], dseword.all_texts(q, None, side), (i, side))
+        self.assertGreaterEqual(tables, 2)
+
     def test_the_case_file_has_no_simplified_characters(self):
         """The editor copies tools/lq-cases.json into its source, where no Simplified character may appear."""
         self.assertEqual(dseword.simplified_chars((ROOT / "tools/lq-cases.json").read_text(encoding="utf-8")), [])

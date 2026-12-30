@@ -43,6 +43,179 @@ class Review(unittest.TestCase):
         (c,), _ = self.changes(PRICE, [{"id": "q1.stem1", "en": "Suppose the price of Good X rises by $6. Which of the following will happen?"}])
         self.assertEqual(c["blocked"], {"reason": "numbers", "detail": "−5 +6"})
 
+    # A number written as a word counts like one in digits. [before, after, what the guard names]
+    WORD_NUMBERS_CHANGED = [
+        ("Suppose two firms merge.", "Suppose three firms merge.", "−two +three"),
+        ("Suppose one firm leaves.", "Suppose two firms leave.", "+two"),
+        ("There are twenty-five workers.", "There are twenty-six workers.", "−twenty-five +twenty-six"),
+        ("Half of the output is exported.", "A quarter of the output is exported.", "−Half +A quarter"),
+        ("Two-thirds of the land is idle.", "One-third of the land is idle.", "−Two-thirds +One-third"),
+        ("The price doubles.", "The price triples.", "−doubles +triples"),
+        ("Output is twice that of last year.", "Output is half that of last year.", "−twice +half"),
+        ("The second worker is hired.", "The third worker is hired.", "−second +third"),
+        ("The tax is ten per cent.", "The tax is 20%.", "−ten per cent +20%"),
+        ("Suppose two firms merge.", "Suppose 3 firms merge.", "−two +3"),
+        ("Suppose three firms merge.", "Suppose firms merge.", "−three"),
+        ("Suppose one firm merges.", "Suppose two firms merge.", "+two"),
+        ("Food takes one-third and clothing two-thirds.", "Food takes two-fifths and clothing two-thirds.", "−one-third +two-fifths"),
+        ("GDP is $3 million.", "GDP is $3 billion.", "−3 million +3 billion"),
+        ("Two firms sell two goods.", "Two firms sell three goods.", "−two +three"),
+        ("兩間廠商合併。", "三間廠商合併。", "−兩 +三"),
+        ("一間廠商離開市場。", "兩間廠商離開市場。", "+兩"),
+        ("一半產量出口。", "三分之一產量出口。", "−一半 +三分之一"),
+        ("價格是去年的雙倍。", "價格是去年的三倍。", "−雙倍 +三"),
+        ("甲國用三分一資源。", "甲國用三分二資源。", "−三分一 +三分二"),
+        ("稅率為百分之十。", "稅率為百分之二十。", "−百分之十 +百分之二十"),
+        ("僱用第二名工人。", "僱用第三名工人。", "−第二 +第三"),
+        ("產值為三百萬元。", "產值為三億元。", "−三百萬 +三億"),
+        ("產值為 3 百萬元。", "產值為 3 億元。", "−3 百萬 +3 億"),
+    ]
+    # The value alone is not enough: a percentage, a multiple, money and a count are different numbers.
+    OTHER_KIND_OF_NUMBER = [
+        ("A sales tax of ten per cent is imposed.", "A sales tax of $10 is imposed."),
+        ("政府徵收百分之十的稅。", "政府徵收 $10 的稅。"),
+        ("政府徵收百分之十的稅。", "政府徵收十元的稅。"),
+        ("五成產量出口。", "5 噸產量出口。"),
+        ("The price doubles.", "The price rises by $2."),
+        ("The price doubles.", "The price increases by 200%."),
+        ("產量增加 200%。", "產量增加一倍。"),
+        ("產量增加一倍。", "產量增加 2 倍。"),
+        ("產量增加一倍。", "產量增加兩倍。"),
+        ("A tax of $2 is imposed on the firms.", "A tax is imposed on both firms."),
+        ("The price falls by $1.", "The price of one good falls."),
+        ("價格下降 $1。", "一個物品的價格下降。"),
+        ("Its elasticity is greater than one.", "Its elasticity is greater than zero."),
+        ("The marginal cost is zero.", "The marginal cost is one."),
+        ("需求彈性小於一。", "需求彈性小於零。"),
+        ("One large firm leaves.", "Two firms leave."),
+        ("One of the firms leaves.", "Two of the firms leave."),
+        ("他喝了一杯咖啡。", "他喝了兩杯咖啡。"),
+        ("他工作一小時。", "他工作兩小時。"),
+        ("The twelfth worker is hired.", "The eleventh worker is hired."),
+        ("Output rises tenfold.", "Output rises fivefold."),
+        ("The price trebles.", "The price quadruples."),
+        ("It is found that one quarter of the land is idle.", "It is found that the land is idle."),
+        ("Three firms each hire three workers.", "Three firms each hire workers."),
+        ("Output is twice that of last year.", "Output is 100% of that of last year."),
+        ("The price is double the cost.", "The price is 100% of the cost."),
+        ("Two banks hold deposits.", "Banks hold deposits, as shown in Source 2."),
+        ("Two workers are hired.", "Worker 2 is hired."),
+        ("兩間銀行合併。", "根據資料 2，銀行合併。"),
+        ("每件售 10 元。", "每日售十件。"),
+        ("Each costs 10 dollars.", "Each firm sells ten."),
+        ("工作一星期。", "工作兩星期。"),
+        ("他等了一分鐘。", "他等了兩分鐘。"),
+        ("他買了一盒雞蛋。", "他買了兩盒雞蛋。"),
+        ("Both firms raise their prices.", "One firm raises its price."),
+        ("他每兩星期領取薪金。", "他每三星期領取薪金。"),
+        ("Two banks hold deposits.", "M2 rises as banks hold deposits."),
+        ("Statements (1) and (2) are true.", "Statement (1) and two others are true."),
+        ("GDP rose in the first half of 2020.", "GDP rose in the second half of 2020."),
+    ]
+    WORD_NUMBERS_KEPT = [
+        ("It is found that one-third of the workers are idle.", "One-third of the workers are idle."),
+        ("She saves half of it and spends the other half at once.", "She saves half of the sum and spends the rest."),
+        ("她於五周前失業。", "她在五星期前失業。"),
+        ("The price doubled.", "The price rose by 100%."),
+        ("工作一星期。", "工作 1 星期。"),
+        ("The tax is 10 dollars.", "The tax is ten dollars."),
+        ("他的表現十分一般。", "他的表現普通。"),
+        ("他想成為百萬富翁。", "他想成為有錢人。"),
+        ("First, output rises, and second, prices fall.", "Output rises and prices fall."),
+        ("在圖二標示該價格。", "在圖 2 標示該價格。"),
+        ("See Figure Two.", "See Figure 2."),
+        ("Half a million workers are hired.", "500 000 workers are hired."),
+        ("Output is two and a half million units.", "Output is 2.5 million units."),
+        ("He buys two dozen eggs.", "He buys 24 eggs."),
+        ("The price is between one hundred and two hundred dollars.", "The price is between 100 and 200 dollars."),
+        ("The twelfth worker is hired.", "The 12th worker is hired."),
+        ("The tax is ten per cent.", "The tax is 10%."),
+        ("The price doubles.", "The price rises by 100%."),
+        ("The tax is ten dollars.", "The tax is $10."),
+        ("The tax is ten Hong Kong dollars.", "The tax is HK$10."),
+        ("稅款為十元。", "稅款為 $10。"),
+        ("產量增加一倍。", "產量倍增。"),
+        ("產量是去年的雙倍。", "產量是去年的 2 倍。"),
+        ("每千克售 $20。", "每公斤售 $20。"),
+        ("國債為三萬億元。", "國債為 3 萬億元。"),
+        ("兩成產量出口。", "20% 產量出口。"),
+        ("十分一產量出口。", "10% 產量出口。"),
+        ("稅率為百分之二點五。", "稅率為 2.5%。"),
+        ("他工作一小時。", "他工作 1 小時。"),
+        ("這是一間五星級酒店。", "這是一間豪華酒店。"),
+        ("Suppose two firms merge.", "Suppose 2 firms merge."),
+        ("Suppose 2 firms merge.", "Suppose two firms merge."),
+        ("There are twenty five workers.", "There are twenty-five workers."),
+        ("Its elasticity is greater than one.", "Its elasticity is greater than 1."),
+        ("The two firms merge.", "Both firms merge."),
+        ("Two firms merge. The two firms cut output.", "Two firms merge and cut output."),
+        ("Half of the output is exported.", "50% of the output is exported."),
+        ("The price doubles.", "The price is doubled."),
+        ("Three million workers are hired.", "3 million workers are hired."),
+        ("Which one of the following is correct?", "Which of the following is correct?"),
+        ("No one owns the land and one of the farmers leaves.", "Nobody owns the land and a farmer leaves."),
+        ("A second-hand car is sold to a third party.", "A used car is sold to an outsider."),
+        ("A second firm enters.", "Another firm enters."),
+        ("There is no double coincidence of wants.", "Wants do not coincide."),
+        ("Thousands of workers lose their jobs.", "Many workers lose their jobs."),
+        ("兩間廠商合併。", "二間廠商合併。"),
+        ("兩間廠商合併。", "2 間廠商合併。"),
+        ("產值為三百萬元。", "產值為 3 百萬元。"),
+        ("稅率為百分之十。", "稅率為 10%。"),
+        ("一半產量出口。", "50% 產量出口。"),
+        ("下列哪一項正確？", "下列哪項正確？"),
+        ("一般而言，一些廠商會統一價格。", "通常部分廠商會劃一價格。"),
+        ("他買了二手車，十分便宜。", "他買了舊車，非常便宜。"),
+        ("他把現金放入夾萬。", "他把現金放入保險箱。"),
+        ("第三者受影響。", "其他人受影響。"),
+        ("零售商和百貨公司均減價。", "商店均減價。"),
+        ("兩國貿易。兩國均得益。", "兩國貿易並均得益。"),
+        ("Country B puts one-third of its land in food.", "In Country B one-third goes to food."),
+        ("他是中六畢業生。", "他剛完成中六，正考慮升學。"),
+    ]
+
+    def number_block(self, before, after):
+        side = dseword.side_of(before)
+        q = Q(stem=[before], options=["w", "x", "y", "z"], answer="A")
+        cs, _ = self.changes(q, [{"id": "q1.stem1", side: after}])
+        return cs[0].get("blocked")
+
+    def test_a_changed_number_word_is_not_offered(self):
+        for before, after, detail in self.WORD_NUMBERS_CHANGED:
+            with self.subTest(before=before, after=after):
+                self.assertEqual(self.number_block(before, after), {"reason": "numbers", "detail": detail})
+                self.assertEqual((self.number_block(after, before) or {}).get("reason"), "numbers")
+
+    def test_another_kind_of_number_is_not_the_same_number(self):
+        for before, after in self.OTHER_KIND_OF_NUMBER:
+            for a, b in ((before, after), (after, before)):
+                with self.subTest(before=a, after=b):
+                    self.assertEqual((self.number_block(a, b) or {}).get("reason"), "numbers")
+
+    def test_the_same_number_in_another_form_and_words_that_only_look_like_numbers_are_offered(self):
+        for before, after in self.WORD_NUMBERS_KEPT:
+            with self.subTest(before=before, after=after):
+                self.assertIsNone(self.number_block(before, after))
+
+    def test_a_two_that_only_comes_or_goes_is_a_note(self):
+        for before, after, detail in [("Country A and Country B are two countries that trade.", "Country A and Country B trade.", "−two"),
+                                      ("甲國和乙國均得益。", "甲、乙兩國均得益。", "+兩")]:
+            side = dseword.side_of(before)
+            (c,), _ = self.changes(Q(stem=[before], options=["w", "x", "y", "z"], answer="A"), [{"id": "q1.stem1", side: after}])
+            self.assertNotIn("blocked", c)
+            self.assertEqual([n["params"]["detail"] for n in c["notes"] if n["id"] == "own.twoMoved"], [detail])
+            for lang in ("en", "zh"):
+                self.assertIn(detail, dseword.finding_text(next(n for n in c["notes"] if n["id"] == "own.twoMoved"), lang))
+
+    def test_the_word_check_never_lets_a_changed_digit_through(self):
+        texts = ["A tax of $5 per unit on 20 units.", "A tax of $6 per unit on 20 units.", "In 2020 output was 300 units.", "The rate is 2.5%.",
+                 "The rate is 2.50%.", "The rate is 5%.", "The rate is 5 per cent.", "價格由 $30 升至 $40。", "價格由 $30 升至 $400。", "共 3 間廠商。"]
+        for a in texts:
+            for b in texts:
+                if dseword.side_of(a) == dseword.side_of(b):
+                    with self.subTest(a=a, b=b):
+                        self.assertEqual(bool(dseword.numbers_changed(a, b, dseword.side_of(a))), bool(dseword.numbers_moved(a, b)))
+
     def test_thousands_separator_may_change(self):
         q = Q(stem=["A firm sells 1,200 units. What is its revenue?"], options=["$1", "$2", "$3", "$4"], answer="A")
         (c,), _ = self.changes(q, [{"id": "q1.stem1", "en": "A firm sells 1 200 units. What is its revenue?"}])

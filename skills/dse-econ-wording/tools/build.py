@@ -175,10 +175,12 @@ def lq_cases() -> str:
     findings = []
     for i, raw in enumerate(inp["findings"]):
         q = dseword.norm_question(raw, i + 1)
-        model = {"sides": q["sides"], "marks": q["marks"],
-                 "blocks": [{"text": b["text"]} if "text" in b else {"lines": {s: dseword.table_lines(b["table"], s) for s in dseword.SIDES}}
-                            for b in q["blocks"]],
-                 "parts": [{"label": p["label"], "marks": p["marks"], "text": p["text"]} for p in q["parts"]]}
+        blocks = lambda bs: [{"text": b["text"]} if "text" in b else {"lines": {s: dseword.table_lines(b["table"], s) for s in dseword.SIDES}}
+                             for b in bs]
+        # A part's "blocks" (its texts and tables in paper order) only when it has a table: else "text" is all of it.
+        model = {"sides": q["sides"], "marks": q["marks"], "blocks": blocks(q["blocks"]),
+                 "parts": [{"label": p["label"], "marks": p["marks"], "text": p["text"],
+                            **({"blocks": blocks(p["blocks"])} if any("table" in b for b in p["blocks"]) else {})} for p in q["parts"]]}
         want = dseword.findings(q)
         findings.append({"model": model, "want": want,
                          "text": [{"en": dseword.finding_text(f, "en"), "zh": dseword.finding_text(f, "zh")} for f in want]})

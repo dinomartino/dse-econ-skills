@@ -130,6 +130,11 @@
   {"q": "6", "stem": [{"en": "Suppose the price of rice rises.", "zh": "假設米價上升,"}], "parts": [
    {"label": "a", "text": {"en": "Explain why.", "zh": "解釋為什麼。"}, "marks": 2}]},
   {"q": "8", "stem": ["Suppose the market for taxi services is regulated."], "parts": [
-   {"label": "a", "text": "Explain whether the regulation is a form of government intervention.", "marks": 9}]}
+   {"label": "a", "text": "Explain whether the regulation is a form of government intervention.", "marks": 9}]},
+  {"q": "9", "stem": ["Suppose a farm in Country A sells eggs."], "parts": [
+   {"label": "a", "text": ["Study the table below.", {"table": [["Year", "2023", "2024"], ["Output (tonnes)", "1,500", "1 800"]]}, "Explain ONE reason for the change in output."], "marks": 2},
+   {"label": "b", "text": "Explain ONE effect of the change on consumers.", "marks": 2}]},
+  {"q": "10", "stem": ["Suppose the price of eggs rises."], "parts": [
+   {"label": "a", "text": ["the cost of feed rises.", {"table": [["Calculate the THREE costs."]]}], "marks": 2}]}
  ]
 }

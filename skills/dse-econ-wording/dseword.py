@@ -26,6 +26,7 @@ import json
 import re
 import sys
 import zipfile
+from fractions import Fraction
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -803,6 +804,7 @@ OWN_WORDS = {
         "commandAdded": "The instruction now reads “{command}”: check that it asks what the old one asked (and fits the marks).",
         "sameText": "No change.",
         "tooManyOptions": "This question has {n} options, but HKDSE questions have four, so it was probably read wrongly (text in two columns, or two questions run together). Compare it with your paper, or send this question again as plain text.",
+        "twoMoved": "A number word came or went in the {side} ({detail}): check that the question still says how many.",
         "blockedNumbers": "Not offered: the numbers changed ({detail}).",
         "blockedOrder": "Not offered: the options or statements read as moved.",
         "blockedKey": "Not offered: the answer changed ({detail}).",
@@ -824,6 +826,7 @@ OWN_WORDS = {
         "commandAdded": "指示現為「{command}」：請確認它與原來的要求相同（並與分數相符）。",
         "sameText": "沒有改動。",
         "tooManyOptions": "此題有 {n} 個選項，但 HKDSE 選擇題只有四個，很可能讀取有誤（兩欄排版，或兩題連在一起）。請與原卷核對，或以純文字重新傳送此題。",
+        "twoMoved": "{side}增加或刪去了數目字眼（{detail}）：請確認題目仍清楚說明數目。",
         "blockedNumbers": "不建議採用：數字改變了（{detail}）。",
         "blockedOrder": "不建議採用：選項或陳述的次序似乎改變了。",
         "blockedKey": "不建議採用：答案改變了（{detail}）。",
@@ -933,9 +936,13 @@ def fold_width(text: str) -> str:
     return re.sub(r"[！-～]", lambda m: chr(ord(m.group(0)) - 0xFEE0), text).replace("　", " ")
 
 
+def joined_thousands(text: str) -> str:
+    """Half-width, with the separators inside a number taken out: 10 000 and 10,000 as 10000."""
+    return re.sub(r"([0-9])[,  ](?=[0-9]{3}(?![0-9]))", r"\1", fold_width(text))
+
+
 def digit_groups(text: str) -> list[str]:
-    folded = re.sub(r"([0-9])[,  ](?=[0-9]{3}(?![0-9]))", r"\1", fold_width(text))
-    return re.findall(r"[0-9]+(?:\.[0-9]+)?%?", folded)
+    return re.findall(r"[0-9]+(?:\.[0-9]+)?%?", joined_thousands(text))
 
 
 def numbers_moved(before: str, after: str):
@@ -948,6 +955,300 @@ def numbers_moved(before: str, after: str):
     a, b = count(before), count(after)
     lost = [n for n, k in a.items() for _ in range(b.get(n, 0), k)]
     added = [n for n, k in b.items() for _ in range(a.get(n, 0), k)]
+    return {"lost": lost, "added": added} if lost or added else None
+
+
+# ---- numbers written as words (the skill's own check over the port above: the editor compares digits only)
+
+_EN_UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                                        "fifteen sixteen seventeen eighteen nineteen".split())}
+_EN_TENS = {w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())}
+_EN_BIG = {"hundred": 100, "thousand": 10 ** 3, "million": 10 ** 6, "billion": 10 ** 9, "trillion": 10 ** 12}
+_EN_ORDINALS = {w: i + 1 for i, w in enumerate(
+    "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth "
+    "seventeenth eighteenth nineteenth twentieth".split())}
+_EN_PARTS = {"half": 2, "halve": 2, "quarter": 4, "hundredth": 100, **{w: n for w, n in _EN_ORDINALS.items() if n > 2}}
+_EN_TIMES = {"twice": 2, "double": 2, "doubles": 2, "doubled": 2, "doubling": 2, "triple": 3, "triples": 3, "tripled": 3, "tripling": 3,
+             "treble": 3, "trebles": 3, "trebled": 3, "trebling": 3, "quadruple": 4, "quadruples": 4, "quadrupled": 4, "quadrupling": 4}
+_any = lambda words: "(?:" + "|".join(sorted(words, key=len, reverse=True)) + ")"
+_BIG = _any(_EN_BIG)
+_EN_SMALL = f"(?:{_any(_EN_TENS)}(?:[\\s-]{_any(list(_EN_UNITS)[1:10])})?|{_any(_EN_UNITS)})"
+_EN_HUNDREDS = f"(?:(?:{_EN_SMALL}|an?)[\\s-]hundred(?:(?:\\s+and)?\\s+{_EN_SMALL}(?![\\s-]{_BIG}))?|{_EN_SMALL})"
+_EN_LARGE = f"(?:{_EN_HUNDREDS}|an?)[\\s-](?:thousand|million|billion|trillion)"
+_EN_NUMBER = f"(?:{_EN_LARGE}(?:(?:\\s+and)?\\s+{_EN_LARGE})*(?:(?:\\s+and)?\\s+{_EN_HUNDREDS}(?![\\s-]{_BIG}))?|{_EN_HUNDREDS}|{_BIG})"
+_PART = r"(?:halves|quarters?|hundredths?|" + _any([w for w in _EN_ORDINALS if _EN_ORDINALS[w] > 2]) + "s?)"
+# Words that only look like numbers: left out before the numbers are read.
+_EN_NOT = re.compile(
+    rf"\b(?:no one|one another|(?:any|some|every|each|which|this|that|the|another) one(?![\s-](?:{_BIG}|half|{_PART})\b)|one's|one-(?:way|off|sided)"
+    r"|double (?:coincidence|counting|taxation|entry)|double-(?:decker|counting|entry)"
+    r"|(?<=first )half|(?<=second )half|(?:latter|other|next|last|earlier) half|half-(?:way|hearted|day)|(?:a|per|each) second"
+    r"|second[\s-]?hand(?:ed)?|second[\s-](?:best|thoughts?|nature)|third[\s-](?:part(?:y|ies)|world)|first of all|at first|first-?\s?hand"
+    r"|first come,? first served)\b|(?:^|(?<=[.;:!?]\s)|(?<=\band\s))(?:second|third|fourth|fifth)(?=,)", re.I)
+_EN_RX = re.compile(
+    rf"\b(?:half\s+a\s+(?P<halfbig>{_BIG}|dozen)"
+    rf"|(?P<mixed>{_EN_SMALL})\s+and\s+a\s+half(?:\s+(?P<mixedbig>{_BIG}))?"
+    rf"|(?P<fold>{_EN_SMALL})-?fold"
+    rf"|(?P<dozens>{_EN_SMALL}|a)\s+dozen"
+    rf"|(?P<top>{_EN_SMALL})-(?P<part>{_PART})(?![\s-](?:part|hand))"
+    rf"|(?P<top2>{_EN_SMALL}|an?)\s(?P<part2>{_PART})(?=\s+(?:of|in)\b|\s+(?:more|less|higher|lower|as)\b|\s*(?:[.,;:?!)]|$)|-)"
+    r"|(?:(?:a|one)[\s-])?(?P<half>half|halve[sd]?|halving)"
+    rf"|(?P<times>{_any(_EN_TIMES)})"
+    rf"|(?P<number>{_EN_NUMBER})(?P<pc>\s+per\s?cent)?"
+    rf"|(?P<ordinal>{_any(_EN_ORDINALS)})"
+    r"|(?P<pair>both|either|neither|(?:a\s+)?(?:couple|pair)))\b", re.I)
+
+_ZH_DIGIT = {**{c: i for i, c in enumerate("零一二三四五六七八九")}, "〇": 0, "兩": 2}
+_ZH_UNIT = {"十": 10, "百": 100, "千": 1000}
+_ZH_NUM = "[〇零一二兩三四五六七八九十百千萬億]{1,20}"
+_ZH_NOT = re.compile(  # its commas are half-width: the text is folded before it is read
+    r"零(?=[售食件用工星碎錢散部])|萬一(?=[^間個名])|千萬(?=[不別要勿])|百貨|百(?=分[點比率])|十(?=分(?![之鐘]|[一二三四五六七八九](?!致)))|十足|三角"
+    r"|六合彩|八達通|九龍|三藩|四川|三文治|三明治|五金|[二三]手|第[二三](?:者|方|世界)|億萬富|千禧|百慕達|第?[一二三](?=[級線流]|產業)|[一二三四五]星(?!期)"
+    r"|千(?=[克米瓦])|萬物|百姓|百萬富|千方百計|十分一般|數以[十百千萬億]+計|[數幾][十百千萬億]+|(?<![其當之])中[一二三四五六七](?=[學生畢級的,。、;]|$)|兩難|夾萬|四[周處]"
+    r"|[統唯劃同單專哪另某]一|一(?=[般些定樣直旦致律向切貫時方])|不一")
+_ZH_RX = re.compile(
+    rf"百分之(?P<pct>{_ZH_NUM})(?:點(?P<pctdec>{_ZH_NUM}))?|(?P<bottom>{_ZH_NUM})分之?(?P<top>{_ZH_NUM})|(?P<half>一半|半數|減半|對半)"
+    rf"|(?P<twice>雙倍)|(?P<doubles>加倍|翻倍|一倍|倍增)|(?P<tenths>[一二兩三四五六七八九])成(?![本為立員交功果長熟效份分])|第(?P<ordinal>{_ZH_NUM})"
+    rf"|(?P<pair>兩者|雙方)|(?P<number>{_ZH_NUM})")
+_DIGITS_RX = {
+    "en": re.compile(r"(?P<money>\$\s*)?(?P<n>[0-9]+(?:\.[0-9]+)?)(?:(?P<pc>%)|(?P<th>st|nd|rd|th)\b|[\s-]*(?P<big>hundred|thousand|million|billion|trillion)\b)?"
+                     r"(?=(?P<after>\s*(?:per\s?cent|times|-?fold)\b)?)", re.I),
+    "zh": re.compile(r"(?P<money>\$\s*)?(?P<th>第\s*|百分之\s*)?(?P<n>[0-9]+(?:\.[0-9]+)?)(?:(?P<pc>%)|\s*(?P<big>萬億|[十百千]?[萬億]|[百千](?![分貨克米瓦])))?"
+                     r"(?=(?P<after>\s*[倍成])?)"),
+}
+_LABEL = re.compile(r"(?:\b(?:source|figure|table|diagram|statement|question|option|year|period|worker|stage|phase)\s|(?:資料|圖|表|陳述|階段)\s*)$", re.I)
+# 一 counts as a number only before what it counts, or where a value stands (彈性等於一). Half-width: the text is folded.
+_ZH_ONE_COUNTS = re.compile(r"[個間位項種名件輛部隻張家年月天日次元單塊份條筆場艘所座組架棟期國人杯套瓶盒支枝台磅斤碗週周季噸包袋桶]|小時|星期|分鐘|公[斤里噸升頃]|\s*(?:[,。;、)?!:]|$)")
+
+
+def _plain_number(x: Fraction) -> str:
+    return str(x.numerator) if x.denominator == 1 else f"{x.numerator}/{x.denominator}"
+
+
+def _decimal(x: Fraction):
+    """The value in digits (0.5), or None when it does not end."""
+    text = f"{float(x):.4f}".rstrip("0").rstrip(".")
+    return text if Fraction(text) == x else None
+
+
+def _percent(x: Fraction) -> set:
+    """n per cent: as "n%" and as "n per cent"."""
+    n = _decimal(x)
+    return {n + "%", n + "pc"} if n else set()
+
+
+def _part_forms(x: Fraction) -> set:
+    """A share in its other forms: 1/2, 0.5, 50%."""
+    return {_plain_number(x)} | ({_decimal(x)} - {None}) | _percent(x * 100)
+
+
+def _en_value(words: str) -> int:
+    total = group = 0
+    for w in re.findall(r"[a-z]+", words.lower()):
+        if w in _EN_UNITS or w in _EN_TENS:
+            group += _EN_UNITS.get(w, 0) or _EN_TENS.get(w, 0)
+        elif w == "hundred":
+            group = (group or 1) * 100
+        elif w in _EN_BIG:
+            total, group = total + (group or 1) * _EN_BIG[w], 0
+    return total + group
+
+
+def _zh_value(chars: str) -> int:
+    if len(chars) > 1 and all(c in _ZH_DIGIT for c in chars):  # 二〇二〇
+        return int("".join(str(_ZH_DIGIT[c]) for c in chars))
+    for unit, size in (("億", 10 ** 8), ("萬", 10 ** 4)):  # 三萬億 = 三萬 × 億
+        if unit in chars:
+            left, right = chars.rsplit(unit, 1)
+            return (_zh_value(left) or 1) * size + _zh_value(right)
+    total = n = 0
+    for c in chars:
+        if c in _ZH_DIGIT:
+            n = _ZH_DIGIT[c]
+        else:
+            total, n = total + (n or 1) * _ZH_UNIT[c], 0
+    return total + n
+
+
+def number_tokens(text: str, side: str) -> list[dict]:
+    """Every number of a text, in digits or in words, in the order they stand:
+    "shown"; "same": the forms it may take, by kind, so that ten per cent is not $10: "10" a count, "10%" and "10pc" a
+    percentage, "$10" money, "x2" a multiple, "#2" an ordinal; "kind": "digits", "word", or "weak" (one, zero, both, 一間,
+    兩者: may stand for a number, but its going or coming is no change by itself); "of": the start of what it counts."""
+    joined = joined_thousands(plain(text))
+    found = []
+
+    def add(m, shown, same, kind="word", digits=None):
+        rest = joined[m.end():]
+        of = re.match(r"[\s-]*([a-z]{1,4})", rest, re.I) if side == "en" else re.match(r"\s*(\S)", rest)
+        same = set(same)
+        if kind != "digits" and re.match(r"\s*(?:Hong Kong |US )?dollars?\b|\s*(?:港|美)?元", rest, re.I):
+            same |= {"$" + s for s in same if s.isdigit()}
+        if _LABEL.search(joined[:m.start()]):  # Source 2, 圖二: a label's number is never a count
+            same = {"@" + s for s in same}
+        found.append((m.start(), {"shown": re.sub(r"\s+", " ", shown).strip(), "same": same, "kind": kind, "digits": digits,
+                                  "of": of.group(1).lower() if of else ""}))
+
+    def digits(m):
+        n, big, after = m.group("n"), m.group("big"), (m.group("after") or "").strip().lower()
+        value = _plain_number(Fraction(n) * (_EN_BIG[big.lower()] if side == "en" else _zh_value(big))) if big else n
+        if m.group("pc"):
+            same = {n + "%"}
+        elif m.group("money"):
+            same = {"$" + value}
+        elif (m.group("th") or "").startswith("百") or after.startswith("per"):
+            same = {n + "pc"}
+        elif m.group("th"):
+            same = {"#" + n}
+        elif after == "成":
+            same = _percent(Fraction(n) * 10)
+        elif after in ("倍", "times", "fold", "-fold"):
+            same = {"x" + n} | ({"+1x"} if after == "倍" and n == "1" else set())
+        elif re.match(r"\s*(?:(?:Hong Kong |US )?dollars?\b|(?:港|美)?元)", joined[m.end():], re.I):
+            same = {"$" + value}
+        else:
+            same = {value}
+        if not m.group("money") and re.search(r"[A-Za-z(]$", joined[:m.start()]):  # M2, statement (2): never a count
+            same = set()
+        shown = n + (m.group("pc") or "")
+        add(m, f"{shown} {big}" if big else shown, same, "digits", value + (m.group("pc") or ""))
+        return "\x00" * len(m.group(0))
+
+    # Digits first, read as digit_groups reads them; then the words that are left.
+    rest = _DIGITS_RX[side].sub(digits, joined)
+    blank = lambda m: "\x00" * len(m.group(0))
+    if side == "en":
+        for m in _EN_RX.finditer(_EN_NOT.sub(blank, rest)):
+            g, w = m.groupdict(), m.group(0)
+            part, top = (g["part"] or g["part2"] or "").lower(), g["top"] or g["top2"]
+            if g["halfbig"]:
+                add(m, w, {_plain_number(Fraction({**_EN_BIG, "dozen": 12}[g["halfbig"].lower()], 2))})
+            elif g["mixed"]:
+                value = (_en_value(g["mixed"]) + Fraction(1, 2)) * (_EN_BIG[g["mixedbig"].lower()] if g["mixedbig"] else 1)
+                add(m, w, {_plain_number(value), _decimal(value)})
+            elif g["fold"]:
+                add(m, w, {f"x{_en_value(g['fold'])}"})
+            elif g["dozens"]:
+                add(m, w, {str(12 * (_en_value(g["dozens"]) or 1))})
+            elif part:
+                top = _en_value(top) or 1
+                if part == "quarters" and top != 3:  # two consecutive quarters: of a year
+                    add(m, w, {str(top)})
+                else:
+                    add(m, w, _part_forms(Fraction(top, 2 if part == "halves" else _EN_PARTS[part[:-1] if part not in _EN_PARTS else part])))
+            elif g["half"]:
+                add(m, w, _part_forms(Fraction(1, 2)))
+            elif g["times"]:
+                n = _EN_TIMES[g["times"].lower()]
+                verb = g["times"].lower() in ("doubles", "doubled", "doubling")
+                add(m, w, {f"x{n}"} | (_percent(Fraction(100)) if verb else set()))  # doubles = rises by 100%; twice is not 100% of
+            elif g["number"]:
+                n = _en_value(g["number"])
+                times = re.match(r"\s+times\b", joined[m.end():], re.I)
+                add(m, w, _percent(Fraction(n)) if g["pc"] else {str(n)} | ({f"x{n}"} if times else set()), "word" if n > 1 or g["pc"] else "weak")
+            elif g["ordinal"]:
+                n = _EN_ORDINALS[g["ordinal"].lower()]
+                add(m, w, {f"#{n}"}, "word" if n > 1 else "weak")
+            else:
+                add(m, w, {"2"}, "weak")
+    else:
+        rest = _ZH_NOT.sub(blank, rest)
+        for m in _ZH_RX.finditer(rest):
+            g, w = m.groupdict(), m.group(0)
+            if g["pct"]:
+                decimals = "".join(str(_ZH_DIGIT.get(c, "")) for c in g["pctdec"] or "")
+                add(m, w, _percent(Fraction(f"{_zh_value(g['pct'])}.{decimals or 0}")))
+            elif g["bottom"]:
+                add(m, w, _part_forms(Fraction(_zh_value(g["top"]), _zh_value(g["bottom"]) or 1)))
+            elif g["half"]:
+                add(m, w, _part_forms(Fraction(1, 2)))
+            elif g["twice"]:
+                add(m, w, {"x2"})
+            elif g["doubles"]:  # 增加一倍 = 加倍 = +100%; 增加兩倍 is more
+                add(m, w, {"+1x"} | _percent(Fraction(100)))
+            elif g["tenths"]:
+                add(m, w, _percent(Fraction(10 * _ZH_DIGIT[g["tenths"]])))
+            elif g["ordinal"]:
+                n = _zh_value(g["ordinal"])
+                add(m, w, {f"#{n}"}, "word" if n > 1 else "weak")
+            elif g["pair"]:
+                add(m, w, {"2"}, "weak")
+            else:
+                n = _zh_value(w)
+                if n == 1 and not _ZH_ONE_COUNTS.match(rest[m.end():m.end() + 3]):
+                    continue
+                add(m, w, {f"x{n}"} if rest[m.end():m.end() + 1] == "倍" else {str(n)}, "word" if n > 1 else "weak")
+    return [t for _, t in sorted(found, key=lambda x: x[0])]
+
+
+def _same_number(x: dict, y: dict) -> bool:
+    if x["kind"] == y["kind"] == "digits":
+        return x["digits"] == y["digits"]  # as the editor compares them: 10元 → $10 is fine, 5% → 5 per cent is not
+    if "digits" in (x["kind"], y["kind"]) and "weak" in (x["kind"], y["kind"]) and x["of"] != y["of"]:
+        return False  # "$1" is not the one of "one good"
+    return bool(x["same"] & y["same"])
+
+
+def _number_residue(before: str, after: str, side: str) -> tuple[list, list]:
+    """The numbers of each text that the other lacks. A number word said once more or once less is left out
+    when the other text still says it of the same thing."""
+    a, b = number_tokens(before, side), number_tokens(after, side)
+    lost, added = list(a), list(b)
+    for same in (lambda x, y: x["kind"] == y["kind"] and _same_number(x, y) and x["of"] == y["of"],
+                 lambda x, y: x["kind"] == y["kind"] and _same_number(x, y), _same_number):
+        for x in list(lost):
+            y = next((y for y in added if same(x, y)), None)
+            if y is not None:
+                lost = [t for t in lost if t is not x]
+                added = [t for t in added if t is not y]
+    has = lambda tokens, t: any(_same_number(t, x) and (t["of"] == x["of"] or "50%" in t["same"]) for x in tokens)
+    if not (_strong(lost) and _strong(added)) and not any(t["kind"] == "digits" for t in lost + added):
+        lost, added = [t for t in lost if t["kind"] == "weak" or not has(b, t)], [t for t in added if t["kind"] == "weak" or not has(a, t)]
+    return lost, added
+
+
+def _strong(tokens: list) -> list:
+    return [t for t in tokens if t["kind"] != "weak"]
+
+
+def _only_two(t: dict) -> bool:
+    return t["kind"] == "word" and t["same"] == {"2"}
+
+
+def numbers_changed(before: str, after: str, side: str):
+    """numbers_moved for numbers in digits and in words, or None. The same number in another form (two → 2,
+    兩 → 二, half → 50%) is no change. A number in digits must keep its count, as in numbers_moved; a number
+    word may be said once more or once less as long as the text still says it of the same thing and no other
+    one comes in. A "two" / 兩 that only comes or goes ("Country A and Country B" ↔ "the two countries") is
+    no change either: see twos_moved. "one firm" → "two firms" and "one" → "zero" are."""
+    lost, added = _number_residue(before, after, side)
+    weak = lambda tokens, value: [t for t in tokens if t["kind"] == "weak" and value in t["same"]]
+    swapped = []  # one ↔ zero, where the value stands in the same place
+    for x_side, y_side in ((lost, added), (added, lost)):
+        for zero in weak(x_side, "0"):
+            one = next((t for t in weak(y_side, "1") if t["of"] == zero["of"]), None)
+            if one:
+                swapped += [(id(zero), zero), (id(one), one)]
+    if side == "en":  # both firms → one firm
+        for x_side, y_side in ((lost, added), (added, lost)):
+            both = next((t for t in weak(x_side, "2") if t["shown"].lower() == "both"), None)
+            one = next((t for t in weak(y_side, "1") if both and t["of"] == both["of"]), None)
+            if one:
+                swapped += [(id(both), both), (id(one), one)]
+    swapped = dict(swapped)
+    if not (_strong(lost) and _strong(added)):
+        # English says "one" of a thing on purpose; 一個 is often only "a", so there the measure word must agree.
+        ones = lambda tokens, t: any(side == "en" or x["of"] == t["of"] for x in weak(tokens, "1"))
+        lost = [t for t in lost if not _only_two(t) or ones(added, t)]
+        added = [t for t in added if not _only_two(t) or ones(lost, t)]
+    lost, added = ([t["shown"] for t in tokens if t["kind"] != "weak" or id(t) in swapped] for tokens in (lost, added))
+    return {"lost": lost, "added": added} if lost or added else None
+
+
+def twos_moved(before: str, after: str, side: str):
+    """The "two" / 兩 a change adds or drops where numbers_changed lets it pass: a note for the teacher."""
+    if numbers_changed(before, after, side):
+        return None
+    lost, added = ([t["shown"] for t in tokens if _only_two(t)] for tokens in _number_residue(before, after, side))
     return {"lost": lost, "added": added} if lost or added else None
 
 
@@ -1392,7 +1693,7 @@ def changes_of(q: dict, item: dict) -> tuple[list[dict], list[dict]]:
         if is_lq(q):
             lq_guards(change, sides)
         for side in sides:
-            moved = numbers_moved(field["text"][side], after[side])
+            moved = numbers_changed(field["text"][side], after[side], side)
             if moved and "blocked" not in change:
                 change["blocked"] = {"reason": "numbers",
                                      "detail": " ".join([f"−{n}" for n in moved["lost"]] + [f"+{n}" for n in moved["added"]])}
@@ -1405,6 +1706,9 @@ def changes_of(q: dict, item: dict) -> tuple[list[dict], list[dict]]:
             if [w for w in _bold(b) if w.strip().upper() not in [x.strip().upper() for x in _bold(a)]]:
                 notes.append({"id": "own.bold", "params": {"side": side, "before": " ".join(_bold(b)) or "—",
                                                             "after": " ".join(_bold(a)) or "—"}})
+            two = twos_moved(b, a, side) if "blocked" not in change else None
+            if two:
+                notes.append({"id": "own.twoMoved", "params": {"side": side, "detail": " ".join([f"−{n}" for n in two["lost"]] + [f"+{n}" for n in two["added"]])}})
             for term in ([] if is_lq(q) else lost_terms(b, a, side)):  # a long question blocks instead (lq_guards)
                 notes.append({"id": "own.termLost", "params": {"side": side, "term": term}})
             if side == "zh":
@@ -1467,7 +1771,8 @@ def lq_guards(change: dict, sides) -> None:
             change["blocked"] = {"reason": "command", "detail": f"{name(cb)} → {name(ca)}"}
             return
         nb, na = sorted(count_words(b, side)), sorted(count_words(a, side))
-        if nb != na:
+        points = POINTS if side == "en" else ZH_POINTS
+        if sorted(points[n] for n in nb) != sorted(points[n] for n in na):  # 兩個 → 二個 asks the same
             change["blocked"] = {"reason": "count", "detail": f"{' '.join(nb) or '—'} → {' '.join(na) or '—'}"}
             return
     for side in sides:

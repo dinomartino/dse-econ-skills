@@ -1,5 +1,29 @@
 # Decisions
 
+## 2026-12-30: numbers in words
+
+- **The numbers guard also reads numbers written as words** (`numbers_changed`): "two firms" → "three
+  firms", 兩間 → 三間, half → a quarter, 雙倍 → 三倍, "$3 million" → "$3 billion" are not offered.
+  Numbers are compared by value and kind: the same number in another form (two → 2, 兩 → 二, half → 50%,
+  三百萬 → 3 百萬, doubles → rises by 100%) is fine, but ten per cent is not $10, and 增加一倍 is not 增加兩倍.
+  Two numbers in digits are compared as the editor does. A number word may be said once more or once less
+  of the same thing ("Two firms merge. The two firms …" → "… The firms …").
+- **What is a note or passes.** A "two" / 兩 that only comes or goes ("Country A and Country B" ↔ 甲、乙兩國)
+  is a note (`own.twoMoved`): on real questions that was nearly every harmless change the guard stopped at
+  first. "one", 一間, "both", 兩者 and "first" may stand for a number (one unit → 1 unit, one firm → two
+  firms, one → zero) but their going or coming alone is no change. Words that only look like numbers
+  (no one, second-hand, third party, 一般, 一些, 統一, 第三級生產, 五星級) are left out.
+- **Known limits.** Passes: two numbers that change places ("three firms sell two goods" → "two firms sell
+  three goods"), in words as in digits; a dropped "zero"; 兩者 → 一者. Only the note: "two firms" → "a
+  firm", 一間 → 兩家. Stopped although harmless: a repeated number dropped before another word ("Three Asian
+  countries … The three countries …" → "They …"), 增加一倍 → 增至兩倍, "ten-dollar note" → "$10 note".
+- **Measured** on 1 056 harmless rewordings of 528 real question texts in both languages, written without
+  sight of the guard (some were then used to tune it): 6 newly stopped (平均分擔 → 各付一半). Of 1 220 number words swapped for another in
+  real texts, none passed.
+- **`numbers_moved` stays the exact port** the golden pins. The editor does not read number words yet.
+- **The count guard of a long question compares values**, so 兩個 → 二個 is fine there too. TWO → "2" is
+  still stopped: papers print the number of points in words.
+
 ## 2026-12-28: a table inside a part, and "1. (a) …" on one line (released as 0.2.2 on 2026-12-30)
 
 - **A table under a part belongs to that part**, with the lines after it. It went to the stem before,
@@ -174,3 +198,4 @@ Found while planning the editor's port of the long-question rules; each has a te
    `questions.json` itself when that fails. An MC question with more than four options was
    probably read wrongly (two columns, two questions run together): `read` and `check` say
    so (`own.tooManyOptions`), and every option is kept. A warning, never a refusal.
+5. **Numbers in words** are guarded too (`numbers_changed`); the editor compares digits only.

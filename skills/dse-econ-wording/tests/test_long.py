@@ -170,6 +170,19 @@ class Guards(unittest.TestCase):
         (c,), _ = changes(LQ, [{"id": "q7.stem1", "en": "Suppose Country A sets a minimum wage of $45 an hour."}])
         self.assertEqual(c["blocked"], {"reason": "numbers", "detail": "−50 +45"})
 
+    def test_a_number_word_never_changes_but_may_take_another_form(self):
+        q = dseword.norm_question({"q": "7", "stem": ["Suppose two firms share the market."], "parts": [
+            {"label": "a", "text": "Give two reasons why three firms may merge.", "marks": 4}]}, 1)
+        (c,), _ = changes(q, [{"id": "q7.stem1", "en": "Suppose three firms share the market."}])
+        self.assertEqual(c["blocked"], {"reason": "numbers", "detail": "−two +three"})
+        (c,), _ = changes(q, [{"id": "q7.a", "en": "Give TWO reasons why 3 firms may merge."}])
+        self.assertNotIn("blocked", c)
+        q = dseword.norm_question({"q": "7", "stem": ["甲國有兩間廠商。"], "parts": [{"label": "a", "text": "舉出兩個原因。", "marks": 4}]}, 1)
+        (c,), _ = changes(q, [{"id": "q7.a", "zh": "舉出二個原因。"}])
+        self.assertNotIn("blocked", c)
+        (c,), _ = changes(q, [{"id": "q7.a", "zh": "舉出三個原因。"}])
+        self.assertEqual(c["blocked"]["reason"], "count")
+
     def test_edb_terms_never_change(self):
         (c,), _ = changes(LQ, [{"id": "q7.a", "en": "With the aid of a diagram, explain how the minimum wage affects the number of workers hired."}])
         self.assertEqual(c["blocked"]["reason"], "terms")

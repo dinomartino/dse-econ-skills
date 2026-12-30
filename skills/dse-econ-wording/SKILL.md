@@ -161,7 +161,9 @@ The rules the editor gives its AI. The script checks those marked ✔.
    `answer` exactly as given).
 3. **Keep every number**, amount, percentage, year and unit ✔. Only the
    thousands separator may change: 10 000, never 10,000. Keep "%" as "%"
-   (5% → "5 per cent" counts as a changed number).
+   (5% → "5 per cent" counts as a changed number). Numbers in words count
+   too: two firms, half, doubled, $3 million; 兩間, 一半, 雙倍. Writing the
+   same number another way (two → 2, 兩 → 二) is allowed.
 4. **Keep the statements and the options in their order, one for one** ✔.
    Never add, drop, merge, split or move one, and never turn the options
    into a different set. If the house style wants another order (number
@@ -477,12 +479,13 @@ and the economics yourself):
   notes, only those for any HKDSE text apply (thousands comma, 中文
   punctuation and characters, "$" before 百萬元／億元, contractions,
   spelling).
-- **Guards** (a change that breaks one is shown but not offered): a number
-  added, dropped or changed; options or statements that read as moved
+- **Guards** (a change that breaks one is shown but not offered): a number,
+  in figures or in words, added, dropped or changed; options or statements that read as moved
   (combination options: a different statement set); a different answer.
   Long questions: marks written into a text, a part label a text names, the
   command word or the number of points asked changed, or an EDB term
-  dropped (for MC a dropped term is a note).
+  dropped (for MC a dropped term is a note). A "two" / 兩 that only comes
+  or goes ("Country A and Country B" → "the two countries") is a note.
   The script also tidies 中文 a little (Simplified → Traditional,
   half-width ，？：；！ → full-width) and drops labels such as "A.",
   "(1)" or "(b)(i)" at the start of a new text, and a part's own marks
@@ -494,8 +497,8 @@ purpose. Only the guards stop a change.
 ## If you cannot run code
 
 Follow "Rewording" and "The house style" by hand, and check each change
-yourself before replying: every number still there (thousands separator
-aside), the same options and statements in the same order, the same
+yourself before replying: every number still there, in figures or in words
+(thousands separator aside), the same options and statements in the same order, the same
 answer, every economics term still there, no labels added; in a long
 question the same parts, labels and marks, the same command word and the
 same number of points asked. Say in one

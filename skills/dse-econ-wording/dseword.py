@@ -33,6 +33,7 @@ __version__ = "0.2.2"
 
 HERE = Path(__file__).resolve().parent
 LETTERS = "ABCDEFGH"
+HKDSE_OPTIONS = 4  # an HKDSE MC question has four options, A to D
 SIDES = ("en", "zh")
 
 
@@ -775,7 +776,7 @@ def _command_findings(q: dict, over: dict | None) -> list[dict]:
 
 def findings(q: dict, over: dict | None = None) -> list[dict]:
     """Every house-style finding for one question (MC: the editor's check; long question: check_lq).
-    An MC question with more options than there are LETTERS was read wrongly: the skill's own note first."""
+    An MC question with more than four options was probably read wrongly: the skill's own note first."""
     if is_lq(q):
         return check_lq(q, over)
     return misread(q) + check_style(style_item(q, over), q["sides"])
@@ -783,7 +784,7 @@ def findings(q: dict, over: dict | None = None) -> list[dict]:
 
 def misread(q: dict) -> list[dict]:
     n = len(q["options"])
-    return [{"id": "own.tooManyOptions", "params": {"n": n}}] if n > len(LETTERS) else []
+    return [{"id": "own.tooManyOptions", "params": {"n": n}}] if n > HKDSE_OPTIONS else []
 
 
 # ---------------------------------------------------------------- words
@@ -801,7 +802,7 @@ OWN_WORDS = {
         "unknownField": "No such text in the question: {id}.",
         "commandAdded": "The instruction now reads “{command}”: check that it asks what the old one asked (and fits the marks).",
         "sameText": "No change.",
-        "tooManyOptions": "This question has {n} options, so it was probably read wrongly (text in two columns, or two questions run together). Compare it with your paper, or send this question again as plain text.",
+        "tooManyOptions": "This question has {n} options, but HKDSE questions have four, so it was probably read wrongly (text in two columns, or two questions run together). Compare it with your paper, or send this question again as plain text.",
         "blockedNumbers": "Not offered: the numbers changed ({detail}).",
         "blockedOrder": "Not offered: the options or statements read as moved.",
         "blockedKey": "Not offered: the answer changed ({detail}).",
@@ -822,7 +823,7 @@ OWN_WORDS = {
         "unknownField": "題目中沒有此段文字：{id}。",
         "commandAdded": "指示現為「{command}」：請確認它與原來的要求相同（並與分數相符）。",
         "sameText": "沒有改動。",
-        "tooManyOptions": "此題有 {n} 個選項，很可能讀取有誤（兩欄排版，或兩題連在一起）。請與原卷核對，或以純文字重新傳送此題。",
+        "tooManyOptions": "此題有 {n} 個選項，但 HKDSE 選擇題只有四個，很可能讀取有誤（兩欄排版，或兩題連在一起）。請與原卷核對，或以純文字重新傳送此題。",
         "blockedNumbers": "不建議採用：數字改變了（{detail}）。",
         "blockedOrder": "不建議採用：選項或陳述的次序似乎改變了。",
         "blockedKey": "不建議採用：答案改變了（{detail}）。",

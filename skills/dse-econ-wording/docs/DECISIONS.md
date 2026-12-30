@@ -171,4 +171,6 @@ Found while planning the editor's port of the long-question rules; each has a te
    characters and half-width ，？：；！ beside Chinese; the style check flags the rest.
 4. **Reading papers.** The editor works on its own documents. The skill reads .docx (stdlib),
    text, Markdown, HTML and JSON, and PDF where a reader is installed; the AI writes
-   `questions.json` itself when that fails.
+   `questions.json` itself when that fails. An MC question with more than four options was
+   probably read wrongly (two columns, two questions run together): `read` and `check` say
+   so (`own.tooManyOptions`), and every option is kept. A warning, never a refusal.

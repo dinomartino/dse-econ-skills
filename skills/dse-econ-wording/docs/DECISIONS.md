@@ -1,6 +1,6 @@
 # Decisions
 
-## 2026-12-30: numbers in words
+## 2026-12-30: numbers in words, and tables inside parts in the port's cases
 
 - **The numbers guard also reads numbers written as words** (`numbers_changed`): "two firms" → "three
   firms", 兩間 → 三間, half → a quarter, 雙倍 → 三倍, "$3 million" → "$3 billion" are not offered.
@@ -23,6 +23,9 @@
 - **`numbers_moved` stays the exact port** the golden pins. The editor does not read number words yet.
 - **The count guard of a long question compares values**, so 兩個 → 二個 is fine there too. TWO → "2" is
   still stopped: papers print the number of points in words.
+- **`tools/lq-cases.json` left out tables inside a part**, so a port that skipped them still agreed. A
+  part with a table now has `blocks` (texts and tables in paper order) beside its `text`; two cases
+  added, every earlier answer the same.
 
 ## 2026-12-28: a table inside a part, and "1. (a) …" on one line (released as 0.2.2 on 2026-12-30)
 

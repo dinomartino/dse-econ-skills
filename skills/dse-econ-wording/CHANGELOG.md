@@ -2,6 +2,11 @@
 
 Top entry = current version. `- en:` / `- zh:` lines are shown to teachers.
 
+## 0.2.2 — 2026-12-30
+
+- en: Long questions: a table inside a part stays in that part, and a question that starts "1. (a) …" on one line no longer gets a wrong note about its part labels.
+- zh: 長題目：分題內的表格會保留在該分題內；以「1. (a) ……」同一行開始的題目，不再出現分題標號次序有誤的提示。
+
 ## 0.2.1 — 2026-12-28
 
 - en: Now for long questions too: share your Paper 2-style long questions and get the wording improved to the HKDSE style. Every change is checked so that the marks, part labels, usual instructions (Explain why …, Calculate …) and number of points asked stay the same. Multiple-choice questions work as before.

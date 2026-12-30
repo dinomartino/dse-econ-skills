@@ -1,6 +1,6 @@
 # Decisions
 
-## 2026-12-28: a table inside a part, and "1. (a) …" on one line (after 0.2.1, not released)
+## 2026-12-28: a table inside a part, and "1. (a) …" on one line (released as 0.2.2 on 2026-12-30)
 
 - **A table under a part belongs to that part**, with the lines after it. It went to the stem before,
   so the improved paper had the table and the rest of the part above (a). A part's `text` may now be a
@@ -10,9 +10,6 @@
 - **"1. (a) …" opens part (a)**: the question has no stem. It was read as a stem that starts with "(a)",
   so the labels seemed to start at (b), and a question with (a) alone was not found. The paper prints the
   first part on the number's line again.
-- **No version bump yet** (it changes `tools/lq-cases.json`, see below). For the next CHANGELOG entry:
-  - en: Long questions: a table inside a part stays in that part, and a question that starts "1. (a) …" on one line no longer gets a wrong note about its part labels.
-  - zh: 長題目：分題內的表格會保留在該分題內；以「1. (a) ……」同一行開始的題目，不再出現分題標號次序有誤的提示。
 
 ## 2026-12-28: released as 0.2.1
 

@@ -75,6 +75,11 @@ def _cells(row) -> list:
     return row.get("cells", []) if isinstance(row, dict) else list(row)
 
 
+def option_letter(i: int) -> str:
+    """A, B, C …: on past H for a question that was read with too many options, then numbers past Z."""
+    return chr(ord("A") + i) if i < 26 else str(i + 1)
+
+
 def norm_question(q: dict, n: int) -> dict:
     """One question in the shape the rest of the script reads (fields keyed like the editor's).
     A question with "parts" (or "type": "lq") is a long question: see norm_lq."""
@@ -86,7 +91,7 @@ def norm_question(q: dict, n: int) -> dict:
         fields.append({"key": f"{key}.s{i + 1}", "kind": "statement", "text": s})
     options = [bi(o) for o in q.get("options", []) or []]
     for i, o in enumerate(options):
-        fields.append({"key": f"{key}.{LETTERS[i] if i < len(LETTERS) else i}", "kind": "option", "text": o})
+        fields.append({"key": f"{key}.{option_letter(i)}", "kind": "option", "text": o})
     answer = str(q.get("answer") or "").strip().upper()[:1]
     if answer.isdigit():
         answer = LETTERS[int(answer)] if int(answer) < len(LETTERS) else ""
@@ -769,8 +774,16 @@ def _command_findings(q: dict, over: dict | None) -> list[dict]:
 
 
 def findings(q: dict, over: dict | None = None) -> list[dict]:
-    """Every house-style finding for one question (MC: the editor's check; long question: check_lq)."""
-    return check_lq(q, over) if is_lq(q) else check_style(style_item(q, over), q["sides"])
+    """Every house-style finding for one question (MC: the editor's check; long question: check_lq).
+    An MC question with more options than there are LETTERS was read wrongly: the skill's own note first."""
+    if is_lq(q):
+        return check_lq(q, over)
+    return misread(q) + check_style(style_item(q, over), q["sides"])
+
+
+def misread(q: dict) -> list[dict]:
+    n = len(q["options"])
+    return [{"id": "own.tooManyOptions", "params": {"n": n}}] if n > len(LETTERS) else []
 
 
 # ---------------------------------------------------------------- words
@@ -788,6 +801,7 @@ OWN_WORDS = {
         "unknownField": "No such text in the question: {id}.",
         "commandAdded": "The instruction now reads “{command}”: check that it asks what the old one asked (and fits the marks).",
         "sameText": "No change.",
+        "tooManyOptions": "This question has {n} options, so it was probably read wrongly (text in two columns, or two questions run together). Compare it with your paper, or send this question again as plain text.",
         "blockedNumbers": "Not offered: the numbers changed ({detail}).",
         "blockedOrder": "Not offered: the options or statements read as moved.",
         "blockedKey": "Not offered: the answer changed ({detail}).",
@@ -808,6 +822,7 @@ OWN_WORDS = {
         "unknownField": "題目中沒有此段文字：{id}。",
         "commandAdded": "指示現為「{command}」：請確認它與原來的要求相同（並與分數相符）。",
         "sameText": "沒有改動。",
+        "tooManyOptions": "此題有 {n} 個選項，很可能讀取有誤（兩欄排版，或兩題連在一起）。請與原卷核對，或以純文字重新傳送此題。",
         "blockedNumbers": "不建議採用：數字改變了（{detail}）。",
         "blockedOrder": "不建議採用：選項或陳述的次序似乎改變了。",
         "blockedKey": "不建議採用：答案改變了（{detail}）。",
@@ -1704,7 +1719,7 @@ def paper_md(questions: list[dict], sides=None) -> str:
             for i, s in enumerate(q["statements"]):
                 lines.append(f"   ({i + 1}) {s[side]}")
             for i, o in enumerate(q["options"]):
-                lines.append(f"   {LETTERS[i]}. {o[side]}")
+                lines.append(f"   {option_letter(i)}. {o[side]}")
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -2032,6 +2047,7 @@ def main(argv=None) -> int:
     r = sub.add_parser("read", help="questions out of a paper")
     r.add_argument("paper")
     r.add_argument("-o", "--out")
+    r.set_defaults(lang=None)
     for name in ("check", "terms"):
         c = sub.add_parser(name)
         c.add_argument("questions")
@@ -2055,6 +2071,10 @@ def main(argv=None) -> int:
     if args.cmd == "read":
         qs = read_paper(args.paper)
         text = json.dumps({"questions": qs}, ensure_ascii=False, indent=1) + "\n"
+        for q in (norm_question(x, i + 1) for i, x in enumerate(qs)):
+            for f in misread(q):
+                lang = _lang(args, [q])
+                print(f"{fill(UI[lang]['question'], q=q['q'])}: {finding_text(f, lang)}", file=sys.stderr)
         if args.out:
             Path(args.out).write_text(text, encoding="utf-8")
             n_ans = sum(1 for q in qs if q.get("answer"))

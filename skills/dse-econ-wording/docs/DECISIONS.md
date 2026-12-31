@@ -11,8 +11,10 @@
 - **Known limits.** Split though it is one option, with the warning: option D wrapped just before
   "E. Chan"; "E. Chan" or "(E)" inside an option after three or more spaces (two in option D). Still joined, with no warning: a
   letter after a missing one (D, then F); an E printed another way than the option before it ("D." then
-  "(E)", or "E." alone on its line); and a second column whose E is only two spaces away, or on a line
-  of its own before D.
+  "(E)", or "E." alone on its line); and a second column whose E is two spaces or one tab away, has no
+  space after its letter, or stands on a line of its own before D. With the warning, but to be compared
+  with the paper: an E split off twice in one question (the answer's letter may then name another
+  option), and three columns or two columns of five (some stay joined, the answer line too).
 
 ## 2026-12-30: numbers in words, and tables inside parts in the port's cases (released as 0.2.3)
 

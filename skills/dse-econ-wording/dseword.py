@@ -2068,10 +2068,10 @@ def _lq_part_lines(q: dict, side: str) -> list[str]:
 # ---------------------------------------------------------------- read (questions out of a paper)
 
 Q_START = re.compile(r"^\s*(?:Q(?:uestion)?\s*)?([0-9]{1,2})\s*[.)．、]\s*(.*)$", re.I)
-OPT = re.compile(r"^\s*(?:[(（]([A-D])[)）]|([A-D])[.．)])\s*(.*)$")
+OPT = re.compile(r"^\s*(?:[(（]([A-Z])[)）]|([A-Z])([.．)]))\s*(.*)$")  # past D only where _is_option says so
 STMT = re.compile(r"^\s*[(（]([1-9])[)）]\s*(.*)$")
-ANS = re.compile(r"^\s*(?:answer|ans|key|答案)\s*[:：]?\s*\(?([A-D])\)?\s*$", re.I)
-INLINE_OPT = re.compile(r"\s{2,}(?=(?:[(（][B-D][)）]|[B-D][.．)])\s)")
+ANS = re.compile(r"^\s*(?:answer|ans|key|答案)\s*[:：]?\s*\(?([A-Z])\)?\s*$", re.I)
+INLINE_OPT = re.compile(r"(\s{2,})(?=(?:[(（][B-Z][)）]|[B-Z][.．)])\s)")
 PART_LINE = re.compile(r"^\s*(?:[(（]\s*([a-h])\s*[)）]\s*(?:[(（]\s*(" + _ROMAN_RX + r")\s*[)）])?|[(（]\s*(" + _ROMAN_RX + r")\s*[)）])\s*(.*)$")
 
 
@@ -2079,8 +2079,31 @@ def _ends(text: str) -> bool:
     return bool(re.search(r"[.?!:。？！：；]\s*$|_{3,}\s*$", text))
 
 
+def _option_style(m) -> tuple:
+    """How an option's letter is printed: "(E)", "E." or "E)", and whether its text is on the same line."""
+    return bool(m.group(1)), m.group(3) == ")", bool(m.group(4))
+
+
+def _is_option(m, seen: list, gap: str = "") -> bool:
+    """Is this letter an option's? A to D always. A later letter only when the question was read with too
+    many options, not when option D's text wraps at "E.U." or "(E)": it follows the letter before it, in
+    the last option's style, or it is an E that opens a second column beside an option.
+    `seen`: the (letter, style) of the question's options so far; `gap`: the spaces before it on its line."""
+    letter = m.group(1) or m.group(2)
+    if letter <= "D":
+        return True
+    abbreviation = m.group(3) and m.end(3) == m.start(4) and re.match(r"[A-Z][.．]", m.group(4))  # "E.U."
+    if not seen or _option_style(m) != seen[-1][1] or abbreviation:
+        return False
+    if gap and not seen[-1][1][2]:
+        return False  # "(B)  (E)": the letter is the text of option B
+    column = letter == "E" and (len(gap) > 2 or "\t" in gap)
+    return column or chr(ord(letter) - 1) in [s[0] for s in seen]
+
+
 def parse_text(text: str) -> list[dict]:
     """Numbered MC questions out of plain text: stem lines, (1) statements, A–D options, 'Answer: C'.
+    Options lettered past D (a question read wrongly) are kept apart too, for misread() to warn about.
     A line ending without a stop runs on into the next one (a wrapped line); '|' rows make a table.
     Long questions too: no options, but parts "(a)", "(b)(i)", "(ii)" and marks "(3 marks)" / "(3分)".
     A table under a part belongs to that part, with the lines after it (a list of texts and tables)."""
@@ -2125,14 +2148,14 @@ def parse_text(text: str) -> list[dict]:
             continue
         table = None
         m = ANS.match(line)
-        if m and cur is not None:
+        if m and cur is not None and (m.group(1).upper() <= "D" or m.group(1).upper() in [s[0] for s in cur["seen"]]):
             cur["answer"] = m.group(1).upper()
             continue
         m = Q_START.match(line)
         lq_done = cur is not None and (cur["parts"] or MARKS_END.search(_last_text(cur))) \
             and not re.match(r"\s*[0-9]{1,2}\s*[.．]\s*[0-9]", line)
         if m and (cur is None or cur["options"] or not (cur["stem"] or cur["parts"]) or lq_done):
-            cur = {"q": m.group(1), "stem": [], "statements": [], "options": [], "parts": []}
+            cur = {"q": m.group(1), "stem": [], "statements": [], "options": [], "parts": [], "seen": []}
             qs.append(cur)
             last = None
             if PART_LINE.match(m.group(2)):  # "1. (a) …": no stem, the first part on the number's line
@@ -2142,13 +2165,19 @@ def parse_text(text: str) -> list[dict]:
             continue
         if cur is None:
             continue
-        parts = INLINE_OPT.split(line)
-        if OPT.match(parts[0]):
-            for p in parts:
-                om = OPT.match(p)
-                if om:
-                    cur["options"].append(om.group(3).strip())
-                    last = ("opt", len(cur["options"]) - 1)
+        first, *more = INLINE_OPT.split(line)  # then a gap and a piece in turn
+        om = OPT.match(first)
+        if om and _is_option(om, cur["seen"]):
+            for gap, piece in zip(["", *more[::2]], [first, *more[1::2]]):
+                om = OPT.match(piece)
+                if _is_option(om, cur["seen"], gap):
+                    cur["options"].append(om.group(4).strip())
+                    cur["seen"].append((om.group(1) or om.group(2), _option_style(om)))
+                else:  # a capital letter in the option's own text
+                    cur["options"][-1] = (cur["options"][-1] + gap + piece).strip()
+                    label, style = cur["seen"][-1]
+                    cur["seen"][-1] = (label, (*style[:2], True))
+            last = ("opt", len(cur["options"]) - 1)
             continue
         m = PART_LINE.match(line)
         if m and not cur["options"] and not cur["statements"]:
@@ -2177,6 +2206,10 @@ def parse_text(text: str) -> list[dict]:
         add_line("stem", line)
     out = []
     for q in qs:
+        letters = [s[0] for s in q.pop("seen")]
+        if letters and max(letters) > "D" and len(set(letters)) == len(letters):
+            # Columns read across (A, E, B, F …): back in letter order, so that the answer's letter still fits.
+            q["options"] = [o for _, o in sorted(zip(letters, q["options"]))]
         if q["options"]:
             for part in q.pop("parts"):  # "(a) …" lines in an MC question stay in its stem
                 q["stem"] += [f"{show_label(part['label'])} {part['text'][0]}".strip(), *part["text"][1:]]

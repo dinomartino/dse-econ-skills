@@ -22,8 +22,8 @@
    "title_zh": "dse-econ-wording（完整版，.zip）",
    "description": "The file to download for Grok, Claude or a coding agent. Do not unzip it.",
    "description_zh": "Grok、Claude 或編程 AI 用這個檔案，毋須解壓。",
-   "size": 95302,
-   "sha256": "c49c3f0c3d76e06baf8e85cfa775ce659157e6807baee64b9eb067ad1a54d24f"
+   "size": 96120,
+   "sha256": "6db42282c71531cb1f68307daa08ef138c8ce3ae55ee1711c3f64da14246ddb4"
   },
   {
    "name": "dse-econ-wording-chatgpt.zip",
@@ -31,8 +31,8 @@
    "title_zh": "dse-econ-wording（ChatGPT 版，.zip）",
    "description": "The ChatGPT version: upload it with Plugins ▸ Upload plugin. Do not unzip it.",
    "description_zh": "ChatGPT 專用版本，在 Plugins ▸ Upload plugin 上載。毋須解壓。",
-   "size": 95850,
-   "sha256": "86fc91699595ebdce4985633c3b271bcb1c9e5961c4ecf483076ba9f03ace202"
+   "size": 96668,
+   "sha256": "70026cc75a6b6134cca67fae4802c1f5d869aa05a714429ba13df3a0822aa3fc"
   },
   {
    "name": "SKILL.md",

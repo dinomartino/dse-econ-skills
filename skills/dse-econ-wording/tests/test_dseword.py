@@ -389,6 +389,48 @@ class ReadAndApply(unittest.TestCase):
         q = Q(stem=["Which one?"], options=[str(i) for i in range(30)])
         self.assertEqual(len({f["key"] for f in q["fields"]}), 31)
 
+    def read_one(self, text):
+        """The one question of a text, and the option counts its misread warning names."""
+        (q,) = dseword.parse_text(text)
+        self.assertEqual(sorted(set(q) - {"answer", "statements"}), ["options", "q", "stem"])
+        return q, [f["params"]["n"] for f in dseword.misread(dseword.norm_question(q, 1))]
+
+    def test_options_lettered_past_d_stay_apart_and_are_flagged(self):
+        fruit = ["an apple", "a pear", "a plum", "a fig", "a lime", "a melon", "a peach", "a mango", "a kiwi"]
+        for style in ("{}. {}", "({}) {}", "（{}）{}", "{}．{}", "{}) {}"):
+            for n in range(5, 10):
+                lines = [style.format(letter, text) for letter, text in zip("ABCDEFGHI", fruit[:n])]
+                for sep in ("\n", "    ", "\n\n"):
+                    if sep == "    " and style in ("（{}）{}", "{}．{}"):
+                        continue  # options on one line need a space after the letter, as B to D do
+                    q, warned = self.read_one("1. Which one is a free good?\n" + sep.join(lines) + "\n")
+                    self.assertEqual((q["options"], warned), (fruit[:n], [n]), (style, n, sep))
+        q, warned = self.read_one("1. Which one is a free good?\nA. a\nB. b\nC. c\nD. d\nE. a lime that\nfell from a tree\nF. f\nAnswer: F\n")
+        self.assertEqual((q["options"], q["answer"], warned), (["a", "b", "c", "d", "a lime that fell from a tree", "f"], "F", [6]))
+        q, warned = self.read_one("1. 下列哪項正確？\nA. 甲\nB. 乙\nC. 丙\nD. 丁\nE. 戊\n答案：E\n")
+        self.assertEqual((q["options"], q["answer"], warned), (["甲", "乙", "丙", "丁", "戊"], "E", [5]))
+
+    def test_two_columns_of_options_past_d_are_read_in_letter_order(self):
+        q, warned = self.read_one("1. Which one is a free good?\nA. a    E. e\nB. b    F. f\nC. c    G. g\nD. d    H. h\nAnswer: B\n")
+        self.assertEqual((q["options"], q["answer"], warned), (list("abcdefgh"), "B", [8]))
+        q, warned = self.read_one("1. Which one is a free good?\nA. a    D. d\nB. b    E. e\nC. c    F. f\n")
+        self.assertEqual((q["options"], warned), (list("abcdef"), [6]))
+
+    def test_a_normal_question_with_letters_in_its_text_does_not_change(self):
+        # A wrapped line of option D, or its text, may begin with or hold a capital letter: still four options.
+        for last, want in [
+            ("D. more output in the\nE.U. countries", "more output in the E.U. countries"),
+            ("D. a move from point D to point\nE.", "a move from point D to point E."),
+            ("D. the gain is area\n(E) plus area (F)", "the gain is area (E) plus area (F)"),
+            ("D. the book was written by\nJ. K. Lee", "the book was written by J. K. Lee"),
+            ("D. a firm owned by Mr  J. Lee", "a firm owned by Mr  J. Lee"),
+            ("D. Vitamin\nE sales rise", "Vitamin E sales rise"),
+        ]:
+            q, warned = self.read_one(f"1. Which of the following is correct?\nA. a\nB. b\nC. sold by\nE. Chan\n{last}\nAnswer: D\n")
+            self.assertEqual((q["options"], q["answer"], warned), (["a", "b", "sold by E. Chan", want], "D", []), last)
+        plain = "1. Which of the following is correct?\nA. a    B. b\nC. c    D. d\nAnswer: C\n"
+        self.assertEqual(self.read_one(plain), ({"q": "1", "stem": ["Which of the following is correct?"], "statements": [], "options": list("abcd"), "answer": "C"}, []))
+
     def test_more_than_four_options_is_a_warning_that_keeps_them_all(self):
         flagged = lambda q: [f["params"]["n"] for f in dseword.findings(q) if f["id"] == "own.tooManyOptions"]
         options = ["an apple", "a pear", "a plum", "a fig", "a lime", "a melon", "a peach", "a mango", "a kiwi"]

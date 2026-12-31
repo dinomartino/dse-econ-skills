@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-12-31: options lettered past D stay apart when a paper is read (not released yet)
+
+- **`read` keeps options E, F, G … apart**, so the warning for more than four options
+  (`own.tooManyOptions`) is shown. They were joined into option D before, and the question looked
+  normal. "Answer: E" is read as the answer when the question has an option E.
+- **A letter past D is an option only** after the letter before it and printed the same way as the last
+  option, or (E to H) in a second column at least three spaces away. So option D's own text may wrap at
+  "E.U.", "(E)" or "J. K. Lee". Columns read across (A, E, B, F …) go back in letter order.
+- **Known limits.** Option D wrapped just before "E. Chan" is read as five options: a false warning,
+  nothing lost. Still joined, with no warning: a letter after a missing one (D, then F), and a second
+  column whose E comes on a line of its own before D.
+
 ## 2026-12-30: numbers in words, and tables inside parts in the port's cases (released as 0.2.3)
 
 - **The numbers guard also reads numbers written as words** (`numbers_changed`): "two firms" → "three

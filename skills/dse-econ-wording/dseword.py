@@ -2087,14 +2087,17 @@ def _option_style(m) -> tuple:
 def _is_option(m, seen: list, gap: str = "") -> bool:
     """Is this letter an option's? A to D always. A later letter only when the question was read with too
     many options, not when option D's text wraps at "E.U." or "(E)": it follows the letter before it, in
-    the last option's style, or (E to H) stands in a second column beside an option.
+    the last option's style, or it is an E that opens a second column beside an option.
     `seen`: the (letter, style) of the question's options so far; `gap`: the spaces before it on its line."""
     letter = m.group(1) or m.group(2)
     if letter <= "D":
         return True
-    if not seen or _option_style(m) != seen[-1][1] or re.match(r"[A-Z][.．]", m.group(4)):
+    abbreviation = m.group(3) and m.end(3) == m.start(4) and re.match(r"[A-Z][.．]", m.group(4))  # "E.U."
+    if not seen or _option_style(m) != seen[-1][1] or abbreviation:
         return False
-    column = letter in LETTERS and (len(gap) > 2 or "\t" in gap)
+    if gap and not seen[-1][1][2]:
+        return False  # "(B)  (E)": the letter is the text of option B
+    column = letter == "E" and (len(gap) > 2 or "\t" in gap)
     return column or chr(ord(letter) - 1) in [s[0] for s in seen]
 
 
@@ -2171,7 +2174,9 @@ def parse_text(text: str) -> list[dict]:
                     cur["options"].append(om.group(4).strip())
                     cur["seen"].append((om.group(1) or om.group(2), _option_style(om)))
                 else:  # a capital letter in the option's own text
-                    cur["options"][-1] += gap + piece
+                    cur["options"][-1] = (cur["options"][-1] + gap + piece).strip()
+                    label, style = cur["seen"][-1]
+                    cur["seen"][-1] = (label, (*style[:2], True))
             last = ("opt", len(cur["options"]) - 1)
             continue
         m = PART_LINE.match(line)

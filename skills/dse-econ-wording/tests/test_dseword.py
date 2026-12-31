@@ -410,6 +410,11 @@ class ReadAndApply(unittest.TestCase):
         q, warned = self.read_one("1. 下列哪項正確？\nA. 甲\nB. 乙\nC. 丙\nD. 丁\nE. 戊\n答案：E\n")
         self.assertEqual((q["options"], q["answer"], warned), (["甲", "乙", "丙", "丁", "戊"], "E", [5]))
 
+    def test_an_option_past_d_may_start_with_an_abbreviation(self):
+        for e in ("E. U.S. goods", "E.  U.S. goods"):
+            q, warned = self.read_one(f"1. Which one is a free good?\nA. a\nB. b\nC. c\nD.  J. Lee\n{e}\nF. f\nAnswer: F\n")
+            self.assertEqual((q["options"], q["answer"], warned), (["a", "b", "c", "J. Lee", "U.S. goods", "f"], "F", [6]), e)
+
     def test_two_columns_of_options_past_d_are_read_in_letter_order(self):
         q, warned = self.read_one("1. Which one is a free good?\nA. a    E. e\nB. b    F. f\nC. c    G. g\nD. d    H. h\nAnswer: B\n")
         self.assertEqual((q["options"], q["answer"], warned), (list("abcdefgh"), "B", [8]))
@@ -425,9 +430,16 @@ class ReadAndApply(unittest.TestCase):
             ("D. the book was written by\nJ. K. Lee", "the book was written by J. K. Lee"),
             ("D. a firm owned by Mr  J. Lee", "a firm owned by Mr  J. Lee"),
             ("D. Vitamin\nE sales rise", "Vitamin E sales rise"),
+            ("D.  J. Lee", "J. Lee"),
+            ("D.  E. Lee", "E. Lee"),
+            ("D.   (F) plus (G)", "(F) plus (G)"),
+            ("D. a firm owned by Mr    G. Ho", "a firm owned by Mr    G. Ho"),
         ]:
             q, warned = self.read_one(f"1. Which of the following is correct?\nA. a\nB. b\nC. sold by\nE. Chan\n{last}\nAnswer: D\n")
             self.assertEqual((q["options"], q["answer"], warned), (["a", "b", "sold by E. Chan", want], "D", []), last)
+        areas = "1. Which area is the gain?\n(A)    (E)    (B)    (F)\n(C)    (G)    (D)    (E)\n"  # the letter is the option's text
+        q, warned = self.read_one(areas)
+        self.assertEqual((q["options"], warned), (["(E)", "(F)", "(G)", "(E)"], []))
         plain = "1. Which of the following is correct?\nA. a    B. b\nC. c    D. d\nAnswer: C\n"
         self.assertEqual(self.read_one(plain), ({"q": "1", "stem": ["Which of the following is correct?"], "statements": [], "options": list("abcd"), "answer": "C"}, []))
 

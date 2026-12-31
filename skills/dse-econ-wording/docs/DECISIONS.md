@@ -6,11 +6,13 @@
   (`own.tooManyOptions`) is shown. They were joined into option D before, and the question looked
   normal. "Answer: E" is read as the answer when the question has an option E.
 - **A letter past D is an option only** after the letter before it and printed the same way as the last
-  option, or (E to H) in a second column at least three spaces away. So option D's own text may wrap at
+  option, or as an E that opens a second column at least three spaces away. So option D's own text may wrap at
   "E.U.", "(E)" or "J. K. Lee". Columns read across (A, E, B, F …) go back in letter order.
-- **Known limits.** Option D wrapped just before "E. Chan" is read as five options: a false warning,
-  nothing lost. Still joined, with no warning: a letter after a missing one (D, then F), and a second
-  column whose E comes on a line of its own before D.
+- **Known limits.** Split though it is one option, with the warning: option D wrapped just before
+  "E. Chan"; "E. Chan" or "(E)" inside an option after three or more spaces (two in option D). Still joined, with no warning: a
+  letter after a missing one (D, then F); an E printed another way than the option before it ("D." then
+  "(E)", or "E." alone on its line); and a second column whose E is only two spaces away, or on a line
+  of its own before D.
 
 ## 2026-12-30: numbers in words, and tables inside parts in the port's cases (released as 0.2.3)
 
